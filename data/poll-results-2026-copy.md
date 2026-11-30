@@ -68,13 +68,15 @@ Google Workspace won with 54%, and Microsoft 365 took 34%. I use Google Workspac
 
 ## AI
 
-### What's your AI daily driver? (March 2026)
+### What's your AI daily driver? (November 2026)
 
 [POLL CHART: ai-daily-driver]
 
-Claude took the lead. 55% of you now lean on it most, up 28 points since March, and ChatGPT fell 18 points to 23%.
+I first ran this poll in March, in Tuesday Edition #9, because I wanted to know which AI tool property managers were actually using day to day. ChatGPT won easily: 41% to Claude's 27%, with Gemini a distant third at 12%.
 
-Grok was a new option this time and debuted at 13%, more than Gemini, Copilot, and Perplexity combined.
+At the time, I predicted Claude would take the lead within six months, given how fast Anthropic was shipping new Cowork features every week. So in November I reran it with a sharper question (which tool you lean on most for personal and professional use) and added Grok as an option.
+
+The prediction held. Claude jumped to 55% and ChatGPT dropped to 23%, flipping March's result. Grok debuted at 13%, more than Gemini, Copilot, and Perplexity combined.
 
 ### Are PM software vendors doing a great job implementing AI? (November 2026)
 
