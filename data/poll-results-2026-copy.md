@@ -72,9 +72,9 @@ Google Workspace won with 54%, and Microsoft 365 took 34%. I use Google Workspac
 
 [POLL CHART: ai-daily-driver]
 
-Most property managers are still using ChatGPT (for now): 41% to Claude's 27%, with Gemini a distant third.
+Claude took the lead. 55% of you now lean on it most, up 28 points since March, and ChatGPT fell 18 points to 23%.
 
-Back in March I predicted Claude would take the lead within six months, given how fast Anthropic was shipping new Cowork features every week. Six months have come and gone. Time to rerun this one.
+Grok was a new option this time and debuted at 13%, more than Gemini, Copilot, and Perplexity combined.
 
 ### Are PM software vendors doing a great job implementing AI? (November 2026)
 

@@ -30,7 +30,7 @@ POST = os.path.join(HERE, "blog", f"{SLUG}.html")
 DATA = os.path.join(HERE, "data", "poll-results-2026.json")
 COPY = os.path.join(HERE, "data", "poll-results-2026-copy.md")
 SHELL = os.path.join(HERE, "blog", "payroll-tips-property-management-business-owners.html")
-CSS_V = 4   # bump after editing blog/poll-results.css
+CSS_V = 5   # bump after editing blog/poll-results.css
 
 TITLE = "21 Polls Later: What Property Managers Told Me in 2026"
 DESC = ("21 polls from my Tuesday newsletter: PM software, AI, trust accounting, org structure, churn, "
@@ -139,6 +139,66 @@ def chart(p):
             f'<span>Peter Lohmann&rsquo;s Newsletter</span></figcaption></figure>')
 
 
+def compare_chart(p):
+    """A poll asked twice (Andrew, 2026-11-30: the AI daily driver rerun). p["choices"] holds the earlier
+    results and p["now"] the new ones. Big rows: this time's bar (scaled to the top answer, top one orange)
+    with the earlier result as a thin bar under it and the change in points on the right. The small
+    answers sit in a two-column "rest of the field" grid with bars scaled to rest_scale percent."""
+    n = p["now"]
+    total, prev_total = sum(v for _, v in n["choices"]), sum(v for _, v in p["choices"])
+    prev = {l: v for l, v in p["choices"]}
+    top = max(v for _, v in n["choices"]) / total
+    def pct_txt(v, t):
+        return f'{pct(v, t) if v == 0 or pct(v, t) else "&lt;1"}%'
+    def delta(label, v):
+        if label not in prev:
+            return '<span class="cmp-delta is-new">New option</span>'
+        d = pct(v, total) - pct(prev[label], prev_total)
+        if d == 0:
+            return '<span class="cmp-delta is-flat">No change</span>'
+        up = d > 0
+        return (f'<span class="cmp-delta {"is-up" if up else "is-down"}"><span aria-hidden="true">{"&#9650;" if up else "&#9660;"}</span>'
+                f'<span class="sr-only">{"Up" if up else "Down"}</span> {abs(d)} pts</span>')
+    def bars(label, v, scale):
+        w = min(100.0, (v / total * 100) / scale * 100)
+        small = " is-small" if w < SMALL else ""
+        cur = (f'<div class="poll-track" aria-hidden="true"><div class="poll-fill" style="--w:{w:.1f}%">'
+               f'<span class="poll-pct">{pct_txt(v, total)}</span></div></div>')
+        if label in prev:
+            pw = min(100.0, (prev[label] / prev_total * 100) / scale * 100)
+            old = (f'<div class="cmp-prev"><i style="--w:{pw:.1f}%"></i>'
+                   f'<span>{n["prev_label"]}: {pct_txt(prev[label], prev_total)}</span></div>')
+        else:
+            old = f'<div class="cmp-prev is-none"><em>Not an option in {n["prev_label"]}</em></div>'
+        return small, cur + old
+    def name(label):
+        tag = '<span class="cmp-new">New</span>' if label in n.get("new", []) else ""
+        return f'<span class="poll-choice">{smart(label)}</span>{tag}'
+    votes = lambda v: f'<span class="poll-votes">{v} of {total} votes</span>'
+    rows, minis = [], []
+    by = dict(n["choices"])
+    for label in n["main"]:
+        v = by[label]
+        small, b_html = bars(label, v, top * 100)
+        is_top = " is-top" if v / total == top else ""
+        rows.append(f'<li class="poll-row cmp-row{is_top}{small}"><div class="cmp-label">{name(label)}{votes(v)}</div>'
+                    f'{delta(label, v)}{b_html}</li>')
+    for label, v in n["choices"]:
+        if label in n["main"]:
+            continue
+        small, b_html = bars(label, v, n["rest_scale"])
+        minis.append(f'<li class="poll-row cmp-mini{small}"><div class="cmp-mini-head"><span class="poll-choice">{smart(label)}</span>'
+                     f'{delta(label, v)}</div>{votes(v)}{b_html}</li>')
+    q = smart(n["question"])
+    return (f'<figure class="poll-card cmp" id="poll-{p["key"]}" aria-label="Poll results: {q}">'
+            f'<span class="poll-kicker">{smart(n["kicker"])}</span>'
+            f'<p class="poll-q">{q}</p><ol class="poll-bars cmp-bars">{"".join(rows)}</ol>'
+            f'<p class="cmp-rest-title">The rest of the field <span>(bars scaled to {n["rest_scale"]}%)</span></p>'
+            f'<ul class="cmp-rest">{"".join(minis)}</ul>'
+            f'<figcaption class="poll-foot"><span><b>{total} {smart(n["foot"])}</b> &middot; {n["prev_label"]} poll: {prev_total} votes</span>'
+            f'<span>Peter Lohmann&rsquo;s Newsletter</span></figcaption></figure>')
+
+
 # ---------- highlights strip + jump links ----------
 def share(polls, key, labels):
     p = polls[key]
@@ -182,7 +242,7 @@ def body(polls):
             key = m.group(1)
             if key not in polls:
                 sys.exit(f"No poll data for chart key: {key}")
-            used.append(key); c = chart(polls[key])
+            used.append(key); c = compare_chart(polls[key]) if "now" in polls[key] else chart(polls[key])
             # Jump links (Andrew, 2026-11-23): #poll-<key> lands on the poll's own heading when it
             # has one, so the reader sees the question and month; otherwise on the chart card.
             if out and out[-1].startswith("<h3>"):

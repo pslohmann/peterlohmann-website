@@ -123,3 +123,42 @@
   .poll-track{height:30px}
   .poll-pct{font-size:14px}
 }
+
+/* ---------- Poll asked twice: this time vs. last time (first used for the AI daily driver rerun, Nov 2026) ----------
+   Big rows: name + votes, the change in points on the right, this time's bar, then last time's
+   result as a thin light-blue bar. Small answers sit in a two-column "rest of the field" grid. */
+.poll-row.cmp-row{display:grid;grid-template-columns:1fr 128px;grid-template-areas:"label ." "track delta" "prev .";column-gap:22px;row-gap:8px;align-items:center}
+.article-body .cmp-bars li{margin:0 0 26px}
+.cmp-label{grid-area:label;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.cmp-row .poll-choice{font-size:19px}
+.cmp .poll-votes{display:inline;margin-top:0}
+.cmp-row .poll-track{grid-area:track}
+.cmp-row .cmp-prev{grid-area:prev}
+.cmp-new{align-self:center;font:800 10.5px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--orange);padding:4px 8px;border-radius:999px}
+.cmp-delta{grid-area:delta;justify-self:end;white-space:nowrap;font:800 17px/1 var(--display);font-variant-numeric:tabular-nums}
+.cmp-delta.is-up,.cmp-delta.is-new{color:var(--orange)}
+.cmp-delta.is-down{color:var(--navy)}
+.cmp-delta.is-flat{color:var(--muted);font-weight:600}
+.cmp-prev{display:flex;align-items:center;gap:10px;font:600 13px/1.2 var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
+.cmp-prev i{display:block;flex:0 1 auto;min-width:18px;width:max(18px,var(--w));height:11px;border-radius:999px;background:#b9d3e6}
+.cmp-prev span{white-space:nowrap}
+.cmp-prev.is-none em{font-weight:500}
+.article-body .cmp-rest-title{margin:30px 0 12px;font:800 12px/1.3 var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--navy)}
+.cmp-rest-title span{letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+.article-body ul.cmp-rest{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.article-body .cmp-rest li.cmp-mini{display:block;margin:0;padding:14px 16px 13px;background:var(--wash-soft);border:1px solid var(--line);border-radius:var(--radius-sm)}
+.cmp-mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cmp-mini .poll-choice{font-size:16px}
+.cmp-mini .cmp-delta{font-size:14px}
+.cmp-mini .poll-votes{display:block;margin:2px 0 10px}
+.cmp-mini .poll-track{height:28px;background:#fff}
+.cmp-mini .poll-fill{min-width:28px;padding-right:10px}
+.cmp-mini .poll-pct{font-size:14px}
+.cmp-mini .cmp-prev{margin-top:8px;font-size:12px}
+.cmp-mini .cmp-prev i{height:9px}
+@media (max-width:620px){
+  .poll-row.cmp-row{grid-template-columns:1fr auto;grid-template-areas:"label delta" "track track" "prev prev";row-gap:6px}
+  .cmp-row .poll-choice{font-size:17px}
+  .cmp-delta{font-size:15px}
+  .article-body ul.cmp-rest{grid-template-columns:1fr}
+}
