@@ -30,7 +30,8 @@ card = f"""
 <text x="374" y="519" {F} font-weight="800" font-size="27" fill="#fff">Pay</text>
 """
 
-# Gavel: head stands upright on the sound block, handle runs up and to the right.
+# Gavel: head stands straight up on the sound block (just struck), handle runs straight out to the right.
+# The handle ends under the middle of its orange cap so no bare end shows past the cap.
 gavel = f"""
 <ellipse cx="905" cy="505" rx="250" ry="170" fill="url(#glowO)" opacity=".55"/>
 <g filter="url(#lift)">
@@ -38,13 +39,13 @@ gavel = f"""
   <path d="M730 520v28a150 34 0 0 0 300 0v-28" fill="{NAVY2}" stroke="{EDGE}" stroke-width="2"/>
   <ellipse cx="880" cy="520" rx="150" ry="34" fill="{NAVY}" stroke="#7FB4DD" stroke-opacity=".55" stroke-width="2"/>
 </g>
-<g filter="url(#rim)" transform="rotate(-14 880 420)">
-  <rect x="930" y="396" width="270" height="27" rx="13.5" fill="#c9d8e4" transform="rotate(-30 930 409.5)"/>
-  <rect x="1128" y="390" width="70" height="39" rx="19.5" fill="{ORANGE}" transform="rotate(-30 930 409.5)"/>
+<g filter="url(#rim)">
+  <rect x="930" y="402" width="200" height="27" rx="13.5" fill="#c9d8e4"/>
+  <rect x="1090" y="396" width="72" height="39" rx="19.5" fill="{ORANGE}"/>
   <rect x="818" y="318" width="124" height="190" rx="22" fill="#e8eef3"/>
   <rect x="806" y="318" width="148" height="34" rx="12" fill="{ORANGE}"/>
   <rect x="806" y="474" width="148" height="34" rx="12" fill="{ORANGE}"/>
-  <rect x="818" y="396" width="124" height="26" fill="#c9d8e4"/>
+  <rect x="818" y="400" width="124" height="31" fill="#c9d8e4"/>
 </g>
 <g stroke="#f3a57f" stroke-width="5" opacity=".9">
   <path d="M700 470l-34-14"/><path d="M694 508h-40"/><path d="M700 546l-34 14"/>
