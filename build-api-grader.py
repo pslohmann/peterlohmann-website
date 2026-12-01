@@ -59,7 +59,7 @@ CATEGORIES = [
          "DoorLoop", "Revela", "Rentec Direct", "Yardi Breeze", "Magic Door"]),
     ("listings",     "Listings, Applications &amp; Tenant Screening",
         ["Boom", "ShowMojo", "Tenant Turner", "RentEngine", "Rently",
-         "Showdigs", "Findigs", "RentSpree", "Rent Butter", "AmRent", "Leasey.AI"]),
+         "Showdigs", "RentSpree", "Rent Butter", "AmRent", "Leasey.AI"]),
     ("workflow",     "Workflow &amp; CRM",
         ["LeadSimple", "Aptly", "Process Street", "Follow Up Boss", "Monday.com"]),
     ("maintenance",  "Maintenance",
@@ -80,7 +80,7 @@ NO_API = set()          # e.g. {"Some Bank"} for a platform with no API to grade
 # their own account. Distinct from "scoring in progress", which means the run is
 # under way: these are waiting on a customer, and saying so is how we get one.
 LOOKING = {"Revela", "Rentec Direct", "Yardi Breeze",
-           "Findigs", "RentSpree", "Rent Butter", "AmRent", "8x8", "Columbia Bank"}
+           "RentSpree", "Rent Butter", "AmRent", "8x8", "Columbia Bank"}
 
 GUIDE_URL = "/api-grader-guide"
 

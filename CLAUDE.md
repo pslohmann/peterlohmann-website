@@ -139,7 +139,7 @@ TO PUBLISH A NEW OR UPDATED v1.1 REPORT CARD (old method; for v1.2 see below):
   3. add/replace the RESULTS entry in build-api-grader.py, then `python3 build-api-grader.py`
      (it checks the math, rebuilds every page, the SEO tags/JSON-LD and the share cards)
   4. `python3 build-sitemap.py && python3 qa-check.py`, then commit + push.
-Company names live in CATEGORIES in build-api-grader.py (Lula removed 2026-09-18: no API).
+Company names live in CATEGORIES in build-api-grader.py (Lula removed 2026-09-18 and Findigs removed 2026-12-01: no API).
 REGRADE PILLS (2026-11-17): every graded platform on /api-grader/ shows a pill under its name, set by
 regrade_pill() in build-api-grader.py from that platform's RESULTS meta "method": below 1.2 = orange
 "Regrading in progress", 1.2 or later = green "Regraded". Publishing a v1.2 regrade (meta method "1.2")
@@ -208,7 +208,7 @@ image made with Pillow.
   agents that work through the screen, no API needed) was added 2026-10-28.
   Optional event field `link_label` changes the card's source button text (default "Read the announcement");
   used for court rulings ("Read the coverage").
-- `data/events.json` .. ONE OBJECT PER EVENT (159 as of 2026-12-01; Yardi Virtuoso events added that day). The page renders entirely from this plus
+- `data/events.json` .. ONE OBJECT PER EVENT (154 as of 2026-12-01; Yardi trimmed to 4 Virtuoso events that day, see redirects.json). The page renders entirely from this plus
   `companies.json` (slug -> name + logo) and `redirects.json` ({"old-id": "new-id"}).
 - `assets/logos/` ...... square company icons + SOURCES.md (where each came from). Missing = letter tile.
 - `e/<id>/index.html` .. GENERATED share pages: own og:title/description for link previews, canonical points
