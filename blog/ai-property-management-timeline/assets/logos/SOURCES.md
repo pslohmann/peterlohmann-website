@@ -52,3 +52,4 @@ Logo icon sources for the AI timeline (official files only; collected 2026-10-22
 - pm-in-a-box.svg: https://pm-in-a-box.org/favicon.svg (favicon on pm-in-a-box.org), used as-is
 - meta.png: https://upload.wikimedia.org/wikipedia/commons/a/ab/Meta-Logo.png (Wikimedia Commons), infinity mark cropped from the wordmark, resized/padded
 - instinct: no logo (no public site icon found); shows a letter tile
+- yardi.png: https://www.yardi.com/wp-content/themes/cmw-standard-v2-theme/images/icons/apple-touch-icon-152x152.png (apple-touch-icon on yardi.com), used as-is

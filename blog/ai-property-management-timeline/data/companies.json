@@ -51,5 +51,6 @@
   {"slug": "meta", "name": "Meta", "logo": "assets/logos/meta.png"},
   {"slug": "instinct", "name": "Instinct", "logo": ""},
   {"slug": "openclaw", "name": "OpenClaw", "logo": "assets/logos/openclaw.svg"},
-  {"slug": "pm-in-a-box", "name": "PM in a Box (APM Help)", "logo": "assets/logos/pm-in-a-box.svg"}
+  {"slug": "pm-in-a-box", "name": "PM in a Box (APM Help)", "logo": "assets/logos/pm-in-a-box.svg"},
+  {"slug": "yardi", "name": "Yardi", "logo": "assets/logos/yardi.png"}
 ]
