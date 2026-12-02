@@ -139,7 +139,7 @@ TO PUBLISH A NEW OR UPDATED v1.1 REPORT CARD (old method; for v1.2 see below):
   3. add/replace the RESULTS entry in build-api-grader.py, then `python3 build-api-grader.py`
      (it checks the math, rebuilds every page, the SEO tags/JSON-LD and the share cards)
   4. `python3 build-sitemap.py && python3 qa-check.py`, then commit + push.
-Company names live in CATEGORIES in build-api-grader.py (Lula removed 2026-09-18 and Findigs removed 2026-12-01: no API).
+Company names live in CATEGORIES in build-api-grader.py (Lula removed 2026-09-18 and Findigs removed 2026-12-01: no API). Do NOT re-add Findigs to the grader (CATEGORIES, LOOKING, v1.2 data, run queue, any future version) unless Andrew confirms it has launched a public API.
 REGRADE PILLS (2026-11-17): every graded platform on /api-grader/ shows a pill under its name, set by
 regrade_pill() in build-api-grader.py from that platform's RESULTS meta "method": below 1.2 = orange
 "Regrading in progress", 1.2 or later = green "Regraded". Publishing a v1.2 regrade (meta method "1.2")
