@@ -29,3 +29,16 @@
   .article-body .clip-left{ grid-template-columns:minmax(0,1fr); grid-template-areas:"text" "video"; gap:22px; }
   .article-body .clip-video{ width:min(100%,280px); justify-self:center; }
 }
+
+/* Shorts beside a numbered list item: the clip-pair sits inside the <li>. Text lines up with the
+   list number at the top instead of centering, and the video is a bit narrower to fit the indent. */
+.article-body li > .clip-pair{ margin:0 0 1.8em; align-items:start; }
+@media (min-width:701px){ .article-body li > .clip-right{ grid-template-columns:minmax(0,1fr) 200px; gap:28px; } }
+.article-body li > .clip-pair .clip-text p{ margin:0; }
+
+/* Two small widescreen videos side by side (e.g. examples between list items). */
+.article-body .video-pair{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin:.6em 0 1.6em; }
+.article-body .video-pair figure{ margin:0; }
+.article-body .video-pair .embed-frame{ border-radius:14px; box-shadow:var(--shadow); }
+.article-body .video-pair figcaption{ font-size:14px; color:var(--muted); margin-top:8px; }
+@media (max-width:600px){ .article-body .video-pair{ grid-template-columns:minmax(0,1fr); } }
