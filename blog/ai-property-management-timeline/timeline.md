@@ -4,8 +4,8 @@
 
 - Author: [Peter Lohmann](https://www.peterlohmann.com/)
 - Interactive version (the original): https://www.peterlohmann.com/blog/ai-property-management-timeline/
-- Published October 27, 2026. Last updated December 1, 2026.
-- 151 events that have shipped, plus 3 announced but not shipped yet.
+- Published October 27, 2026. Last updated December 7, 2026.
+- 153 events that have shipped, plus 3 announced but not shipped yet.
 - Cite as: Peter Lohmann, "AI & Property Management: A Comprehensive Timeline", https://www.peterlohmann.com/blog/ai-property-management-timeline/
 
 ## How to read this
@@ -48,7 +48,7 @@ It is updated as news breaks; the "Last updated" date at the top of this file re
 
 ### Which property management software, and other tools property managers use, have an MCP server or AI connector?
 
-As of December 1, 2026, in date order:
+As of December 7, 2026, in date order:
 
 - Mar 2025: Xero, [Xero open-source MCP server](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/xero-mcp-server/)
 - Sep 10, 2025: Yardi, [Yardi Virtuoso Connectors for Claude (early access)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-virtuoso-connectors-claude/)
@@ -63,6 +63,7 @@ As of December 1, 2026, in date order:
 - Jun 2026: Latchel, [Latchel MCP for Claude and ChatGPT](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/latchel-mcp/)
 - Jun 9, 2026: AppFolio, [AppFolio Realm-X connector for Claude](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/appfolio-claude-connector/)
 - By Jun 2026: Aptly, [Aptly MCP server](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/aptly-mcp/)
+- Jun 2026: Yardi Matrix, [Yardi Matrix connector for Claude](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-matrix-claude-connector/)
 - Aug 2026: RentEngine, [RentEngine MCP](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/rentengine-mcp/)
 - Aug 2026: MagicDoor, [MagicDoor MCP server](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/magicdoor-mcp/)
 - Sep 2026: RingCentral, [RingCentral connectors for Claude and ChatGPT](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/ringcentral-claude-chatgpt/)
@@ -72,7 +73,7 @@ As of December 1, 2026, in date order:
 
 ### Which property management software, and other tools property managers use, have launched or opened an API?
 
-As of December 1, 2026, in date order:
+As of December 7, 2026, in date order:
 
 - By Mar 2024: AppFolio, [AppFolio Max plan adds read/write Database API](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/appfolio-max-database-api/)
 - By Jun 2024: Boom, [Boom public API docs](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/boom-api/)
@@ -86,7 +87,7 @@ As of December 1, 2026, in date order:
 
 ### Which vendors have cut off or restricted third-party access?
 
-As of December 1, 2026, in date order:
+As of December 7, 2026, in date order:
 
 - May 2025: Follow Up Boss, [Follow Up Boss pulls call recordings and texts from its API](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/follow-up-boss-api-cutoff/)
 - Oct 2025: Buildium / Vendoroo, [Buildium cuts off Vendoroo's access](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/buildium-vendoroo-cutoff/)
@@ -96,7 +97,7 @@ As of December 1, 2026, in date order:
 
 ### Which personal AI agents have launched?
 
-As of December 1, 2026, in date order:
+As of December 7, 2026, in date order:
 
 - Nov 2025: OpenClaw, [OpenClaw, the open-source personal agent](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/openclaw-launch/)
 - Aug 2026: xAI, [xAI launches Grok Bot (beta)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/grok-bot/)
@@ -107,7 +108,7 @@ As of December 1, 2026, in date order:
 
 ### Which AI agents can use websites and software through the screen, without an API?
 
-As of December 1, 2026, in date order:
+As of December 7, 2026, in date order:
 
 - Oct 2024: Anthropic, [Claude computer use (developer beta)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/claude-computer-use/)
 - Jan 2025: OpenAI, [OpenAI launches Operator](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/openai-operator/)
@@ -120,7 +121,7 @@ As of December 1, 2026, in date order:
 
 ### When were the major frontier AI models released?
 
-As of December 1, 2026, in date order:
+As of December 7, 2026, in date order:
 
 - Nov 30, 2022: OpenAI, [ChatGPT launches](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/chatgpt-launch/)
 - Dec 2022: Perplexity, [Perplexity answer engine launches](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/perplexity-launch/)
@@ -281,7 +282,9 @@ As of December 1, 2026, in date order:
 - **Jun 9, 2026** (Anthropic; Frontier model): [Claude Fable 5 and Mythos 5](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/claude-fable-5/). Anthropic's first generally available Mythos-class models. Source: [Anthropic](https://www.anthropic.com/news/claude-fable-5-mythos-5)
 - **Jun 9, 2026** (AppFolio; MCP or connector): [AppFolio Realm-X connector for Claude](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/appfolio-claude-connector/). An agent-to-agent connector lets property managers direct work in AppFolio from Claude, inside AppFolio's permissions. Announced the same day Anthropic released Claude Fable 5. Source: [AppFolio](https://www.appfolio.com/newsroom/appfolio-connects-realm-x-to-anthropics-claude-2026)
 - **By Jun 2026** (Aptly; MCP or connector; low confidence): [Aptly MCP server](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/aptly-mcp/). Aptly offers an MCP server so assistants like Claude and ChatGPT can read and act on Aptly boards, inboxes and knowledge. Earliest dated mention is a June 2026 Aptly webinar on using it. Source: [Aptly](https://www.getaptly.com/events/aptly-mcp-webinar-2026)
+- **Jun 2026** (Yardi; AI agent): [Yardi AI agents for every multifamily role](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-multifamily-agents/). Virtuoso Enterprise for multifamily bundles Chat IQ for the renter journey (leads, tours, applications, payment reminders, renewals), Virtuoso Assistant inside the Yardi platform, AI inspection agents that turn unit walkthrough videos into repair lists, Smart AP invoice capture, and paid premium agents for invoice approvals, lease audits, and month-end close. Source: [Yardi](https://www.yardi.com/news/press-releases/yardi-delivers-ai-agents-for-every-multifamily-role-and-workflow/)
 - **Jun 2026** (AppFolio; AI agent): [AppFolio deepens agentic AI](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/appfolio-agentic-expansion/). A multilingual Leasing Performer, automated bill processing and an AI resident concierge. Source: [AppFolio](https://www.appfolio.com/newsroom/appfolio-deepens-agentic-ai-across-leasing-accounting-and-resident-operations)
+- **Jun 2026** (Yardi Matrix; MCP or connector): [Yardi Matrix connector for Claude](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-matrix-claude-connector/). Yardi's second connector on Anthropic's marketplace brings Yardi Matrix market data (properties, owners, rents, and forecasts) into Claude, next to live portfolio data from the Virtuoso Connector. Sold as a Virtuoso Enterprise add-on or on its own. Source: [Yardi](https://www.yardi.com/news/press-releases/yardi-publishes-second-connector-bringing-yardi-matrix-to-claude/)
 - **Jun 2026** (Peter Lohmann Media; Report): [My new rule for AI announcements](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/plm-new-rule/). I stopped covering AI announcements that don't include both availability and pricing. I called out AppFolio, Entrata, Obligo, Rently and Rentvine, and pointed to Rent Manager's Orion AI as the right way to do it. Source: [Peter Lohmann's Newsletter, Issue #196](https://peter.beehiiv.com/p/peter-lohmann-s-newsletter-issue-196)
 - **Jun 2026** (LeadSimple; AI feature): [LeadSimple Maintenance AI (preview)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/leadsimple-maintenance-ai/). AI triages maintenance requests sent by text: it summarizes tenant texts and photos, flags missing details and prepares the work order for a person to review. In preview for eligible maintenance numbers. Source: [LeadSimple changelog](https://product.leadsimple.com/changelog/sidebar-preview-maintenance-ai-phone-settings-and-reliability-updates-this-week)
 - **Jun 2026** (AppFolio + Snappt; AI feature; medium confidence): [Snappt AI fraud detection inside AppFolio](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/appfolio-snappt/). Snappt's AI document fraud detection gets embedded in AppFolio's FolioScreen Trusted Renter screening. Source: [Peter Lohmann's Newsletter, Tuesday Edition #23](https://peter.beehiiv.com/p/peter-lohmann-s-newsletter-tuesday-edition-23)
@@ -320,7 +323,7 @@ As of December 1, 2026, in date order:
 - **Oct 2026** (Anthropic; AI agent): [Anthropic launches Claude Duet (research preview)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/claude-duet/). Anthropic's proactive personal agent, built on Claude Opus 5.5: it watches your connected email, calendar and apps, sends a morning brief, drafts replies and follows up on open work, asking before it sends, pays, signs or deletes anything. US Pro and Max subscribers, web and mobile apps. Source: [MacRumors](https://www.macrumors.com/2026/10/21/anthropic-claude-duet/)
 - **Oct 2026** (Rentvine; MCP or connector): [Rentvine MCP goes live for all customers](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/rentvine-mcp-ga/). Five months after the beta started, Rentvine makes its MCP available to every customer, included in every plan: 90+ governed tools that let AI assistants like Claude and ChatGPT work with live Rentvine data under each user's own permissions. Unveiled at NARPM National in Las Vegas; financials stay read-only. Source: [Rentvine via PR Newswire](https://www.prnewswire.com/news-releases/rentvine-expands-ai-leadership-with-rentvine-crus-growing-agent-collection-and-mcp-general-availability-302917235.html)
 - **Oct 2026** (Rentvine; AI agent): [Rentvine Cru: the first Pro Skills agent goes live](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/rentvine-pro-skills/). The agent workforce previewed at Be Herd arrives as Rentvine Cru, a set of in-app agents. The first, for maintenance, is live for every customer: it ranks vendor suggestions, flags closed issues that resurface, catches duplicate requests and drafts routine messages. Leasing and accounting agents are coming soon. Source: [Rentvine via PR Newswire](https://www.prnewswire.com/news-releases/rentvine-expands-ai-leadership-with-rentvine-crus-growing-agent-collection-and-mcp-general-availability-302917235.html)
-- **Nov 2026** (Yardi; MCP or connector): [Yardi connectors add Microsoft Copilot and ChatGPT](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-connectors-copilot-chatgpt/). Virtuoso Enterprise clients can now reach live Yardi data from Microsoft Copilot and ChatGPT as well as Claude, whose connector joined Virtuoso Enterprise in June along with a second Claude connector for Yardi Matrix market data. Yardi's property-level permissions still apply, and Copilot access is managed through Microsoft Entra ID groups. Source: [Yardi (PR Newswire)](https://www.prnewswire.com/news-releases/yardi-virtuoso-connectors-now-work-with-microsoft-copilot-and-chatgpt-302941838.html)
+- **Nov 2026** (Yardi; MCP or connector): [Yardi connectors add Microsoft Copilot and ChatGPT](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-connectors-copilot-chatgpt/). Virtuoso Enterprise clients can now reach live Yardi data from Microsoft Copilot and ChatGPT as well as Claude, whose connector joined Virtuoso Enterprise in June. Yardi's property-level permissions still apply, and Copilot access is managed through Microsoft Entra ID groups. Source: [Yardi (PR Newswire)](https://www.prnewswire.com/news-releases/yardi-virtuoso-connectors-now-work-with-microsoft-copilot-and-chatgpt-302941838.html)
 
 ## Announced, not shipped yet
 

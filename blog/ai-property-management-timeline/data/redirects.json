@@ -1,7 +1,5 @@
 {
   "yardi-virtuoso-assistant": "yardi-virtuoso-enterprise",
   "yardi-virtuoso-agents": "yardi-virtuoso-connectors-claude",
-  "yardi-multifamily-agents": "yardi-virtuoso-enterprise",
-  "yardi-virtuoso-connector-enterprise": "yardi-connectors-copilot-chatgpt",
-  "yardi-matrix-claude-connector": "yardi-connectors-copilot-chatgpt"
+  "yardi-virtuoso-connector-enterprise": "yardi-connectors-copilot-chatgpt"
 }

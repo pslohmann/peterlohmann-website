@@ -208,7 +208,7 @@ image made with Pillow.
   agents that work through the screen, no API needed) was added 2026-10-28.
   Optional event field `link_label` changes the card's source button text (default "Read the announcement");
   used for court rulings ("Read the coverage").
-- `data/events.json` .. ONE OBJECT PER EVENT (154 as of 2026-12-01; Yardi trimmed to 4 Virtuoso events that day, see redirects.json). The page renders entirely from this plus
+- `data/events.json` .. ONE OBJECT PER EVENT (156 as of 2026-12-07; Yardi trimmed to 4 Virtuoso events 2026-12-01, then Andrew asked for the Jun 2026 multifamily agents and Matrix connector cards back on 2026-12-07, so Yardi has 6 plus the Breeze Smart AP card; see redirects.json). The page renders entirely from this plus
   `companies.json` (slug -> name + logo) and `redirects.json` ({"old-id": "new-id"}).
 - `assets/logos/` ...... square company icons + SOURCES.md (where each came from). Missing = letter tile.
 - `e/<id>/index.html` .. GENERATED share pages: own og:title/description for link previews, canonical points
