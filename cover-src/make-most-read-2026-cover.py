@@ -1,4 +1,4 @@
-"""Dec 9, 2026 cover: Property Management in 2026: The 10 Articles Operators Read Most (LIGHT).
+"""Dec 9, 2026 cover: My 10 Most Popular Articles of 2026 (LIGHT).
 A navy "ranked list" card with 10 rows (rank dot + bar, longest at the top, #1 in orange), fanned over
 two newsletter pages, with a blue envelope disc (the newsletter) and an orange star disc (most read).
 Writes cover-src/<slug>.html."""
