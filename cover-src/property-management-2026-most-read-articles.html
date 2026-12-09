@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;width:1200px;height:675px;overflow:hidden;}
+  body{background:radial-gradient(900px 560px at 50% 50%, #ffffff 0%, #f6f9fc 60%, #eef3f8 100%);position:relative;font-family:"Helvetica Neue",Arial,sans-serif;}
+  .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(31,42,54,.07) 1.2px, transparent 1.3px);background-size:28px 28px;}
+  svg{position:absolute;inset:0;}
+</style></head>
+<body><div class="dots"></div>
+<svg width="1200" height="675" viewBox="0 0 1200 675" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <radialGradient id="glowO" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#E0703C" stop-opacity=".32"/><stop offset="60%" stop-color="#E0703C" stop-opacity=".08"/><stop offset="100%" stop-color="#E0703C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowB" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2C7CB0" stop-opacity=".25"/><stop offset="100%" stop-color="#2C7CB0" stop-opacity="0"/></radialGradient>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0b1a26" flood-opacity=".22"/></filter>
+  <filter id="rim" x="-25%" y="-70%" width="150%" height="240%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="w"/><feGaussianBlur in="w" stdDeviation="9" result="s"/><feFlood flood-color="#7FB4DD" flood-opacity="0"/><feComposite in2="s" operator="in" result="h"/><feMerge><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="600" cy="338" r="390" fill="url(#glowB)" opacity=".5"/>
+<g transform="rotate(-9 530 348)"><rect x="330.0" y="98.0" width="400" height="500" rx="26" fill="#ffffff" stroke="#c9d6e0" stroke-width="1.5" filter="url(#lift)"/><rect x="370.0" y="158.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="192.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="226.0" width="240" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="260.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="294.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="328.0" width="240" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="362.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="396.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="430.0" width="240" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="464.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="498.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="370.0" y="532.0" width="240" height="10" rx="5" fill="#dde6ee"/></g>
+<g transform="rotate(8 670 348)"><rect x="470.0" y="98.0" width="400" height="500" rx="26" fill="#ffffff" stroke="#c9d6e0" stroke-width="1.5" filter="url(#lift)"/><rect x="510.0" y="158.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="192.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="226.0" width="240" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="260.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="294.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="328.0" width="240" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="362.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="396.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="430.0" width="240" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="464.0" width="320" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="498.0" width="280" height="10" rx="5" fill="#dde6ee"/><rect x="510.0" y="532.0" width="240" height="10" rx="5" fill="#dde6ee"/></g>
+<rect x="400.0" y="88.0" width="400" height="500" rx="28" fill="#2a4a61" stroke="#4c6a80" stroke-width="1.5" filter="url(#lift)"/>
+<circle cx="458.0" cy="140.0" r="15" fill="#E0703C" filter="url(#soft)"/>
+<rect x="492.0" y="131.0" width="250" height="18" rx="9" fill="#ffffff" opacity="1"/>
+<circle cx="458.0" cy="184.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="177.0" width="222" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="228.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="221.0" width="200" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="272.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="265.0" width="182" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="316.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="309.0" width="166" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="360.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="353.0" width="150" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="404.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="397.0" width="136" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="448.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="441.0" width="122" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="492.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="485.0" width="110" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="458.0" cy="536.0" r="11" fill="#2C7CB0"/>
+<rect x="492.0" y="529.0" width="98" height="14" rx="7" fill="#9fb6c6" opacity="0.85"/>
+<circle cx="330" cy="190" r="54" fill="#2C7CB0" filter="url(#soft)"/><g transform="translate(302.0 162.0) scale(2.333)" stroke="#fff" stroke-width="2.00" fill="none"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g>
+<circle cx="872" cy="486" r="80" fill="url(#glowO)"/>
+<circle cx="872" cy="486" r="54" fill="#E0703C" filter="url(#soft)"/><g transform="translate(845.0 459.0) scale(2.250)" stroke="#fff" stroke-width="2.00" fill="none"><path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.8-4.6 6.6-1z"/></g>
+</svg>
+</body></html>
