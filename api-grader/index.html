@@ -1198,6 +1198,36 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
 </div>
 
 <script>
+/* Whole results row is a link (Andrew, 2026-12-10). The row already highlights on
+   hover; a click anywhere in it opens the row's grade-card link. Real links and
+   buttons inside the row keep their own behaviour, cmd/ctrl/middle-click opens a
+   new tab, and dragging to select text does not navigate. */
+(function () {
+  function rowLink(e) {
+    if (!e.target.closest) return null;
+    if (e.target.closest('a, button, input, select, textarea, label')) return null;
+    var row = e.target.closest('tr.has-detail, tr.pending');
+    if (!row) return null;
+    var sel = window.getSelection && window.getSelection();
+    if (sel && String(sel).length) return null;
+    return row.querySelector('a.gcard[href]');
+  }
+  document.addEventListener('click', function (e) {
+    if (e.button !== 0) return;
+    var a = rowLink(e);
+    if (!a) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.open(a.href, '_blank'); return; }
+    window.location.href = a.href;
+  });
+  document.addEventListener('auxclick', function (e) {
+    if (e.button !== 1) return;
+    var a = rowLink(e);
+    if (a) window.open(a.href, '_blank');
+  });
+})();
+</script>
+
+<script>
 /* Delegated from the document, not bound to the element, so it cannot depend on
    this script running after the thumbnail exists. */
 (function () {
