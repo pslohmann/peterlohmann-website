@@ -111,8 +111,8 @@ NO_API_FIRST = {"Enterprise Bank"}
 # the page (gates, checks, checklist, runs, the report) stays the v1.2 grading, and a note
 # at the bottom of the company page (and only there) explains it. Keys must match
 # CATEGORIES exactly. Values: the live v1.1 score and letter as of Dec 9, 2026.
+# LeadSimple left this list Dec 10: its Dec 10 v1.2 run scored 87 (B+).
 HONORED = {
-    "LeadSimple":  (87, "B+"),
     "Buildium":    (78, "C+"),
     "RingCentral": (93, "A"),
     "SimpleVOIP":  (67, "D+"),
@@ -3724,7 +3724,7 @@ COPY = {
                     # Asterisk to the kept-grades footnote at the very bottom of the main
                     # page (Andrew, 2026-12-10).
                     '<a class="kept-star" href="/api-grader/#kept-grades" '
-                    'aria-label="Footnote: four grades were kept from methodology v1.1" '
+                    'aria-label="Footnote: grades kept from methodology v1.1" '
                     'style="text-decoration:none;font-weight:700;">*</a>. '
                     "The next regrade is planned for summer 2027."),
     "banner_link": "Found a factual error?",

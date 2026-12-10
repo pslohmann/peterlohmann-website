@@ -1,63 +1,63 @@
 {
   "name": "LeadSimple",
   "slug": "leadsimple",
-  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/LeadSimple-2026-11-17/2-grading/LeadSimple-API-Report-Card-2026-11-30.md",
-  "score": 77,
-  "grade": "C+",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/LeadSimple-2026-12-10/2-grading/LeadSimple-API-Report-Card-2026-12-10.md",
+  "score": 87,
+  "grade": "B+",
   "pre_mcp": {
-    "score": 75,
-    "grade": "C"
+    "score": 85,
+    "grade": "B"
   },
   "meta": {
-    "run": "Nov 30, 2026",
+    "run": "Dec 10, 2026",
     "method": "1.2",
     "model": "Claude Opus 5.5 (high effort)",
     "tier": "Baseline verified",
-    "packet": "LS-EVP-2026-11-27-F1",
+    "packet": "LS-API-EP-2026-12-10-F1",
     "product_type": "Workflow/CRM"
   },
   "gate1": {
     "allows": "A",
     "c5_1": "yes",
     "c5_2": "yes",
-    "read": "An account admin can switch on REST API access and create, rotate, and revoke keys in Settings, with no sales call. LeadSimple's pricing page says both plans include every One product and lists no API add-on, though no first-party page says outright which plans include the API."
+    "read": "On either plan, an account admin can switch on the API and create keys without a sales call or an extra fee. Both plans include every product, and no paid API tier is documented, though the pricing page itself never mentions the API."
   },
   "gate2": {
-    "allows": "C",
-    "coverage_pct": 58.1,
-    "earned": 21.5,
+    "allows": "B",
+    "coverage_pct": 66.2,
+    "earned": 24.5,
     "weight": 37,
     "write_pct": 75.0,
     "c1_4": "partial",
     "critical_zero": false,
-    "read": "You can create and update leads, processes, contacts, and property and unit details, move them through stages, log calls, texts, and notes, and get webhook alerts when deals, processes, and tasks change. The published documentation shows no way to delete or archive records, complete tasks, turn automations on or off, edit workflows or templates, set custom-field values, or read full email threads. Coverage is 58.11%, just under the 60% a B needs, so gate 2 holds the letter at C."
+    "read": "You can create and update leads, processes, contacts, and properties, move them between stages, and get webhook alerts for lead, process, task, call, and conversation events. The published documentation shows no way to delete or archive records, create or complete tasks, turn automations on or off, set custom-field values, or read notes and files back. Coverage is 66.22%, so gate 2 allows a B."
   },
-  "letter": "C",
+  "letter": "B",
   "binding_gate": "gate2",
   "placement": {
     "c2": [
-      6.5,
+      5.5,
       12
     ],
     "c3": [
-      5.0,
+      4.5,
       6
     ],
     "c4": [
-      1.5,
+      2.0,
       4
     ],
-    "share_pct": 59.1,
-    "math": "70 + round(9 x 0.590909) = 70 + round(5.318) = 75"
+    "share_pct": 54.5,
+    "math": "80 + round(9 x 0.545455) = 80 + round(4.909) = 85"
   },
   "mcp": {
     "has": true,
-    "note": "LeadSimple hosts an official MCP server at <code>api.leadsimple.com/mcp</code> that lets AI assistants such as ChatGPT or Claude read your account data and make limited edits (create and edit contacts and leads, and create to-dos) after you approve a scoped sign-in (OAuth), so the one-step bump applied: 75 (C) to 77 (C+)."
+    "note": "LeadSimple hosts an official MCP server at <code>api.leadsimple.com/mcp</code> that lets AI assistants read your data and create or edit some records after a scoped sign-in (OAuth), so the one-step bump applied: 85 (B) to 87 (B+)."
   },
   "reads": {
-    "c2": "This is a conventional REST API with visible rate-limit counters, a request ID on every response, a public status page, and an updated-since filter for syncing only what changed. Your integrations will need defensive code: errors are plain messages rather than codes, sort settings were ignored in live tests, webhooks can't be verified as coming from LeadSimple, and no version contract protects you from breaking changes.",
-    "c3": "You can give each tool its own named key, make keys read-only, and cut off one key without breaking the others. AI tools connect through LeadSimple's own scoped sign-in instead of a shared key. There is no test environment, so everything you build is tested against live data.",
-    "c4": "A developer or AI coding tool can find every endpoint in the public reference and OpenAPI file. They will have to discover the real response shapes and the newest endpoints by trial, because the specification's response definitions are wrong for lists, it lags the changelog, and there is no AI-ready API documentation or SDK."
+    "c2": "It is a conventional REST API with visible rate limits and an honest status page. Expect field types that don't match the docs, text-only error messages, no bulk export, unsigned webhooks with no published retry policy, no protection against two writers overwriting each other, and no versioning promise.",
+    "c3": "You can give each integration its own key, make keys read-only, and rotate or revoke them yourself. AI assistants connect by signing in, not by pasting a key. Keys can't be limited to specific record types, and the published documentation shows no sandbox, so testing happens against live data.",
+    "c4": "A developer or AI coding tool can load the OpenAPI file and build against it. Expect to correct some field types and to work without response examples or AI-ready doc files."
   },
   "checklist": [
     {
@@ -67,25 +67,25 @@
       "weight": 3,
       "state": "present",
       "score": 1.0,
-      "note": "Deals and processes can be listed, read, created, and updated. Contacts can be listed, created, and updated, and properties and units read and updated."
+      "note": "Leads, processes, and contacts can be created, read, and updated; properties and units read and updated."
     },
     {
       "item": "Automations/triggers",
       "kind": "object",
       "class": "critical",
       "weight": 3,
-      "state": "partial",
-      "score": 0.5,
-      "note": "Webhook subscriptions can be created, read, updated, and deleted. Workflows, steps, and Autopilot are read-only."
+      "state": "present",
+      "score": 1.0,
+      "note": "Workflow definitions are readable, and webhook subscriptions can be created, read, updated, and deleted."
     },
     {
       "item": "Boards/pipelines",
       "kind": "object",
       "class": "important",
       "weight": 2,
-      "state": "partial",
-      "score": 0.5,
-      "note": "Read only. Pipelines, process types, stages, sources, and roles can be read, but not created or updated."
+      "state": "present",
+      "score": 1.0,
+      "note": "Pipelines and stages can be read, and records are placed and moved by pipeline and stage."
     },
     {
       "item": "Custom fields",
@@ -94,7 +94,7 @@
       "weight": 2,
       "state": "partial",
       "score": 0.5,
-      "note": "Field definitions can be read and created, and values can be read, but no record update sets a value."
+      "note": "Field definitions can be listed and created, and values read. The published documentation shows no way to set a value."
     },
     {
       "item": "Tasks/activities",
@@ -103,7 +103,7 @@
       "weight": 2,
       "state": "partial",
       "score": 0.5,
-      "note": "Tasks are read-only through the API, and the MCP server can create only a manual to-do. Calls, texts, and notes can be written."
+      "note": "Tasks are read-only. Calls, texts, and notes can be logged."
     },
     {
       "item": "Users/assignees",
@@ -112,16 +112,16 @@
       "weight": 2,
       "state": "present",
       "score": 1.0,
-      "note": "Users can be read, and records can be assigned to users and roles."
+      "note": "Users can be read, and records assigned to them."
     },
     {
       "item": "Templates or checklists",
       "kind": "object",
       "class": "important",
       "weight": 2,
-      "state": "partial",
-      "score": 0.5,
-      "note": "Workflow steps can be read. The published documentation shows no email or text template endpoints."
+      "state": "present",
+      "score": 1.0,
+      "note": "Process types, stages, and steps can be read and used to create processes."
     },
     {
       "item": "Email and text conversation history",
@@ -130,16 +130,16 @@
       "weight": 2,
       "state": "partial",
       "score": 0.5,
-      "note": "Texts and calls can be listed, but conversations show only the first message and a snippet. No endpoint lists the emails in a conversation."
+      "note": "Texts and calls can be listed, but email shows only the first message and a snippet."
     },
     {
       "item": "Notes/comments",
       "kind": "object",
       "class": "optional",
       "weight": 1,
-      "state": "present",
-      "score": 1.0,
-      "note": "Notes are created through the API and read through the official MCP server, which the methodology grades the same as the API."
+      "state": "partial",
+      "score": 0.5,
+      "note": "Notes can be created but not read back through the API."
     },
     {
       "item": "Files",
@@ -148,7 +148,7 @@
       "weight": 1,
       "state": "partial",
       "score": 0.5,
-      "note": "Upload only. The published documentation shows no way to read files back."
+      "note": "Upload only."
     },
     {
       "item": "Reporting/exports",
@@ -166,7 +166,7 @@
       "weight": 3,
       "state": "present",
       "score": 1.0,
-      "note": "Create and update deals, processes, and contacts, with a worked example for creating a deal."
+      "note": "Create and update leads, processes, and contacts, with a worked example for creating a lead."
     },
     {
       "item": "Fire and receive triggers",
@@ -184,7 +184,7 @@
       "weight": 3,
       "state": "present",
       "score": 1.0,
-      "note": "Set the stage or close date on deals and processes, and change a conversation's status."
+      "note": "Set the stage on leads and processes, and change a conversation's status."
     },
     {
       "item": "Archive or delete a record",
@@ -193,7 +193,7 @@
       "weight": 2,
       "state": "absent",
       "score": 0.0,
-      "note": "The published documentation shows no way to archive or delete a record. The only delete is for webhook subscriptions."
+      "note": "The published documentation shows no way to archive or delete a record."
     },
     {
       "item": "Enable or disable an automation",
@@ -211,7 +211,7 @@
       "weight": 2,
       "state": "absent",
       "score": 0.0,
-      "note": "The published documentation shows no API way to complete a task. Completing tasks through MCP is only coming in a limited pilot."
+      "note": "The published documentation shows no API way to complete a task. Only an MCP pilot was announced."
     },
     {
       "item": "Delete notes or files",
@@ -228,127 +228,127 @@
       "id": "C1.1",
       "group": 1,
       "title": "Object coverage",
-      "mark": "66.7%",
-      "why": "Objects earn 14 of 21 weighted points. Records, users, notes, and reporting are fully covered, and automations, pipelines, custom fields, tasks, templates, conversation history, and files only partly."
+      "mark": "80.95%",
+      "why": "17 of 21 object points. Custom-field values, tasks, email history, notes, and files are partial."
     },
     {
       "id": "C1.2",
       "group": 1,
       "title": "Write coverage",
       "mark": "75.0%",
-      "why": "Creating and updating records works fully. Receiving triggers works through webhooks, but the published documentation shows no way to fire an automation, for 4.5 of 6 weighted points."
+      "why": "Creating and updating records works. Firing an automation isn't documented, so that workflow gets half credit."
     },
     {
       "id": "C1.3",
       "group": 1,
       "title": "Lifecycle coverage",
       "mark": "30.0%",
-      "why": "3 of 10 weighted points. You can move records through stages. The published documentation shows no way to archive or delete a record, turn an automation on or off, complete a task, or delete notes or files."
+      "why": "Only stage moves are available. The published documentation shows no delete, archive, task completion, or automation on or off."
     },
     {
       "id": "C1.4",
       "group": 1,
       "title": "Change notification",
       "mark": "partial",
-      "why": "Webhooks cover about 48% of the important changes (deal, process, and task events), with none for contacts, properties, units, custom fields, automations, or deletes. An updated-since filter on most lists was honored in live tests, so polling can catch the critical changes."
+      "why": "Webhooks cover leads, processes, tasks, calls, and new conversations, but not contacts, properties, units, or deletions. Change-date filters let you poll for the rest."
     },
     {
       "id": "C2.1",
       "group": 2,
       "title": "Modern API conventions",
       "mark": "yes",
-      "why": "A resource-based REST API using GET, POST, PUT, PATCH, and DELETE with JSON responses, confirmed in live tests."
+      "why": "Resource-oriented REST with standard methods and JSON responses."
     },
     {
       "id": "C2.2",
       "group": 2,
       "title": "Consistent typing",
-      "mark": "partial",
-      "why": "IDs, true or false values, and timestamps are consistent. But money fields are text with no stated precision, and unit count, square feet, and number of units switch between text and numbers."
+      "mark": "no",
+      "why": "Several core fields came back in live tests as a different type than the spec says, and money fields are strings with no stated scale."
     },
     {
       "id": "C2.3",
       "group": 2,
       "title": "Structured errors",
       "mark": "partial",
-      "why": "Status codes are correct and errors carry a readable message, confirmed live. There is no machine-readable error code, and the error format varies between a string, a list, and an object."
+      "why": "Status codes are correct and messages usable, but no error carries a machine-readable code, and shapes vary."
     },
     {
       "id": "C2.4",
       "group": 2,
       "title": "Duplicate prevention",
       "mark": "partial",
-      "why": "Deal creation can check for duplicates by email or phone, and the MCP server protects supported retries. Creating processes, contacts, calls, texts, notes, and files has no documented protection."
+      "why": "Lead creation checks for duplicates by email or phone. No retry protection is documented for other writes."
     },
     {
       "id": "C2.5",
       "group": 2,
       "title": "Graceful handling under load",
       "mark": "yes",
-      "why": "Rate-limit headers, including how many seconds to wait, are documented, along with a too-many-requests (429) reply that says to wait a minute. The limit and count headers appeared on every live read."
+      "why": "Rate-limit headers appeared on every live response, and the help center documents the 429 and a one-minute wait."
     },
     {
       "id": "C2.6",
       "group": 2,
       "title": "Pagination for large collections",
       "mark": "partial",
-      "why": "Page-number paging with total counts worked live, but the paging wrapper is undocumented and no stable order is guaranteed. Sort settings were ignored, and out-of-range page sizes were quietly adjusted instead of rejected."
+      "why": "Page-number paging with totals worked live, but no stable order is documented and large page sizes are silently capped."
     },
     {
       "id": "C2.7",
       "group": 2,
       "title": "Bulk or incremental export",
       "mark": "partial",
-      "why": "Syncing only what changed works with an updated-since filter and paging, verified live. There is no bulk export or sync guide, and texts and users have no updated-since filter."
+      "why": "No bulk export. Change-date filters work on the main lists, but texts, notes, and files can't be synced that way."
     },
     {
       "id": "C2.8",
       "group": 2,
       "title": "Webhook security and delivery reliability",
       "mark": "no",
-      "why": "The published documentation shows no signature or secret, no retry policy, and no replay guidance. A changelog line shows retries exist, but states no schedule, count, or delivery guarantee."
+      "why": "Webhooks exist, but no signature, retry policy, or replay guidance is documented."
     },
     {
       "id": "C2.9",
       "group": 2,
       "title": "Concurrency and conflict control",
-      "mark": "partial",
-      "why": "The REST API has no protection against overwriting someone else's edit. The official MCP server documents rejecting stale edits to contacts and leads, which covers only some core records."
+      "mark": "no",
+      "why": "No overwrite protection is documented for API writes."
     },
     {
       "id": "C2.10",
       "group": 2,
       "title": "Versioning and backward compatibility",
       "mark": "no",
-      "why": "No version in the path or headers, and no breaking-change definition, deprecation period, or deprecation header. The terms have no API change-notice clause."
+      "why": "No version in the path or headers, no breaking-change policy, and deprecated fields carry no dates."
     },
     {
       "id": "C2.11",
       "group": 2,
       "title": "Request traceability",
       "mark": "partial",
-      "why": "Every live response carried a request ID, including errors. No document describes it or says support can use it."
+      "why": "A request ID came back on every live response, but it isn't documented."
     },
     {
       "id": "C2.12",
       "group": 2,
       "title": "Service availability and status transparency",
       "mark": "yes",
-      "why": "A public status page has a REST API component, incident history, and a 90-day uptime display. There is no SLA."
+      "why": "Public status page with an API component, incident history, and 90-day uptime."
     },
     {
       "id": "C3.1",
       "group": 3,
       "title": "Read-only credentials",
       "mark": "yes",
-      "why": "Individual REST keys can be set to read-only, and MCP connections can be approved for reading only."
+      "why": "Admins can make individual keys read-only."
     },
     {
       "id": "C3.2",
       "group": 3,
       "title": "Scoped credentials",
-      "mark": "yes",
-      "why": "REST keys are only read-only or read and write, but MCP sign-ins are limited by resource and action, such as contacts, tasks, or writing leads. The methodology grades the official MCP server the same as the API."
+      "mark": "partial",
+      "why": "Keys are only read-only or read-and-write, with no narrower scoping."
     },
     {
       "id": "C3.3",
@@ -362,7 +362,7 @@
       "group": 3,
       "title": "Rotation and revocation",
       "mark": "yes",
-      "why": "Keys can be rotated self-serve and revoked one at a time, and MCP connections have a revocation endpoint and a disconnect option."
+      "why": "Keys can be rotated and revoked self-serve."
     },
     {
       "id": "C3.5",
@@ -376,122 +376,148 @@
       "group": 3,
       "title": "Delegated access",
       "mark": "yes",
-      "why": "The official hosted MCP server uses OAuth sign-in. Users approve scopes, and grants can be revoked in Settings."
+      "why": "The official MCP server uses OAuth sign-in with approved read and write categories, revocable in Settings."
     },
     {
       "id": "C4.1",
       "group": 4,
       "title": "Complete self-serve reference",
       "mark": "partial",
-      "why": "The public reference covers sign-in, every endpoint, and its parameters, with sample requests. Response examples are placeholders, list responses are shown without their real shape, there are no error, paging, or webhook guides, and newly announced endpoints are missing."
+      "why": "The public reference covers all 74 operations, but has no response examples, no webhook payloads, and no guides."
     },
     {
       "id": "C4.2",
       "group": 4,
       "title": "Reliable machine-consumable integration path",
-      "mark": "partial",
-      "why": "The OpenAPI 3.0 file is public, but it types every list response as a single record and lags the changelog, so it needs heavy correction. The MCP server's writes are too limited to count, and there is no SDK."
+      "mark": "yes",
+      "why": "A public OpenAPI 3.0 file covers every operation, plus an official MCP server. No official SDKs."
     },
     {
       "id": "C4.3",
       "group": 4,
       "title": "AI-readable documentation",
       "mark": "no",
-      "why": "The only <code>llms.txt</code> is the help center's product index, with no endpoint, parameter, or error content."
+      "why": "No llms.txt or AI-ready documentation was found on any LeadSimple domain."
     },
     {
       "id": "C4.4",
       "group": 4,
       "title": "Kept current",
       "mark": "partial",
-      "why": "A weekly, dated changelog carries API items through Nov 20, 2026. But features announced Oct 23 were still missing from the specification on Nov 27, and a help article on keys is out of date."
+      "why": "A weekly public changelog includes API notes, but they are brief, and deprecated fields carry no dated notices."
     },
     {
       "id": "C5.1",
       "group": 5,
       "title": "Self-serve API key",
       "mark": "yes",
-      "why": "An admin turns on REST API access and creates, rotates, and revokes keys in Settings, with no need to contact support."
+      "why": "An admin turns on REST API access and creates keys in Settings, with no Support ticket."
     },
     {
       "id": "C5.2",
       "group": 5,
       "title": "Not commercially gated",
       "mark": "yes",
-      "why": "The product page presents API and MCP as part of One, the pricing page says both plans include every One product with no API add-on, and no first-party page limits the API by plan. A few weaker signals point the other way, but a partial would not change the grade."
+      "why": "Both plans include every product, and no paid API tier is documented."
     }
   ],
   "runs": {
     "scores": [
-      77,
-      77,
-      77
+      87,
+      87,
+      87
     ],
-    "agreement": "24 of 28 checks unanimous; 17 of 18 checklist items unanimous",
+    "agreement": "22 of 28 checks unanimous; 15 of 18 checklist items unanimous",
     "disagreements": [
       {
-        "what": "Checklist item 9, notes and comments",
-        "runs": "1.0 / 0.5 / 0.5",
+        "what": "Checklist row, automations/triggers",
+        "runs": "0.5 / 1.0 / 1.0",
         "resolved": "1.0",
-        "why": "Notes can be created through the API and read through the official MCP server, which the methodology grades the same as the API. Create plus read is what a note needs; deleting notes is scored in item 18.",
-        "score_effect": "none (coverage moves between 56.76% and 58.11%, and gate 2 stays a C either way)"
-      },
-      {
-        "what": "C1.1, object coverage",
-        "runs": "66.7% / 64.3% / 64.3%",
-        "resolved": "66.7%",
-        "why": "This follows directly from checklist item 9.",
+        "why": "Workflow definitions are readable and triggers are fully manageable through webhook subscriptions. Turning automations on or off is scored on its own row.",
         "score_effect": "none"
       },
       {
-        "what": "C2.8, webhook security and delivery reliability",
-        "runs": "no / no / partial",
-        "resolved": "no",
-        "why": "None of the three things this check looks for is documented: signatures, a retry policy, or replay guidance. A changelog line shows retries exist but gives no schedule, count, or guarantee.",
-        "score_effect": "none (every combination of the disputed marks still gives 77 (C+) after the MCP step)"
+        "what": "Checklist row, reporting/exports",
+        "runs": "0.5 / 1.0 / 1.0",
+        "resolved": "1.0",
+        "why": "Seven filterable report endpoints exist, and reports are computed outputs that need no write.",
+        "score_effect": "none"
       },
       {
-        "what": "C2.9, concurrency and conflict control",
-        "runs": "partial / no / partial",
-        "resolved": "partial",
-        "why": "The REST API has no overwrite protection, but the official MCP server documents rejecting stale edits to contacts and leads. Protection on only some core records is the check's partial definition.",
-        "score_effect": "none (every combination of the disputed marks still gives 77 (C+) after the MCP step)"
+        "what": "Checklist row, fire and receive triggers",
+        "runs": "0.5 / 0.5 / 1.0",
+        "resolved": "0.5",
+        "why": "Receiving is documented, but the evidence shows no way to fire an automation.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C1.1, object coverage",
+        "runs": "71.43% / 80.95% / 80.95%",
+        "resolved": "80.95%",
+        "why": "Follows from the resolved rows.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C1.2, write coverage",
+        "runs": "75.0% / 75.0% / 100%",
+        "resolved": "75.0%",
+        "why": "Follows from fire and receive triggers at 0.5.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C2.9, concurrency control",
+        "runs": "no / partial / no",
+        "resolved": "no",
+        "why": "The MCP server's protection isn't credited here; the methodology credits MCP only in C3.6, C4.2, C4.3, and the MCP step.",
+        "score_effect": "none"
       },
       {
         "what": "C3.2, scoped credentials",
-        "runs": "yes / partial / yes",
+        "runs": "partial / yes / partial",
+        "resolved": "partial",
+        "why": "The MCP sign-in scopes earn credit in C3.6. API keys are only read-only or read-and-write.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C4.2, machine-consumable path",
+        "runs": "yes / yes / partial",
         "resolved": "yes",
-        "why": "REST keys are only read-only or read and write, but the methodology grades a credential used through the official MCP server the same as the API, and MCP sign-ins are limited by resource and action.",
-        "score_effect": "none (every combination of the disputed marks still gives 77 (C+) after the MCP step)"
+        "why": "A public OpenAPI file covers every operation; the wrong field types are already penalized in C2.2.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C4.4, kept current",
+        "runs": "partial / yes / partial",
+        "resolved": "partial",
+        "why": "The changelog's API notes are brief, and deprecated fields carry no dated notices.",
+        "score_effect": "none"
       }
     ],
-    "summary": "All three runs published 77 (C+). Runs 1 and 2 scored 75 before the MCP step and Run 3 scored 76; the report checked all eight combinations of the disputed C2.8, C2.9, and C3.2 marks, and every one gives 75 or 76 (C) before the MCP step and 77 (C+) after it."
+    "summary": "All three runs scored 87 (B+). They differed on three checklist rows and six checks, but every combination of their readings still lands on 87 (B+)."
   },
-  "sensitivity": "Coverage sits 1.9 points below the 60% B line: if either automations (item 2) or firing and receiving triggers (item 13) scored 1.0 instead of 0.5, coverage would be 62.16%, gate 2 would allow a B, and the score would be 85 (B), or 87 (B+) after the MCP step. All three runs scored both at 0.5, because the published documentation shows no way to run or toggle an automation.",
+  "sensitivity": "All three runs gave full credit to three read-only setup items (automations, boards, and templates). If those needed write access, coverage would fall to 56.76%, gate 2 would allow only a C, and the score would be 77 (C+) after the MCP step.",
   "strengths": [
-    "Any admin can create API keys in Settings, with no sales call.",
-    "The pricing page lists no API add-on, and API plus MCP come with One.",
-    "Separate named keys for each tool, read-only if you like, each revocable alone.",
-    "Official MCP server lets ChatGPT or Claude connect through a scoped sign-in.",
-    "Create and update leads, processes, contacts, and property and unit details.",
-    "Move deals and processes between stages through the API.",
-    "Log calls, texts, and notes from your own tools.",
-    "Webhooks for deal, process, task, call, and conversation events.",
-    "Sync only what changed with an updated-since filter, confirmed in live tests.",
-    "Rate-limit counters, a request ID on every response, and a public status page."
+    "Free, self-serve API on both plans",
+    "Separate named keys, read-only option, rotate and revoke yourself",
+    "Create and update leads, processes, contacts, and properties",
+    "Move leads and processes through stages",
+    "Webhooks for lead, process, task, call, and conversation events",
+    "Change-date filters for syncing on a schedule",
+    "Public OpenAPI file covering all 74 operations",
+    "Official MCP server with scoped OAuth sign-in",
+    "Public status page with uptime and incident history"
   ],
   "watch": [
-    "The published documentation shows no way to delete or archive records.",
-    "The published documentation shows no API way to complete a task.",
-    "No documented way to build, edit, or toggle automations and templates.",
-    "No documented way to set custom-field values or read full email threads.",
-    "Webhooks are unsigned, with no documented retry policy.",
-    "No sandbox or test mode, so you build against live data.",
-    "No version contract or notice period before breaking changes.",
-    "Errors are plain messages, with no machine-readable error code.",
-    "Sort settings were ignored in live tests, and list order isn't guaranteed.",
-    "The specification's list response shapes don't match what the API returns."
+    "The published documentation shows no way to delete or archive records",
+    "No API way to create or complete a task",
+    "No way to turn automations on or off",
+    "Custom-field values can't be set",
+    "Webhooks are unsigned, with no documented retry policy",
+    "No sandbox or test mode, so you build against live data",
+    "Field types in the spec don't match live responses",
+    "No versioning promise or notice period before breaking changes",
+    "No bulk export"
   ],
-  "bottom": "LeadSimple is a CRM and workflow tool built for property managers, not a bank or an accounting system, and you still need your property management software as the system of record. Its API lets you push leads in, create and update processes and contacts, update property and unit details, move records through stages, and get webhook alerts when deals, processes, and tasks change. Its biggest strength is open, safe access: any admin can create separate, read-only, revocable keys at no extra cost, and an official MCP server lets AI assistants connect through a scoped sign-in. Its biggest limitation is thin lifecycle control, because the published documentation shows no way to delete or archive records, complete tasks, or manage automations. Plan around the other gaps too: no test environment, unsigned webhooks, no version contract, and a specification whose response shapes don't match what the API actually returns.",
+  "bottom": "LeadSimple's API is a real, free, self-serve REST API on a CRM and workflow platform built for property managers. You can create and update owner leads and operational processes, move them through stages, and sync most of your data out on a schedule. Its biggest strengths are easy access (an admin turns it on and can issue separate read-only or read-write keys, then rotate or revoke them) and an official AI connection that signs in with scoped permissions instead of a shared key. Its biggest limitation is the last mile of workflow control: the published documentation shows no way to delete or archive records, create or complete tasks, set custom-field values, or turn automations on or off. Webhooks also come without signatures or a documented retry policy, and there is no versioning promise or test environment.",
   "provider_fit": "LeadSimple is a CRM, workflow-automation, phone and inbox, and AI platform built for property management companies, not a bank or an accounting system, and it documents no trust or fiduciary workflows. You still need your property management software (such as AppFolio, Buildium, Rentvine, Propertyware, or Rent Manager) as the system of record, and LeadSimple syncs data from it."
 }

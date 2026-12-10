@@ -1,362 +1,256 @@
-# API Report Card: LeadSimple, LeadSimple One (REST API and MCP server)
-
-**Published score: 77 / 100. Grade: C+.**
+# API Report Card: LeadSimple, Inc. LeadSimple (LeadSimple One) REST API
 
 ## Run metadata
 - Methodology version: 1.2
-- Grading model: Claude Opus 5.5 (`claude-opus-5-5`), set to high effort for all three runs.
-- Date run: 2026-11-30
-- Evidence packets:
-  - Provisional: LS-EVP-2026-11-27-P1
-  - Final: LS-EVP-2026-11-27-F1, frozen 2026-11-27
-- Evidence-discovery mode: supplied final packet. The three grading runs did no discovery, opened no links, and made no API calls.
+- Grading model (fixed for this version): Claude Opus 5.5 (`claude-opus-5-5`) for all three runs and the reconciliation. The runs were launched as subagents without an explicit effort override. They ran at the session's inherited effort setting, and this report cannot independently confirm it was "high" as step 13 specifies.
+- Date run: 2026-12-10
+- Provisional evidence-packet version or ID: LS-API-EP-2026-12-10-P1
+- Final evidence-packet version or ID: LS-API-EP-2026-12-10-F1 (frozen 2026-12-10)
+- Evidence-discovery mode: supplied final packet. The packet itself was built with tool-enabled discovery.
 - Evidence tier: baseline verified
-- Credential: one account REST API key. It was used only for read (GET) calls during the evidence session. The packet does not say whether the key is read-only or read-write.
-- Minimum live-test battery: complete, steps 1–5 (packet §7.1).
-- Live tests performed (L01–L33, 2026-11-27, 17:17–17:19 UTC):
-  - Authentication: valid key, wrong key, no key.
-  - Paging through properties and pipelines, including past the last page.
-  - `updated_since` filtering on properties and on pipeline deals.
-  - Sort-order checks.
-  - Deliberate errors: 404, 400, 401, and `per_page` set to 0 or 500.
-  - Rate-limit, `x-request-id` and ETag headers recorded on every response.
-- Documentation-graded checks:
-  - The write-path checks: C1.2, C1.3, C2.4, C2.8, C2.9.
-  - Also C1.4 (webhook part), C2.10, C2.12, C3.1–C3.6, C4.1–C4.4, C5.1, C5.2.
-- Checks applicable: 28 of 28. None are N-A and none are unverified.
+- Credential: one account REST API key, used for read calls only. Its permission level (read-only or read-and-write) was not determined, because that would need a write call. The key appears nowhere in the packet or this report.
+- Minimum live-test battery: complete (steps 1–5; packet §7)
+- Live tests performed (all 2026-12-10, T-01–T-37):
+  - authentication (T-01, T-02)
+  - page-number paging on contacts, deals and processes (T-03–T-08), plus the per_page cap (T-10) and reads of pipelines, stages, steps, users, process types, tasks, custom fields, webhook subscriptions, texts, property groups and properties (T-11–T-22)
+  - cursor paging on stage changes (T-36, T-37); the unfiltered call returned a 500 (T-09)
+  - `updated_since`, `status` and `since` filters (T-23–T-28)
+  - deliberate errors (T-29–T-34)
+  - rate-limit and request-ID headers on every response
+  - MCP `initialize` with the REST key, which was rejected with 401 (T-35)
+- Documentation-graded checks: C1.2, C1.3, C2.4, C2.8, C2.9 (write path); C1.4 push coverage; C2.10, C2.12; C3.1–C3.6; C4.1–C4.4; C5.1–C5.2
+- Checks applicable: 28 of 28 (no N-A, no unverified)
 
 ## Final evidence packet manifest
-- **Specification and MCP:**
-  - S1: `https://docs.leadsimple.com/`, the rendered Scalar API reference. [Documented]
-  - S2: `https://docs.leadsimple.com/openapi.json`. OpenAPI 3.0.0, info.version 1.0.0, 72 operations, SHA-256 `a9e4e21a…b48b`. [Documented]
-  - S3: `https://api.leadsimple.com/mcp`, which returns 401 with OAuth resource metadata. [Documented]
-  - S4: the OAuth protected-resource metadata and authorization-server metadata (10 scopes, a revocation endpoint, PKCE). [Documented]
-- **Help center (training.leadsimple.com):** [Documented]
-  - H1: finding and rotating the REST API key.
-  - H2: connecting ChatGPT or Claude through MCP.
-  - H3: the Zapier key.
-  - H4: Zapier rate limits and the 429 example.
-  - H5: user permissions.
-  - H6: legacy plans.
-  - H7 and H8: Zapier.
-  - H9: the help-center `llms.txt`.
-  - H10: help-center collections and searches.
-  - H11: the Settings menu, which lists the REST API under "Custom development". H11 was added during the verification pass.
-- **Changelog (product.leadsimple.com):** C1–C7, including C2–C2i. Weekly entries, the latest dated 2026-11-20. [Documented]
-- **Vendor site:** [Documented]
-  - M1: home page.
-  - M2: the One / Platform page.
-  - M3: pricing.
-  - M4: integrations.
-  - M5: AI Engine.
-  - M6: Terms of Service, updated 2026-10-06.
-  - M7: Acceptable Use Policy.
-  - M8: the status page, status.leadsimple.com.
-  - M9: the CRM and workflow pages.
-  - M10: the Learn lesson on connecting MCP.
-- **Live tests:** L01–L33 against `https://api.leadsimple.com/rest`. [Live-tested]
-- **Standard locations checked** (packet §2.2, all on 2026-11-27):
-
-  | Location | Result |
-  |---|---|
-  | `/llms.txt` | Found only on training.leadsimple.com, as a help-center index with no API content |
-  | `/llms-full.txt` | 404 everywhere |
-  | `/openapi.json` | 200 on docs.leadsimple.com only |
-  | `/openapi.yaml`, `/swagger.json` | 404 |
-  | `/sitemap.xml` | 200 on www. and training. |
-  | Changelog | product.leadsimple.com |
-  | Status page | status.leadsimple.com, 200 |
-  | `/mcp` | 401 on api.leadsimple.com, with OAuth metadata |
-  | `/.well-known/api-catalog` | 404 |
-  | developer., developers., api-docs., dev. subdomains | Do not resolve |
-  | Official MCP Registry | No listing |
-  | GitHub and npm | No API SDK |
-- **Gated source:** `app.leadsimple.com/api_docs` requires a login and was not read. No mark depends on it.
+- S-01 https://docs.leadsimple.com/openapi.json — OpenAPI 3.0.0, 61 paths, 74 operations; digest in packet Appendix B [Documented]
+- S-02 https://docs.leadsimple.com/ — Scalar-rendered reference [Documented]
+- S-03 https://www.leadsimple.com/one#platform — "API + MCP" section [Documented]
+- S-04 /property-management/crm · S-05 /property-management/workflow-automation · S-06 /about [Documented]
+- S-07 /pricing · S-08 /property-management/ai-engine · S-09 /integrations [Documented]
+- S-10 Help article "Find or rotate your REST API key" (June 3, 2026) [Documented]
+- S-11 Help article "Connect LeadSimple to ChatGPT or Claude with MCP" (Oct 9, 2026) [Documented]
+- S-12 https://app.leadsimple.com/api_docs — behind a login and not read. The public reference (S-01/S-02) was used instead, so no check depends on S-12 alone.
+- S-13a–d Zapier help articles, including S-13c on rate limits and the 429 response [Documented]
+- S-14 https://status.leadsimple.com (+ /history, /uptime, RSS, summary.json) [Documented]
+- S-15 https://product.leadsimple.com public changelog [Documented]
+- S-16 /legal/terms (Oct 6, 2026) [Documented]
+- S-17 Help article "9: Settings Menu" (July 27, 2026) [Documented]
+- T-01–T-37 live calls, 2026-12-10 [Live-tested]
+- Standard locations checked (packet §2–3, 2026-12-10):
+  - `/llms.txt` and `/llms-full.txt`: 404 on every host checked
+  - `/openapi.json`: 200 on docs.leadsimple.com only
+  - `/openapi.yaml`, `/swagger.json`: 404
+  - `/sitemap.xml`: 200 on www (marketing pages only), 404 on docs
+  - `/changelog`, `/release-notes`: 404; the changelog is at product.leadsimple.com
+  - `/.well-known/api-catalog`: 404 on all three hosts
+  - Status page: status.leadsimple.com, 200
+  - MCP server: `https://api.leadsimple.com/mcp`, OAuth only; MCP standard version not stated
+  - Not listed in the official MCP Registry
+  - developer., developers., api-docs. and dev. subdomains do not exist
+  - No SDK on GitHub, npm or PyPI
 
 ## Evidence-amendment log
-- The verification pass (V1–V7) ran once on 2026-11-27.
-- V2 added H11, which affects C5.2.
-- V1 and V3–V7 added no sources.
-- No source was removed.
-- The three grading runs added no sources.
+- None. The tester's controlled verification pass added no sources (packet §6). No grading run or the reconciliation added any evidence.
 
 ## Grading runs
-- Evidence session: 2026-11-27. The tester did discovery and the verification pass, ran the live battery, and froze the packet.
-- Runs 1–3: all on 2026-11-30, run at the same time as three separate subagents.
-  - Each run received only the methodology file and the frozen packet, plus its run number.
-  - Each run was told to grade once, start no other runs, and use no other files, links or API calls.
-  - None received any guidance specific to LeadSimple.
-- All three runs reached the same result: **77 / 100, C+**.
-- Check-level agreement:
-  - Checks: 24 of 28 unanimous.
-  - Checklist items: 17 of 18 unanimous.
+- Evidence session (tester: discovery, verification, live battery, packet frozen): 2026-12-10
+- Runs 1–3 (methodology file and frozen packet only; no vendor-specific guidance; run in parallel as three independent agents, each told only its run number): 2026-12-10
+- Results before reconciliation:
+
+| Run | Capability coverage | Placement share | Score before MCP step | After MCP step |
+|---|---|---|---|---|
+| Run 1 | 60.81% | 12.0 / 22 | 85 (B) | **87 (B+)** |
+| Run 2 | 66.22% | 13.5 / 22 | 86 (B) | **87 (B+)** |
+| Run 3 | 70.27% | 11.5 / 22 | 85 (B) | **87 (B+)** |
+
+- Check-level agreement: **22 of 28** checks unanimous. Checklist rows: 15 of 18 unanimous.
+- Note: run 3 did not list C2.4 on its own line. Its Category 2 total (5.5 of 12) and its summary ("no protection against duplicate writes, except for leads") only work with C2.4 = partial, so it is recorded as partial. That matches runs 1 and 2.
+
+**Checklist rows where runs differed**
+
+| Row | Run 1 | Run 2 | Run 3 | Resolved | Basis |
+|---|---|---|---|---|---|
+| Automations/triggers (critical object) | 0.5 | 1.0 | 1.0 | **1.0** | Workflow definitions are readable (process types, stages and steps, T-14–T-16), and triggers are fully manageable through webhook-subscription create, read, update and delete (S-01; T-19). All three runs scored the other read-only setup objects (boards/pipelines, templates) at 1.0, on the basis that API writes to setup are not operationally expected. The same rule applies here. Turning automations on or off is scored on its own lifecycle row (0.0), so scoring it here too would count it twice. |
+| Reporting/exports (optional object) | 0.5 | 1.0 | 1.0 | **1.0** | Seven filterable report endpoints exist (POST `/reports/deal_*`, S-01). Reports are computed outputs, so no write is required. Bulk export is graded separately in C2.7. |
+| Fire and receive triggers (critical workflow) | 0.5 | 0.5 | 1.0 | **0.5** | Receiving is documented (19 webhook events, S-01). The packet documents no endpoint that fires or runs an automation. It also does not say whether API writes start workflows; S-11 says MCP lead creation does *not* start them. C1.2 credits a workflow at 1.0 only "if it can be performed as written," so firing gets only half credit. |
+
+**Checks where runs differed**
 
 | Check | Run 1 | Run 2 | Run 3 | Resolved | Basis |
 |---|---|---|---|---|---|
-| Item 9, Notes/comments (optional, 1) | 1.0 | 0.5 | 0.5 | **1.0** | REST can create notes (S2 #22). The official MCP server reads notes on contacts, properties and processes (H2; M2 `list_notes`). Step 0 and the Category 3 MCP note treat the official MCP server as a qualifying interface, graded the same as the API. Runs 1 and 3 also used MCP evidence for C2.4 and C2.9. Create plus read is the set of operations a note needs; deleting notes is scored separately in item 18. |
-| C1.1 Object coverage | 66.67% | 64.29% | 64.29% | **66.67%** | Follows from item 9. |
-| C2.8 Webhook security and delivery | no | no | partial | **no** | None of the three elements for this check is documented: signatures, a retry policy, or replay guidance (S2-e; V6; packet §8.4). The changelog line C2g ("paused webhooks no longer fire queued retries") shows retries exist but states no schedule, count, or delivery guarantee. That falls short of a documented retry policy. |
-| C2.9 Concurrency and conflict control | partial | no | partial | **partial** | The REST API has no conditional writes. The weak ETags are undocumented. But H2 documents that the official MCP server rejects edits to contacts and leads if the record changed since the last read. This is a mechanism on only some core resources, which the methodology defines as partial. |
-| C3.2 Scoped credentials | yes | partial | yes | **yes** | REST keys offer only read-only or read-and-write (C3, C4). The methodology grades "a credential used through the vendor's official MCP server ... the same as the API". MCP OAuth tokens are limited by resource and action (S4: `contacts`, `properties`, `workflows`, `tasks`, `communications`, `contacts_write`, `leads_write`, `tasks_write`, `task_completion_write`; H2). That is fine-grained scoping. |
+| C1.1 Object coverage | 71.43% | 80.95% | 80.95% | **80.95%** | Follows from the resolved rows above. |
+| C1.2 Write coverage | 75.0% | 75.0% | 100% | **75.0%** | Follows from "fire and receive triggers" = 0.5. |
+| C2.9 Concurrency control | no | partial | no | **no** | Run 2 credited the MCP server's stale-edit rejection (S-11). The methodology gives an MCP server credit only in C3.6, C4.2 and C4.3 and through the MCP step (Final integrity check). No REST write documents ETag/If-Match, version fields or 409/412 behavior (S-01). |
+| C3.2 Scoped credentials | partial | yes | partial | **partial** | Run 2 credited the MCP OAuth category scopes (S-11). Under the same rule, those scopes earn credit in C3.6, not C3.2. REST keys offer only read-only vs read-and-write (S-01, S-15). That is role-based scoping, which earns partial. |
+| C4.2 Machine-consumable path | yes | yes | partial | **yes** | A public OpenAPI 3.0.0 spec covers all 74 operations (S-01), and the changelog shows the docs being re-synced (S-15 Jul 6, Aug 28). Its wrong field types are a limited set of fields, and C2.2 already penalizes them. Treating them as "substantial manual correction" here would count the same defect twice. |
+| C4.4 Kept current | partial | yes | partial | **partial** | A weekly public changelog exists with regular API entries through Dec 4, 2026 (S-15). But they are brief notes inside a product-wide changelog. The spec's deprecated fields carry no dated notices. The help article on keys (S-10) is stale against the Aug 28 / Sep 4 changes. The spec's types and error example do not match live behavior (§8). Together that is "thin … incomplete" visibility, which earns partial. |
 
-The runs also differed in three totals, each a direct result of the five rows above:
-
-| Total | Run 1 | Run 2 | Run 3 | Final |
-|---|---|---|---|---|
-| Capability coverage | 58.11% | 56.76% | 56.76% | 58.11% |
-| Placement share | 13.0/22 | 12.0/22 | 13.5/22 | 13.0/22 |
-| Score before the MCP step | 75 | 75 | 76 | 75 |
-
-- **Unresolved disagreements: none that affect the result.** All eight combinations of the disputed C2.8, C2.9 and C3.2 marks were checked in code. Every one gives a placement score of 75 or 76, which is a C. After the MCP step, every one gives 77 (C+). Item 9 moves capability coverage only between 56.76% and 58.11%, and gate 2 stays a C either way.
-- **Sensitivity all three runs flagged, though none disagreed on it:**
-  - Items 2 (automations/triggers) and 13 (fire and receive triggers) were scored 0.5 in every run.
-  - Scoring either one at 1.0 would lift capability coverage to 62.16% (with item 9 at 1.0). Gate 2 would then allow a B, and the score would be 85 (B), or 87 (B+) after the MCP step.
-  - The frozen evidence supports 0.5. The spec has no endpoint that runs, creates, edits, enables or disables an automation, and it does not say whether creating a process or changing a stage starts workflow steps (packet §1.2, items 2 and 13; H2).
-  - M2's line "start processes from your own integrations" describes creating a process record. It does not document that an automation fires.
+- **Unresolved disagreements: none affect the published result.** Every combination of the run-level alternatives still lands on B+ (87):
+  - Capability coverage stays between 60.81% and 70.27% (gate 2 allows B) under any combination of the three disputed rows.
+  - Placement share stays between 11.5/22 and 13.5/22, which puts the pre-step score at 85 or 86 (B). The MCP step then gives 87 (B+).
+- **Sensitivity (a shared judgment, not a disagreement):** all three runs scored three read-only setup objects at 1.0: automations/triggers (two of three runs), boards/pipelines and templates/checklists. If a future rule says setup objects need write access, those rows drop to 0.5. Capability coverage would fall to 56.76%, gate 2 would allow only C, and the result would be 75 (C), then **77 (C+)** after the MCP step. Runs 1, 2 and 3 each flagged this independently.
 
 ## API eligibility
-- Qualifying API: **yes**
-- Interface label: none. A public REST API exists alongside an official MCP server.
-- API operator: LeadSimple, Inc. [M6 Terms, party; S2 `info.contact`; API host `api.leadsimple.com`]
-- Access or credential issuer: LeadSimple.
-  - REST keys: account admins create them in Settings → Integrations → REST API [H1; C3; C4].
-  - MCP access: goes through LeadSimple's own OAuth server at `app.leadsimple.com` [S4; H2].
-- Eligibility basis: a documented bearer-token REST API at `api.leadsimple.com/rest` with 72 operations [S2 §4 S2-a, S2-h], confirmed live [L01, L02]. An official hosted MCP server also exists [S3, S4, H2].
+- Qualifying API: yes
+- Interface label: none. A public REST API exists, so "MCP only" does not apply.
+- API operator: LeadSimple, Inc. [Documented: S-01 `servers` https://api.leadsimple.com/rest, contact support@leadsimple.com; packet §5]
+- Access or credential issuer: LeadSimple account admins, in Settings → Integrations → REST API [Documented: S-10; S-15 Aug 28 / Sep 4, 2026]
+- Eligibility basis: a public OpenAPI 3.0 reference documents 74 operations on LeadSimple's own records (S-01). The supplied key authenticated and read live data (T-01–T-28). A vendor-hosted MCP server is also documented (S-08, S-11).
 
 ## Context
 - Product type: Workflow/CRM
-- What the API is for: it reads and writes the CRM and operations records a property manager runs in LeadSimple.
-  - Records: deals (leads) in pipelines; processes (operational workflows such as move-ins and renewals); contacts, properties and units.
-  - Activity: calls, texts, conversations, tasks, notes, files, and deal reports.
-  - Change alerts: webhooks push deal, process, task, call and conversation events.
-  - Workflow structure (stages and steps) can be read but not edited.
+- What the API is for: it reads and writes the CRM and operations records a property management company runs in LeadSimple. The records are leads ("deals") in pipelines and stages; workflow instances ("processes") built from process-type templates with stages and steps; contacts; properties and units; tasks; conversations, calls and texts; and custom fields. The core workflows are creating and updating records, moving them through stages, and receiving webhook events about them.
 
 ## Provider and property-management fit
-- What this product is: a web-based CRM, workflow-automation, phone/inbox and AI platform for property management businesses. [M6 §1; M3]
-- Bank status: N-A. No banking or fund-holding service. [packet §6]
+- What this product is: a CRM and workflow-automation platform for property management companies, with built-in phone/inbox, maintenance, AI and reporting modules [S-06 "CRM + Workflow solution"; S-07 "Six products"]
+- Bank status, when relevant: N-A (not a bank; no funds-holding product found) [packet §5]
 - Who provides any bank account or regulated banking service: N-A
-- What the customer actually receives: software for lead pipelines, operations workflows, phone and inbox, and AI. Data syncs from the operator's accounting system. [M3; M4]
-- Property-management fit: **PM-specialized** [M1; M3; M6; M9]
+- What the customer actually receives: a subscription priced per door ("One" $199/month or "One Max" $499/month) that includes all six products, with REST API and MCP access to the account's data [S-07, S-03]
+- Property-management fit: **PM-specialized** [S-04, S-05, S-06; S-07 per-door pricing; S-09 PMS integrations; S-01 `Contact.contact_type` owner/tenant/vendor]
 - Documented PM-specific workflows:
-  - Owner-lead pipelines [M2; M9]
-  - Onboarding, move-in, move-out and renewal processes [M2 nav; H6]
-  - Sync of owners, tenants, properties, units, leases, delinquencies and work orders from AppFolio, Buildium, Rentvine, Propertyware and Rent Manager [M4]
-- Trust or fiduciary workflow support: not documented. The Unit fields `delinquent_rent` and `amount_receivable` are synced data only. [S2 Unit schema; M4]
-- Operational role and dependencies: a CRM and workflow layer. The operator still needs a property accounting system as the system of record. [M3; M4]
+  - owner-lead pipelines and handoff into owner onboarding [S-04]
+  - processes from owner onboarding to renewal [S-05]
+  - sync with AppFolio, Buildium, Rentvine, Propertyware and Rent Manager for owners, tenants, units, leases, vendors, delinquencies and work orders [S-09]
+  - unit lease, rent and delinquency fields on the API's `Unit` object [S-01]
+- Trust or fiduciary workflow support: N-A. No funds are handled. Rent and delinquency values are synced from the operator's PMS [S-09; packet §5].
+- Operational role and dependencies: LeadSimple is the lead, workflow and communication layer. It sits beside the operator's PMS, which stays the system of record for leases, ledgers and trust funds.
 
 ## Coverage classification (fixed before inspection)
-- Checklist: the published Workflow/CRM list, unchanged. No deviation was recorded. [packet §1.1]
-- Size, re-added in code from the item rows (matches the packet's stated totals):
+- Checklist: Workflow/CRM published list, used as written. No deviation was recorded (packet §1).
+- Size, re-added in code from the item rows: **18 items, total weight 37**. Objects: 11 items, weight 21. Workflows: 2 items, weight 6. Lifecycle actions: 5 items, weight 10. This matches the tester's Appendix A.
+- One missing critical item = 3/37 = **8.11%** of capability coverage
 
-  | Group | Items | Weight |
-  |---|---|---|
-  | Objects | 11 | 21 |
-  | Workflows | 2 | 6 |
-  | Lifecycle actions | 5 | 10 |
-  | **Total** | **18** | **37** |
-- One missing critical item = 3 ÷ 37 = **8.11%** of capability coverage.
-
-| # | Item | Kind | Class | Weight | State | Score |
-|---|---|---|---|---|---|---|
-| 1 | Records | object | critical | 3 | Present. Deals and processes: list, get, create (POST), update (PUT). Contacts: list, POST, PUT. Properties and units: read and PUT. [S2 #6–8, 16–19, 44–52] | 1.0 |
-| 2 | Automations/triggers | object | critical | 3 | Partial. Webhook subscriptions have full create/read/update/delete [S2 #68–72]. Workflows, steps and Autopilot are read-only [S2 #29–31, 40–42]. | 0.5 |
-| 3 | Boards/pipelines | object | important | 2 | Read-only. Pipelines, process types, stages, sources and roles can be read, but not created or updated. [S2 #23–43] | 0.5 |
-| 4 | Custom fields | object | important | 2 | Partial. Definitions can be read and created, and values can be read. No record write body sets a value. [S2 #13–15; CustomField `key`] | 0.5 |
-| 5 | Tasks/activities | object | important | 2 | Partial. Tasks are read-only through REST (GET /tasks). The MCP server can create only a manual to-do [H2]. Calls, texts and notes can be written. [S2 #3–5, 22, 61–65] | 0.5 |
-| 6 | Users/assignees | object | important | 2 | Present. Users can be read. Records are assigned through `assignee_id`, `user_id` and `users_in_roles`. [S2 #11, 17, 19, 45, 47, 67] | 1.0 |
-| 7 | Templates or checklists | object | important | 2 | Partial. Workflow steps can be read. There are no email or SMS template endpoints. [S2 #31, 42] | 0.5 |
-| 8 | Email and text conversation history | object | important | 2 | Partial. Texts and calls can be listed. Conversations show only the first email or text plus a snippet. No endpoint lists the emails in a conversation. MCP reading of communications is temporarily unavailable. [S2 #3, 9, 62, 64; Conversation schema; H2] | 0.5 |
-| 9 | Notes/comments | object | optional | 1 | Present. Created through REST (POST /notes); read through the official MCP server. [S2 #22; H2; M2] | 1.0 |
-| 10 | Files | object | optional | 1 | Partial. Upload only (POST /uploaded_files). No read. [S2 #66] | 0.5 |
-| 11 | Reporting/exports | object | optional | 1 | Present. Seven deal report queries. [S2 #54–60] | 1.0 |
-| 12 | Create/update records | workflow | critical | 3 | Present. As in item 1. [S2; M2 POST /rest/deals example] | 1.0 |
-| 13 | Fire and receive triggers | workflow | critical | 3 | Partial. Receiving works through 19 webhook events [S2-e; L27]. No documented way to fire an automation. [S2; packet §1.2] | 0.5 |
-| 14 | Move a record through stages or statuses | lifecycle | critical | 3 | Present. PUT `stage_id` / `closed_at` on deals and processes; PATCH conversation `status`. [S2 #11, 19, 47] | 1.0 |
-| 15 | Archive or delete a record | lifecycle | important | 2 | Absent. The only DELETE in the spec is for webhook subscriptions. [S2; V1] | 0.0 |
-| 16 | Enable or disable an automation | lifecycle | important | 2 | Absent. [S2; V1] | 0.0 |
-| 17 | Complete a task | lifecycle | important | 2 | Absent. No REST route. MCP task completion is only "coming in a limited pilot". [C7; H2] | 0.0 |
-| 18 | Delete notes or files | lifecycle | optional | 1 | Absent. [S2; V1] | 0.0 |
+| Item | Kind | Class | Weight | State | Score |
+|---|---|---|---|---|---|
+| Records | object | critical | 3 | present (create, read, update; delete scored as lifecycle) | 1.0 |
+| Automations/triggers | object | critical | 3 | present (workflow definitions readable; triggers fully managed) | 1.0 |
+| Boards/pipelines | object | important | 2 | present (read; records placed and moved via `pipeline_id`/`stage_id`) | 1.0 |
+| Custom fields | object | important | 2 | partial (definitions list/create; values readable; setting values not documented) | 0.5 |
+| Tasks/activities | object | important | 2 | partial (tasks read-only; calls, texts, notes can be logged) | 0.5 |
+| Users/assignees | object | important | 2 | present | 1.0 |
+| Templates or checklists | object | important | 2 | present (process types, stages, steps readable; used via POST `/processes`) | 1.0 |
+| Email and text conversation history | object | important | 2 | partial (texts and calls listable; email only `first_email` + snippet) | 0.5 |
+| Notes/comments | object | optional | 1 | partial (create only) | 0.5 |
+| Files | object | optional | 1 | partial (upload only) | 0.5 |
+| Reporting/exports | object | optional | 1 | present (seven deal reports) | 1.0 |
+| Create/update records | workflow | critical | 3 | present | 1.0 |
+| Fire and receive triggers | workflow | critical | 3 | partial (receive documented; firing not documented) | 0.5 |
+| Move a record through stages or statuses | lifecycle | critical | 3 | present | 1.0 |
+| Archive or delete a record | lifecycle | important | 2 | absent | 0.0 |
+| Enable or disable an automation | lifecycle | important | 2 | absent | 0.0 |
+| Complete a task | lifecycle | important | 2 | absent | 0.0 |
+| Delete notes or files | lifecycle | optional | 1 | absent | 0.0 |
 
 ## Functional coverage map
-- **Core objects:**
-  - Present: records (critical, 3), users/assignees (important, 2), notes (optional, 1), reporting (optional, 1).
-  - Partial: automations/triggers (critical, 3), pipelines (important, 2), custom fields (important, 2), tasks/activities (important, 2), templates (important, 2), conversation history (important, 2), files (optional, 1).
-  - Absent: none.
-- **Primary operational workflows:**
-  - Create/update records: present.
-  - Fire and receive triggers: partial (receive only).
-- **Lifecycle actions:**
-  - Present: move through stages (critical, 3).
-  - Absent: archive/delete (important, 2), enable/disable automation (important, 2), complete task (important, 2), delete notes/files (optional, 1).
+All citations are S-01 / Appendix B.1 [Documented] unless marked otherwise.
+- Core objects:
+  - Records (critical, 3): present. GET/POST/PUT on `/deals`, `/processes`, `/contacts`; GET/PUT on properties and units [Live-tested T-03–T-08, T-22].
+  - Automations/triggers (critical, 3): present. Process types, stages and steps are GET-only (T-14–T-16). Webhook subscriptions support full create, read, update and delete across 19 events (T-19).
+  - Boards/pipelines (important, 2): present, read (T-11, T-12).
+  - Custom fields (important, 2): partial. GET/POST `/custom_fields` (T-18); no request body documents setting a value.
+  - Tasks/activities (important, 2): partial. `/tasks` is GET-only (T-17); POST `/calls`, `/text_messages`, `/notes` log activity.
+  - Users/assignees (important, 2): present. GET `/users` (T-13); assignment via `assignee_id`/`user_id`.
+  - Templates/checklists (important, 2): present, read (T-14–T-16).
+  - Email and text history (important, 2): partial. Texts listable (T-20); calls listable with `recording_url`; conversations listable with status filters (T-27); no full email thread.
+  - Notes (optional, 1): create-only. Files (optional, 1): upload-only. Reporting (optional, 1): present.
+- Primary operational workflows:
+  - Create and update leads, processes, contacts, properties and units: present. S-03 shows a worked POST `/deals` example.
+  - Receive webhook events: present.
+  - Fire an automation from outside: not documented.
+- Lifecycle actions:
+  - Move through stages (critical, 3): present. `stage_id` on PUT `/deals/{id}` and `/processes/{id}`; conversation status via PATCH.
+  - Archive or delete a record (important, 2): absent.
+  - Enable or disable an automation (important, 2): absent.
+  - Complete a task (important, 2): absent. Only an MCP pilot was announced (S-15 Nov 20).
+  - Delete notes or files (optional, 1): absent.
 
 ## Category 1: Functional Coverage and Usefulness (gate 2)
-- **C1.1 Object coverage: 66.67%** (14.0 of 21) [Documented: S2 §4 S2-a; H2; M2]
-- **C1.2 Write coverage: 75.00%** (4.5 of 6) [Documented: S2 #7, 8, 17, 19, 45, 47, 50, 52, 68–72]
-- **C1.3 Lifecycle coverage: 30.00%** (3 of 10) [Documented: S2 #11, 19, 47; V1; C7]
-- **C1.4 Change notification: partial.** All three runs agreed.
-  - Webhooks cover roughly 48% of the weighted critical and important state changes. Deal, process and task events exist. There are no events for contacts, properties, units, custom fields, automations or deletes. [Documented: S2-e]
-  - The critical changes can still be detected by efficient polling. `updated_since` exists on deals, processes, contacts, properties, units, tasks, calls and conversations [S2-c], and it was honored live [Live-tested: L08–L12, L29].
+- **C1.1 Object coverage: 80.95%** (17.0 / 21) [Documented S-01; Live-tested T-03–T-22]
+- **C1.2 Write coverage: 75.00%** (4.5 / 6). Create/update records 1.0; fire and receive triggers 0.5 [Documented S-01 create/update operations; S-03 worked example]
+- **C1.3 Lifecycle coverage: 30.00%** (3 / 10). Only stage moves are available [Documented S-01; packet §6 verification searches]
+- **C1.4 Change notification: partial** [Documented S-01 `event_name` enum; Live-tested T-19, T-23–T-25, T-28, T-36, T-37]
+  - Push events cover deals, processes, tasks, calls and conversation creation.
+  - Push misses contacts, properties, units, custom fields, texts, setup changes and deletions. Push coverage is about 42% of critical-plus-important weight, below the 0.50 band.
+  - Efficient incremental polling still detects the critical changes. `updated_since` works on deals, processes, contacts, properties, units, tasks, conversations and calls, and was live-confirmed (every returned `updated_at` at or after the threshold; 555/23,124 contacts, 4,770/17,317 deals, 537/8,311 processes). Stage moves are readable through cursor-paged `/deal_stage_changes` with `since`.
 
-**Gate 2 math (computed in code):**
-- Capability coverage = 21.5 ÷ 37 = **58.11%**
-- Write coverage: 75.00%
-- C1.4: partial
-- Critical items scored 0: none
-- Unverified weight: 0%
-- **Gate 2 allows a C** (the 35–59% band)
-- Verification coverage: 100%
+Gate 2 math: capability coverage = 24.5 / 37 = **66.22%** over weight 37; write coverage 75.00%; C1.4 partial; critical item scored 0: none; unverified weight: 0%; **gate 2 allows B**; verification coverage = 4/4 = 100%.
 
-**What this means for you:** you can create and update leads, processes, contacts and property/unit details, and move them through stages. You can log calls, texts and notes, and get notified when deals, processes and tasks change. The published documentation shows no way to:
-- delete or archive records
-- complete tasks
-- turn automations on or off
-- edit workflows or templates
-- set custom-field values
-- read full email threads
+What this means for you: you can create and update leads, processes, contacts and properties through the API, move them between stages, and get webhook alerts for lead, process, task, call and conversation events. The published documentation shows no way to delete or archive records, create or complete tasks, turn automations on or off, set custom-field values, or read notes and files back.
 
 ## Category 2: API Design, Reliability, and Operability (placement)
-- **C2.1 Modern conventions: yes.** A resource-oriented REST API using GET, POST, PUT, PATCH and DELETE, with JSON responses. [Documented S2; Live-tested L01–L33]
-- **C2.2 Consistent typing: partial.** IDs (UUID strings), booleans and ISO timestamps are consistent. The inconsistencies:
-  - Money fields (deal `cost` and `value`, unit rent fields) are strings with no documented scale.
-  - `unit_count` is a string in the spec but an integer live.
-  - `square_feet` is a string in the spec but sometimes an integer live.
-  - `num_units` is a string in write bodies but an integer in reads.
-  - [Documented S2-g; Live-tested L03, L08, L28; packet §7.2]
-- **C2.3 Structured errors: partial.**
-  - Status codes are correct, and errors carry a readable `error` message.
-  - There is no machine-readable error code.
-  - Error shapes vary: a string, an array for validation errors, and `{"status","error"}` at the `/rest` root.
-  - [Live-tested L14, L15, L18–L21; Documented S2-f]
-- **C2.4 Duplicate prevention: partial.**
-  - Deal creation can check for duplicates by email or phone (`deal[accept_duplicates]`, S2 #17).
-  - The MCP server protects supported retries (H2).
-  - Process, contact, call, text, note and file creates have no documented protection. [Documented; V3]
-- **C2.5 Graceful handling under load: yes.**
-  - Documented: the `X-RateLimit-*` headers, including `X-RateLimit-Retry-After` in seconds [S2-d], and a 429 response with "wait 1 minute" guidance [H4].
-  - Observed: limit and count headers appeared on every ordinary read [Live-tested L01–L33].
-- **C2.6 Pagination: partial.**
-  - What works: `page`/`per_page` paging, with `meta.total_count` and `total_pages` observed live.
-  - Limitations:
-    - The `meta` wrapper is undocumented.
-    - No stable sort order is guaranteed.
-    - `order_field` and `order_direction` were ignored: every combination returned results sorted by `created_at`, newest first.
-    - Out-of-range `per_page` values were silently clamped or defaulted instead of rejected.
-  - [Live-tested L03–L07, L16, L17, L22–L26, L28, L30–L33; Documented S2-b, S2-c]
-- **C2.7 Bulk or incremental export: partial.** Incremental sync works through `updated_since` plus paging on the standard list endpoints, verified live. There is no dedicated bulk or export path and no sync guide, and `/text_messages` and `/users` have no `updated_since`. [Documented S2-c; Live-tested L08–L12, L29]
-- **C2.8 Webhook security and delivery: no.** No signature or secret, no retry policy, and no replay guidance is documented. C2g shows only that queued retries exist. [Documented S2-e; V6; packet §8.4]
-- **C2.9 Concurrency and conflict control: partial.** REST has no conditional writes, and its weak ETags are undocumented [L01; S2-d]. The official MCP server documents rejecting stale edits on contacts and leads [H2]. [Documented]
-- **C2.10 Versioning: no.**
-  - There is no version in the path or headers: `/rest` is unversioned, and `info.version` 1.0.0 labels the document, not the API.
-  - There is no breaking-change definition, deprecation period, or deprecation header.
-  - The Terms (M6) contain no API change-notice clause.
-  - [Documented S2-h; V3; M6]
-- **C2.11 Request traceability: partial.** Every response carried an `x-request-id` UUID, including 401 and 404 responses. No document describes it or says support can use it. [Live-tested L01–L33; V3]
-- **C2.12 Status transparency: yes.** A public Statuspage shows a "REST API" component, incident history (`/history`, 50 incidents in the feed) and a 90-day uptime display. There is no SLA. [Documented M8]
+- **C2.1 Modern API conventions: yes.** Resource-oriented REST with GET/POST/PUT/PATCH/DELETE and JSON responses [Documented S-01; Live-tested T-01–T-37].
+- **C2.2 Consistent typing: no.** The spec contradicts live reads on core fields [Documented S-01 B.3; Live-tested T-03, T-07, T-16, T-22; packet §8]:
+  - `Contact.emails` and `phone_numbers`: spec string, live arrays
+  - `Process.assignee_roles` and `contact_roles`: spec string, live arrays of objects
+  - `Deal.next_task_kind`: spec integer, live string
+  - `Property.unit_count` and `Unit.square_feet`: spec string, live integer
+  - `Step.delay_minutes` and `sort_order`: spec string, live integer
+  - Money fields (`Deal.cost`, `Deal.value`, unit rents) are strings with no documented scale.
+  - `num_units` is sent as a string but returned as an integer.
+  - Timestamp formats vary between record types.
+- **C2.3 Structured errors: partial.** Status codes are correct (404 T-29/T-30, 400 T-32, 401 T-33/T-34) and messages are usable, but no error body carries a machine-readable code. Shapes vary (validation errors are an array; the 500 adds `status`). An invalid `per_page=abc` was silently ignored with a 200 (T-31). [Documented S-01 error schemas; Live-tested]
+- **C2.4 Duplicate prevention: partial.** POST `/deals` deduplicates on email or phone by default (`deal[accept_duplicates]` defaults to false). No idempotency mechanism is documented for writes to processes, contacts, notes, calls, texts or files. [Documented S-01]
+- **C2.5 Graceful handling under load: yes.** `X-RateLimit-*` count and limit headers and `X-RateLimit-Retry-After` (seconds) are documented (S-01 B.2). A first-party help article documents the 429 and a one-minute wait (S-13c). Rate-limit headers were observed on every authenticated live response, with counters resetting each minute (100 requests and 2,000 records per minute). No 429 was provoked. Caveat: the 429 status appears in the help center, not in the spec. [Documented; Live-tested]
+- **C2.6 Pagination for large collections: partial.** Page-number paging returns `total_count`/`total_pages`, and pages were disjoint live (T-03–T-08). But no stable ordering is documented on the root lists, the `meta` object is not in the spec, and `per_page=500` was silently capped at 200 (T-10). Cursor paging on stage changes is documented as stable and worked (T-36, T-37), but returned a 500 after 29 s without a date filter (T-09). [Documented S-01; Live-tested]
+- **C2.7 Bulk or incremental export: partial.** There is no bulk or export endpoint. Incremental sync via `updated_since` plus paging works on the main lists (T-23–T-25), but `/text_messages` has no `updated_since` and notes and files cannot be listed. [Documented S-01; Live-tested]
+- **C2.8 Webhook security and delivery reliability: no.** Webhooks exist (S-01; T-19), but no signature or verification, retry policy, payload format or replay guidance is documented. A changelog line mentions "queued retries" without a policy (S-15 Jul 31). [Documented; packet §6 searches]
+- **C2.9 Concurrency and conflict control: no.** No ETag/If-Match, version field or 409/412 behavior is documented for REST writes. Weak ETags on GET responses are undocumented, and no conditional write is documented. The MCP server's stale-edit rejection (S-11) is not credited here (see Grading runs). [Documented S-01; packet §8]
+- **C2.10 Versioning and backward compatibility: no.** There is no version identifier in the path or headers (`/rest`; `info.version` "1.0.0" is a document label only), no breaking-change definition, no notice period and no Deprecation/Sunset signal. Five fields are marked "[Deprecated]" without dates. [Documented S-01, S-16]
+- **C2.11 Request traceability: partial.** A unique `x-request-id` appeared on every response, including errors and the 500 (T-01–T-37). It is undocumented, so evidence parity caps the mark at partial. [Live-tested; S-01 documents none]
+- **C2.12 Service availability and status transparency: yes.** Public Statuspage with a REST API component, an incident history page and RSS feed (25 items, latest Sep 14, 2026), and a 90-day uptime page. No SLA is published. [Documented S-14]
 
-Checks earned: **6.5 of 12** applicable. Verification coverage: 100%.
+Checks earned: **5.5 of 12** applicable; verification coverage = 12/12 = 100%.
 
-**What this means for you:** it is a conventional REST API with visible rate-limit counters, and it supports incremental sync. Your integrations will need defensive code, because:
-- errors are messages rather than codes
-- sort parameters were ignored in testing
-- webhooks can't be verified as coming from LeadSimple
-- no version contract protects you from breaking changes
+What this means for you: it is a conventional REST API with visible rate limits and an honest status page. Developers should expect field types that don't match the docs, text-only error messages, no bulk export, unsigned webhooks with no published retry policy, no protection against two writers overwriting each other, and no versioning promise.
 
 ## Category 3: Access Control and Safe Automation (placement)
-- **C3.1 Read-only credentials: yes.** Individual REST keys can be set to read-only [Documented C3, C4]. MCP connections can also be approved for reading only [H2].
-- **C3.2 Scoped credentials: yes.** MCP OAuth tokens are limited by resource and action [S4; H2]. REST keys alone offer only read-only or read-write [C3, C4]. [Documented]
-- **C3.3 Multiple keys: yes.** Admins can create a separate named key for each integration. [Documented C3, C4]
-- **C3.4 Rotation and revocation: yes.**
-  - Self-serve rotation [H1; C2].
-  - Each key can be revoked on its own [C3, C4].
-  - MCP has a revocation endpoint and a disconnect option [S4; H2].
-  - [Documented]
-- **C3.5 Test environment: no.** No sandbox, test mode or test account is documented. [Documented V7; packet §8.9]
-- **C3.6 Delegated access: yes.** The hosted official MCP server uses OAuth 2.0 (authorization code with PKCE). Users approve scopes, and grants can be revoked in Settings → Integrations → AI apps (MCP). [Documented S4; H2; M10]
+- **C3.1 Read-only credentials: yes.** Read-only keys can read and run reports, and writes with them get a 403 (S-01 security scheme). Admins can make individual keys read-only (S-15 Aug 28, Sep 4). [Documented]
+- **C3.2 Scoped credentials: partial.** REST keys can only be read-only or read-and-write. There is no resource-level or action-level scoping, and S-01 defines no scopes. [Documented S-01, S-15]
+- **C3.3 Multiple keys: yes.** Admins can create a separate named key per integration (S-15 Aug 28, Sep 4). This supersedes the June help article that describes one key (S-10). [Documented]
+- **C3.4 Rotation and revocation: yes.** Self-serve "Rotate API key" (S-10), and keys can be revoked independently (S-15 Aug 28, Sep 4). [Documented]
+- **C3.5 Test environment and isolation: no.** No sandbox, test mode or test account is documented. Help-center searches for "sandbox" and "test account" found nothing relevant. [Documented S-18; packet §6]
+- **C3.6 Delegated access: yes.** The official hosted MCP server uses OAuth sign-in with MFA. Users approve Read and Write categories, with optional writes unchecked by default, and connections can be revoked at Settings → Integrations → AI apps (S-11). T-35 confirmed the OAuth protected-resource challenge. The REST API itself has no OAuth. [Documented S-11; Live-tested T-35]
 
-Checks earned: **5 of 6** applicable. Verification coverage: 100%.
+Checks earned: **4.5 of 6** applicable; verification coverage = 6/6 = 100%.
 
-**What this means for you:**
-- You can give each tool its own key, make keys read-only, and cut off one key without breaking the others.
-- AI tools connect through a scoped sign-in instead of a shared key.
-- There is no test environment, so everything you build is tested against live data.
+What this means for you: you can give each integration its own key, make keys read-only, and rotate or revoke them yourself. AI assistants connect by signing in, not by pasting a key. Keys can't be limited to specific record types, and the published documentation shows no sandbox, so testing happens against live data.
 
 ## Category 4: Documentation and AI-Agent Readiness (placement)
-- **C4.1 Complete self-serve reference: partial.** The public reference covers authentication, every endpoint and its parameters, with generated curl examples [S1]. Its gaps:
-  - Response examples are type placeholders only; the spec has no `example` fields.
-  - List responses are documented without their real `data`/`meta` envelope.
-  - There are no guides on errors, pagination or webhook payloads.
-  - The endpoints announced in C6 are missing.
-  - [Documented S1, S2]
-- **C4.2 Machine-consumable integration path: partial.**
-  - The OpenAPI 3.0 file is public [S2]. It would need substantial manual correction before generating code: every list response is typed as a single object, GET /deals is typed as a Pipeline, and the spec lags the changelog [C6; packet §8.2].
-  - The official MCP server's writes are limited (create and edit contacts and leads, create to-dos), so it does not count as operations-capable [H2].
-  - There is no SDK.
-  - [Documented]
-- **C4.3 AI-readable documentation: no.** The only `llms.txt` is the help center's product index, with no endpoint, parameter or error content. [Documented H9; V4]
-- **C4.4 Kept current: partial.** A weekly, dated changelog carries API items through 2026-11-20 [C1–C7]. But the reference lags it: features announced on 2026-10-23 (C6) were still missing from the spec on 2026-11-27, and H1 is out of date compared with C3 and C4. [Documented]
-- **AI agent path:**
-  - An official MCP server: read plus limited write, hosted, OAuth [S3, S4, H2].
-  - The OpenAPI 3.0 specification [S2].
-  - No SDKs.
-  - MCP standard version: not stated publicly [packet §2.2].
+- **C4.1 Complete self-serve reference: partial.** The public reference covers all 74 operations with parameters and bearer auth (S-01, S-02). But the spec has zero response examples, request snippets are only renderer-generated, the pagination `meta` and webhook payloads are undocumented, and there are no prose guides. [Documented]
+- **C4.2 Reliable machine-consumable integration path: yes.** A public, downloadable OpenAPI 3.0.0 spec covers every operation (S-01), and the docs are being kept in sync (S-15 Jul 6, Aug 28). The few wrong field types are already penalized in C2.2. Other mechanisms: official MCP server with read and limited write tools (S-03, S-11). No official SDKs (packet §2). [Documented]
+- **C4.3 AI-readable documentation: no.** `llms.txt` and `llms-full.txt` return 404 on every host, and there is no Markdown corpus or documentation-search MCP (packet §3). The OpenAPI spec is credited only under C4.2. [Documented]
+- **C4.4 Kept current: partial.** A weekly public changelog is current to Dec 4, 2026 and has regular API entries (S-15: Jul 6, 17, 24, 31; Aug 28; Sep 4; Oct 23; Nov 20). But these are brief notes in a product-wide changelog. Deprecated spec fields have no dated notices, the key help article is stale (S-10), and the spec's types and error example don't match live behavior. [Documented]
+- AI agent path: **official MCP (read-write, limited writes)** at `https://api.leadsimple.com/mcp`, OAuth only. It reads contacts, properties, processes and workflows, leads and pipelines, tasks and notes. When allowed, it can create and update contacts and leads and create to-dos. Also available: a public OpenAPI 3.0.0 spec. No SDKs. MCP standard version checked: not stated in any first-party source, and it could not be read without a sign-in (T-35). [S-03, S-08, S-11]
 
-Checks earned: **1.5 of 4** applicable. Verification coverage: 100%.
+Checks earned: **2.0 of 4** applicable; verification coverage = 4/4 = 100%.
 
-**What this means for you:** a developer or AI coding tool can find every endpoint. They will have to discover the real response shapes and the newer endpoints by trial, because the specification's response definitions are wrong for lists and there is no AI-ready API documentation.
+What this means for you: a developer or AI coding tool can load the OpenAPI file and build against it. Expect to correct some field types and to work without response examples or AI-ready doc files.
 
 ## Category 5: Accessibility and Cost (gate 1)
-- **C5.1 Self-serve API key: yes.** An admin turns on REST API access and creates, rotates and revokes keys in Settings, with no need to contact support. [Documented H1; C3; C4]
-- **C5.2 Not commercially gated: yes.**
-  - The One page presents "API + MCP" as part of One [M2].
-  - The pricing page says both plans include every One product and lists no API add-on [M3].
-  - No first-party page limits the API by plan [H11; V2].
-  - All three runs agreed. All three also noted weaker signals that would support a partial mark:
-    - C4 refers to "accounts with REST API access".
-    - The `/accounts` endpoints are marked "ENTERPRISE ONLY".
-    - The MCP page may need support to enable it [M10].
-  - A partial here would cap gate 1 at a B, which would not change the grade.
+- **C5.1 Self-serve API key: yes.** An admin selects "Enable REST API access" and the article says Support is not needed (S-10). Admins create named keys in Settings (S-15 Aug 28). [Documented]
+- **C5.2 Not commercially gated: yes.** Both plans "include every product" (S-07). The Settings menu lists "Custom development – REST API" without an add-on flag (S-17), and enabling it is self-serve (S-10). No paid API tier is documented. The only plan-marked endpoints are GET `/accounts` ("ENTERPRISE ONLY"), which list sub-accounts for multi-account enterprises (S-01). Caveat: the pricing page never mentions the API, so inclusion is shown by the help center and settings documentation. [Documented]
 
-Gate 1 allows an **A** (both checks are yes). Verification coverage: 100%.
+Gate 1 allows: **A** (both yes); verification coverage = 2/2 = 100%.
 
-**What this means for you:** on current plans, an admin can switch the API on and create keys without a sales call or an add-on fee. No first-party page explicitly says which plans include it.
+What this means for you: on either plan, an account admin can switch on the API and create keys without a sales call or an extra fee.
 
 ## Grade
-- **Gate 1, open access:** allows an A (C5.1 yes, C5.2 yes).
-- **Gate 2, documented capability:** allows a C. Capability coverage 58.11%; write coverage 75.00%; C1.4 partial; no critical item at 0.
-- **Letter from the gates:** C. The binding gate is **gate 2**.
-- **Placement share:** 13.0 of 22 checks in Categories 2–4 = 59.09%. By category: Category 2, 6.5/12; Category 3, 5/6; Category 4, 1.5/4.
-- **Score math:** 70 + round(9 × 0.590909) = 70 + round(5.318) = **75 (C)**
-- **Official MCP server (one-step bump):** yes. LeadSimple hosts it at `api.leadsimple.com/mcp`, and it reads and writes account data through OAuth [S3, S4, H2]. After the step: **77 (C+)**.
-- **Published numeric score: 77 / 100**
-- **Letter grade: C+**
-- **Evidence tier:** baseline verified
-- **Overall verification coverage:** 100% (28 of 28). No group is "Unable to verify", unverified checklist weight is 0%, and overall coverage is at least 80%.
-- **Partial-result flag:** no.
-- **Unresolved evaluator disagreements:** none that affect the score. See "Grading runs": every alternate mark still yields 77 (C+).
+- Gate 1, open access: allows **A** (C5.1 yes, C5.2 yes)
+- Gate 2, documented capability: allows **B** (capability coverage 66.22%; write coverage 75.00%; C1.4 partial; no critical item at 0)
+- Letter from the gates: **B**; binding gate: **gate 2**
+- Placement share: 12.0 of 22 Category 2–4 checks = **54.55%** (Category 2: 5.5/12 · Category 3: 4.5/6 · Category 4: 2.0/4)
+- Score math (computed in code): 80 + round(9 × 0.545455) = 80 + round(4.909) = **85 (B)**
+- Official MCP server (one-step bump): **yes**. It is vendor-hosted at `https://api.leadsimple.com/mcp`, reads LeadSimple data and can create and edit some records (S-08, S-11, S-03). After the step: **87 (B+)**.
+- Published numeric score: **87 / 100**
+- Letter grade: **B+**
+- Evidence tier: baseline verified
+- Overall verification coverage: 28/28 = **100%**. No group is Unable to verify; unverified checklist weight is 0% (≤ 30%); overall coverage is ≥ 80%.
+- Partial-result flag: no
+- Unresolved evaluator disagreements: none that change the result. See "Grading runs" for the sensitivity note: if setup objects were held to a write requirement, the result would be 77 (C+).
 
 ## Good for / Not built for
-- **Good for:**
-  - Pushing leads and processes in from your own forms and tools.
-  - Syncing contacts, properties and units.
-  - Moving records between stages.
-  - Logging calls, texts and notes.
-  - Reacting to deal, process and task webhooks.
-  - Connecting ChatGPT or Claude through a scoped sign-in.
-- **Not built for:** the published documentation shows no way to:
-  - delete or archive records
-  - complete tasks
-  - build, edit or toggle automations and templates
-  - set custom-field values
-  - read full email threads
-  - test outside live data
+- Good for: pushing new leads and processes into LeadSimple from your website or other tools; updating contacts, properties and units; moving leads and processes through stages; logging calls, texts and notes; reacting to lead, process and task webhooks; syncing changed records on a schedule; and letting ChatGPT or Claude read and lightly edit your data through a scoped sign-in.
+- Not built for: deleting or archiving records, creating or completing tasks, turning automations on or off, setting custom-field values, reading full email threads or notes and files back, bulk export, or safe testing in a sandbox. The published documentation shows no way to do any of these.
 
 ## Bottom line for a property manager
-- **What it is:** LeadSimple is a CRM and workflow tool built for property managers. It is not a bank or an accounting system. You still need your property management software (AppFolio, Buildium, Rentvine and similar) as the system of record, and LeadSimple documents no trust or fiduciary workflows.
-- **What you can build today:** its API lets you push leads in, create and update processes and contacts, update property and unit details, move records through stages, and get webhook alerts when deals, processes and tasks change.
-- **Biggest strength: open, safe access.** Any admin can create separate, read-only, revocable keys at no extra cost. An official MCP server lets AI assistants connect through a scoped sign-in.
-- **Biggest limitation: thin lifecycle control.** The published documentation shows no way to delete or archive records, complete tasks, or manage automations.
-- **Other gaps:**
-  - no test environment
-  - unsigned webhooks
-  - no version contract
-  - a specification whose response shapes don't match what the API actually returns
+LeadSimple's API is a real, free, self-serve REST API on a CRM and workflow platform built for property managers. You can create and update owner leads and operational processes, move them through stages, and sync most of your data out on a schedule. Its biggest strengths are easy access (an admin turns it on and can issue separate read-only or read-write keys, then rotate or revoke them) and an official AI connection that signs in with scoped permissions instead of a shared key. Its biggest limitation is the last mile of workflow control: the published documentation shows no way to delete or archive records, create or complete tasks, set custom-field values, or turn automations on or off. Webhooks also come without signatures or a documented retry policy, and there is no versioning promise or test environment. LeadSimple is not a bank and does no trust accounting. Your PMS (AppFolio, Buildium, Rentvine, Propertyware or Rent Manager) stays the system of record for leases and money, and LeadSimple is the lead and workflow layer beside it.
