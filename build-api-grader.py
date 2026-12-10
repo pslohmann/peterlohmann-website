@@ -75,12 +75,13 @@ CATEGORIES = [
          "Showdigs", "RentSpree", "Rent Butter", "Leasey.AI", "Nolan",
          "Findigs"]),
     ("workflow",     "Workflow &amp; CRM",
-        ["LeadSimple", "Aptly", "Process Street", "Follow Up Boss", "Monday.com", "Justa CRM",
-         "BrickwiseAI"]),
+        ["LeadSimple", "Aptly", "Process Street", "Follow Up Boss", "Monday.com", "Justa CRM"]),
+    # Removed Dec 10 (Andrew): BrickwiseAI (a no-API row).
     ("maintenance",  "Maintenance",
         ["Property Meld", "Vendoroo", "Mason", "Latchel", "FixGrid", "Lula"]),
     ("banks",        "Banks",
-        ["Column", "Columbia Bank", "Enterprise Bank", "Live Oak Bank", "Baselane"]),
+        ["Column", "Columbia Bank", "Enterprise Bank", "Live Oak Bank", "Baselane",
+         "Kastl"]),  # Kastl added Dec 10 (Andrew); no public API found on 1kastl.com
     # Removed Dec 9 (Andrew): microPM, LDGR Systems, and Rentive (no-API rows).
     ("accounting",   "Corporate Accounting",
         ["Xero", "QuickBooks Online"]),
@@ -96,9 +97,8 @@ CATEGORIES = [
 NO_API = {
     "TurboTenant",
     "Findigs",
-    "BrickwiseAI",
     "Lula",
-    "Enterprise Bank", "Live Oak Bank", "Baselane",
+    "Enterprise Bank", "Live Oak Bank", "Baselane", "Kastl",
 }
 # No-API rows are alphabetical within their category, except these, which go first
 # (Andrew, 2026-12-09: Enterprise Bank to the top of the banks' no-API rows).
@@ -3431,6 +3431,12 @@ def build_pills(prefix="cat", extra=" pills-desk"):
     return "\n        ".join(out)
 
 
+# Ties on the overall score break alphabetically, except these, which go first in their
+# tie (Andrew, 2026-12-10: Xero over QuickBooks Online, both 90, because Xero had the
+# higher Functional Coverage score).
+TIE_FIRST = {"Xero"}
+
+
 def order_by_grade(companies):
     """Best score first, then platforms still being graded, then the ones waiting
     on a customer, then anything with no API. Sorting by grade rather than
@@ -3438,7 +3444,7 @@ def order_by_grade(companies):
     def key(co):
         r = SHOWN.get(co)
         if r:
-            return (0, -r["score"], co.lower())
+            return (0, -r["score"], 0 if co in TIE_FIRST else 1, co.lower())
         if co in WITHHELD_NO_GRADE and not FINAL_V12:
             return (0.5, 0, co.lower())
         if co in NO_API:
@@ -3561,14 +3567,17 @@ def build_rows():
                 # Pending, not absent. A row of dashes read as "nothing here";
                 # this says what is actually true, and links to the platform's
                 # own page so the state is explained rather than implied.
+                # Same customer ask as the "looking" rows, and the whole row goes
+                # to the guide (Andrew, 2026-12-10: no more "What I grade").
                 rows.append(
                     f'<tr class="pending" data-co="{slug(co)}">'
                     f'<td class="plat">'
-                    f'<a class="gcard is-muted" href="{slug(co)}.html">'
+                    f'<a class="gcard is-muted" href="{GUIDE_URL}">'
                     f'<span class="gc-name">{co}<span class="gc-na"> &ndash; </span><span class="gc-lab gc-lab-in">Not graded yet</span></span>'
                     f'</a></td>'
                     f'<td class="num" colspan="5">'
-                    f'<a class="look-cta" href="{slug(co)}.html">What I grade &rarr;</a></td></tr>'
+                    f'<a class="look-cta" href="{GUIDE_URL}">'
+                    f'Are you {article(co)} {co} customer? Click here to grade &rarr;</a></td></tr>'
                 )
                 continue
 
@@ -3623,10 +3632,10 @@ def build_cards():
                            f'<span class="mc-link">Why &rarr;</span></a>')
                 continue
             if not r:
-                out.append(f'<a class="mcard is-muted" href="{slug(co)}.html"><div class="mc-head">'
+                out.append(f'<a class="mcard is-muted" href="{GUIDE_URL}"><div class="mc-head">'
                            f'<span class="mc-name">{co}<span class="gc-na"> &ndash; </span>'
                            f'<span class="mc-note mc-note-in">Not graded yet</span></span></div>'
-                           f'<span class="mc-link">What I grade &rarr;</span></a>')
+                           f'<span class="mc-link">Are you {article(co)} {co} customer? Click here to grade &rarr;</span></a>')
                 continue
             flag = ' <span class="row-flag">v2.0</span>' if r.get("legacy") else ""
             if r.get("legacy"):
