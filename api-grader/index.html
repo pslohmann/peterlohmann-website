@@ -515,7 +515,7 @@
             border-right:7px solid transparent; border-top:9px solid #8aa0b2; }
   .lad-min{ max-width:340px; margin:2px auto 0; text-align:center; background:var(--navy); color:#fff;
             font-weight:700; font-size:15px; border-radius:10px; padding:11px 16px; }
-  .lad-barrow{ display:flex; align-items:center; gap:14px; margin-top:2px; }
+  .lad-barrow{ display:flex; align-items:center; gap:14px; margin-top:6px; }
   .lad-bar{ flex:1; display:flex; border-radius:10px; overflow:hidden; border:1px solid var(--line); }
   .lad-seg{ flex:1; padding:8px 4px; text-align:center; font-size:12.5px; line-height:1.3;
             font-variant-numeric:tabular-nums; }
@@ -630,7 +630,7 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
 <!-- BANNER:START -->
       <div class="pre-bar">
   <div class="wrap">
-    <p>These are <b>final scores</b>, <a class="pre-jump" href="/api-grader/#what-gets-graded"><b>regraded under methodology v1.2</b></a><a class="kept-star" href="/api-grader/#kept-grades" aria-label="Footnote: four grades were kept from methodology v1.1" style="text-decoration:none;font-weight:700;">*</a>. The next regrade is planned for summer 2027. <a href="#correct">Found a factual error?</a></p>
+    <p><span class="pre-tag">These are final scores</span><a class="pre-jump" href="/api-grader/#what-gets-graded"><b>Regraded under methodology v1.2</b></a><a class="kept-star" href="/api-grader/#kept-grades" aria-label="Footnote: four grades were kept from methodology v1.1" style="text-decoration:none;font-weight:700;">*</a>. The next regrade is planned for summer 2027. <a href="#correct">Found a factual error?</a></p>
   </div>
 </div><!-- BANNER:END -->
 
@@ -682,7 +682,7 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
     <div class="wrap">
       <!-- RESULTS:START -->
       <h2 class="h-lead">The results.</h2>
-      <p class="sub" style="margin:10px 0 14px;">Scores are based on each platform&#x27;s API docs (plus live testing where I had access) as of the date it was checked. Click any platform to see how it did on each check and download its full report.</p>
+      <p class="sub" style="margin:10px 0 14px;">Scores are based on each platform&#x27;s API docs plus read-only live testing with a real account, as of the date it was checked. Click any platform to see how it did on each check and download its full report.</p>
 
       <p class="sub" style="margin:0 0 18px;">Every grade on this page is produced by an AI analysis run against the same published grading file, which you can <a href="/files/methodology-v1.2.md" download>download and check here</a>. The scope is deliberately narrow: API and data access. A grade is not Peter Lohmann&#x27;s opinion of a company, and it does not reflect any financial interest in, or professional relationship with, it. It also says nothing about a platform&#x27;s features, reliability, interface, support, or standing in the industry.</p>
 
@@ -963,7 +963,7 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
       </div>
 
       <!-- The grading ladder (methodology v1.2), closed by default. Diagram is plain
-           HTML/CSS so it reflows on phones; the converging arrows hide below 640px. -->
+           HTML/CSS so it reflows on phones; the brace join hides below 640px. -->
       <details class="ladder">
         <summary>See the grading ladder</summary>
         <div class="ladder-body">
@@ -987,12 +987,13 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
               <p class="lad-note">Missing a critical item &rarr; no A</p>
             </div>
           </div>
-          <svg class="lad-join" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0 L50 38 M75 0 L50 38" fill="none" stroke="#8aa0b2" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-          <div class="lad-stem lad-m" aria-hidden="true"></div>
-          <div class="lad-tip" aria-hidden="true"></div>
+          <!-- Brace-shaped join, same as the company pages' flow chart (Andrew, 2026-12-10). -->
+          <div class="lad-join lad-join2" aria-hidden="true"><span class="lj-l-run is-strong"></span><span class="lj-l-dip is-strong"></span><span class="lj-r-run is-strong"></span><span class="lj-r-dip is-strong"></span></div>
+          <div class="lad-stem lad-m is-strong" aria-hidden="true"></div>
+          <div class="lad-tip is-strong" aria-hidden="true"></div>
           <div class="lad-min">The lower of the two is the letter</div>
-          <div class="lad-stem" aria-hidden="true"></div>
-          <div class="lad-tip" aria-hidden="true"></div>
+          <div class="lad-stem is-strong" aria-hidden="true"></div>
+          <div class="lad-tip is-strong" aria-hidden="true"></div>
           <div class="lad-barrow">
             <div class="lad-bar">
               <div class="lad-seg s-d"><b>D</b>60-69</div>

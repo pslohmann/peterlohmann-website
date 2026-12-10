@@ -3707,10 +3707,10 @@ CONTACT = "/contact"
 
 COPY = {
     # Thin bar across the top of every page.
-    "banner_tag":  "",
+    # "These are final scores" as the orange pill (Andrew, 2026-12-10).
+    "banner_tag":  "These are final scores",
     # Launch wording (Andrew, 2026-12-09): final scores, next regrade summer 2027.
-    "banner":      ("These are <b>final scores</b>, "
-                    '<a class="pre-jump" href="/api-grader/#what-gets-graded"><b>regraded '
+    "banner":      ('<a class="pre-jump" href="/api-grader/#what-gets-graded"><b>Regraded '
                     'under methodology v1.2</b></a>'
                     # Asterisk to the kept-grades footnote at the very bottom of the main
                     # page (Andrew, 2026-12-10).
@@ -5593,7 +5593,7 @@ def main():
     html = PAGE.read_text(encoding="utf-8")
 
     results_block = f"""      <h2 class="h-lead">The results.</h2>
-      <p class="sub" style="margin:10px 0 14px;">Scores are based on each platform&#x27;s API docs (plus live testing where I had access) as of the date it was checked. Click any platform to see how it did on each check and download its full report.</p>
+      <p class="sub" style="margin:10px 0 14px;">Scores are based on each platform&#x27;s API docs plus read-only live testing with a real account, as of the date it was checked. Click any platform to see how it did on each check and download its full report.</p>
 
       <p class="sub" style="margin:0 0 18px;">Every grade on this page is produced by an AI analysis run against the same published grading file, which you can <a href="/files/methodology-v1.2.md" download>download and check here</a>. The scope is deliberately narrow: API and data access. A grade is not Peter Lohmann&#x27;s opinion of a company, and it does not reflect any financial interest in, or professional relationship with, it. It also says nothing about a platform&#x27;s features, reliability, interface, support, or standing in the industry.</p>
 
