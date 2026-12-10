@@ -1,0 +1,628 @@
+{
+  "name": "DoorLoop",
+  "slug": "doorloop",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/DoorLoop-2026-12-08/2-grading/DoorLoop-API-Report-Card-2026-12-08.md",
+  "score": 87,
+  "grade": "B+",
+  "pre_mcp": {
+    "score": 86,
+    "grade": "B"
+  },
+  "meta": {
+    "run": "Dec 8, 2026",
+    "method": "1.2",
+    "model": "Claude Opus 5.5 (high effort)",
+    "tier": "Baseline verified",
+    "packet": "DL-EVP-2026-12-08-F1",
+    "product_type": "Accounting/PMS"
+  },
+  "gate1": {
+    "allows": "A",
+    "c5_1": "yes",
+    "c5_2": "yes",
+    "read": "Any DoorLoop customer on a current plan can create API keys in settings, with no sales call or approval, and every plan includes API access at no extra charge. DoorLoop does require an active merchant account, and keys expire every 90 days, so plan to replace them."
+  },
+  "gate2": {
+    "allows": "B",
+    "coverage_pct": 70.3,
+    "earned": 48.5,
+    "weight": 69,
+    "write_pct": 75.0,
+    "c1_4": "partial",
+    "critical_zero": false,
+    "read": "You can read nearly everything and run the core money and leasing jobs: post charges, credits, and payments, record returned payments, create a full lease, and move tenants in and out. The published documentation shows no way to create properties or units, edit an existing lease, post journal entries, reconcile a bank account, handle applicants, refund deposits, or produce owner statements. There are no change alerts, so tools must check on a schedule. Coverage is 70.3%, above the 60% a B needs but short of the 85% an A needs."
+  },
+  "letter": "B",
+  "binding_gate": "gate2",
+  "placement": {
+    "c2": [
+      7.0,
+      11
+    ],
+    "c3": [
+      3.5,
+      6
+    ],
+    "c4": [
+      2.5,
+      4
+    ],
+    "share_pct": 61.9,
+    "math": "80 + round(9 x 0.619048) = 80 + round(5.571) = 86"
+  },
+  "mcp": {
+    "has": true,
+    "note": "DoorLoop now runs an official, DoorLoop-hosted MCP connector that an AI assistant such as Claude or ChatGPT signs in to through OAuth to read and write account data, so the one-step bump applied: 86 (B) to 87 (B+)."
+  },
+  "reads": {
+    "c2": "Reading and paging through data is predictable, and rate limits and request IDs are visible on responses. The risks are on the write side. The published documentation shows nothing that stops a retried payment from posting twice or two tools from silently overwriting each other's changes, and error codes are not reliably machine-readable.",
+    "c3": "You can give each tool its own key and revoke it instantly, and you can connect Claude or ChatGPT through DoorLoop's own sign-in without sharing a key. The published documentation shows no read-only key and no sandbox, so every key effectively carries a Full Access user's power over live data, and you test against live data.",
+    "c4": "An AI coding tool can read every endpoint page as Markdown, and an AI assistant can work in DoorLoop through the official connector. The weak spots: the one-file spec download is broken, there are no SDKs, write examples are thin, and API changes are not announced anywhere."
+  },
+  "checklist": [
+    {
+      "item": "Properties",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Read only: list and get properties. The published documentation shows no way to create, update, or deactivate a property."
+    },
+    {
+      "item": "Units",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "List, read, and update units, including deactivation. The published documentation shows no way to create a unit."
+    },
+    {
+      "item": "Leases",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Read leases, create a full lease, and move tenants in and out. The published documentation shows no way to update or delete a lease."
+    },
+    {
+      "item": "Tenants",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "List, read, create, update, and delete tenants."
+    },
+    {
+      "item": "Lease ledgers / transactions",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, update, and delete lease charges, credits, and payments, plus record returned payments. Checked on live records."
+    },
+    {
+      "item": "General ledger",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Manage the chart of accounts and read financial reports. The published documentation shows no journal entries or general ledger transactions."
+    },
+    {
+      "item": "Bank accounts",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, update, and delete bank-type accounts in the chart of accounts. The accounts list was read in live tests."
+    },
+    {
+      "item": "Owners",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "List, read, create, update, and delete owners."
+    },
+    {
+      "item": "Bills",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, update, and delete vendor bills."
+    },
+    {
+      "item": "Payments",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, update, and delete lease payments, with expenses for outgoing payments. The published documentation shows no bill-payment call."
+    },
+    {
+      "item": "Applicants",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no applicant or rental-application records."
+    },
+    {
+      "item": "Work orders / tasks",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, update, and delete tasks, including work orders and task updates."
+    },
+    {
+      "item": "Reconciliation",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no bank reconciliation."
+    },
+    {
+      "item": "Vendors",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "List, read, create, update, and delete vendors."
+    },
+    {
+      "item": "Recurring charges",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Set only when a full lease is created, and readable only as lease totals."
+    },
+    {
+      "item": "Security deposits (hold, apply, refund)",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Deposits are set at lease creation and the amount held is readable. The published documentation shows no way to apply or refund one."
+    },
+    {
+      "item": "Owner distributions or statements",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no owner distribution or statement records."
+    },
+    {
+      "item": "Files",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Upload, list, read, replace, delete, and download files."
+    },
+    {
+      "item": "Communications",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, update, and delete communication logs."
+    },
+    {
+      "item": "Custom fields",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no custom fields."
+    },
+    {
+      "item": "Associations",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no association records."
+    },
+    {
+      "item": "Inventory",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no inventory records."
+    },
+    {
+      "item": "Read core records",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Reading and paging through properties, units, leases, and tenants worked in live tests."
+    },
+    {
+      "item": "Post ledger charges and payments",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Post lease charges, credits, and payments."
+    },
+    {
+      "item": "Create and update leases",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "A full lease can be created in one call. The published documentation shows no way to update one."
+    },
+    {
+      "item": "Change lease status through move-out",
+      "kind": "lifecycle",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "A documented move-out call."
+    },
+    {
+      "item": "Void or reverse a posted lease-ledger transaction",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Delete charges, credits, and payments, and record returned payments."
+    },
+    {
+      "item": "Record a returned or refunded payment",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "A documented call records a returned payment."
+    },
+    {
+      "item": "Void a bill",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Delete a vendor bill, which the methodology accepts as voiding a financial record."
+    },
+    {
+      "item": "Finalize or undo a bank reconciliation",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no bank reconciliation."
+    },
+    {
+      "item": "Deactivate or archive a property, unit, tenant, or owner",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Deactivate a unit or owner through an active flag, and delete a tenant."
+    },
+    {
+      "item": "Delete or archive optional records",
+      "kind": "lifecycle",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Delete files, notes, and communication logs."
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1.1",
+      "group": 1,
+      "title": "Object coverage",
+      "mark": "63.0%",
+      "why": "Of 22 checklist objects, 10 are fully present, 6 are partial, and 6 are absent (29 of 46 weight). Reads were confirmed in live tests."
+    },
+    {
+      "id": "C1.2",
+      "group": 1,
+      "title": "Write coverage",
+      "mark": "75.0%",
+      "why": "Posting charges, credits, and payments is fully documented, but leases can only be created, not updated (4.5 of 6 weight)."
+    },
+    {
+      "id": "C1.3",
+      "group": 1,
+      "title": "Lifecycle coverage",
+      "mark": "85.7%",
+      "why": "Move-out, voiding ledger entries and bills, returned payments, deactivation, and deleting optional records are present. Bank reconciliation is absent (12 of 14 weight)."
+    },
+    {
+      "id": "C1.4",
+      "group": 1,
+      "title": "Change notification",
+      "mark": "partial",
+      "why": "The published documentation shows no webhooks or events, so tools must poll. Sorting by last-updated date and date filters worked live, but there is no updated-since filter and deletions cannot be detected."
+    },
+    {
+      "id": "C2.1",
+      "group": 2,
+      "title": "Modern API conventions",
+      "mark": "yes",
+      "why": "Resource-based REST with JSON, standard verbs, and standard status codes, confirmed in live tests."
+    },
+    {
+      "id": "C2.2",
+      "group": 2,
+      "title": "Consistent typing",
+      "mark": "partial",
+      "why": "Identifiers, booleans, and dates keep one type, but money is a plain JSON number with no documented unit or precision."
+    },
+    {
+      "id": "C2.3",
+      "group": 2,
+      "title": "Structured errors",
+      "mark": "partial",
+      "why": "Every error seen live had the right status and a usable message, but the machine-readable code is set on some errors only, and none of the observed errors had one. Error shapes also vary."
+    },
+    {
+      "id": "C2.4",
+      "group": 2,
+      "title": "Duplicate prevention",
+      "mark": "no",
+      "why": "The published documentation shows no idempotency key or equivalent, so a retried payment or charge post could create a duplicate."
+    },
+    {
+      "id": "C2.5",
+      "group": 2,
+      "title": "Graceful handling under load",
+      "mark": "yes",
+      "why": "Documented limits of 50 calls a minute and 500 an hour, with 429 responses, <code>Retry-After</code>, and backoff guidance. Rate-limit headers appeared on live reads."
+    },
+    {
+      "id": "C2.6",
+      "group": 2,
+      "title": "Pagination for large collections",
+      "mark": "yes",
+      "why": "Page number and page size with a total and a stable order. Live, a page-by-page read matched a single 1,000-row read exactly, and oversize pages were rejected."
+    },
+    {
+      "id": "C2.7",
+      "group": 2,
+      "title": "Bulk or incremental export",
+      "mark": "partial",
+      "why": "Lists return up to 1,000 rows a page with date filters and sorting by last update. The published documentation shows no bulk export job or updated-since filter."
+    },
+    {
+      "id": "C2.8",
+      "group": 2,
+      "title": "Webhook security and delivery reliability",
+      "mark": "na",
+      "why": "DoorLoop offers no webhooks or events, so this check does not apply. That gap is already counted under change notification (C1.4)."
+    },
+    {
+      "id": "C2.9",
+      "group": 2,
+      "title": "Concurrency and conflict control",
+      "mark": "no",
+      "why": "Updates replace the whole record, and the published documentation shows no ETag, version field, or conflict response, so the last write wins."
+    },
+    {
+      "id": "C2.10",
+      "group": 2,
+      "title": "Versioning and backward compatibility",
+      "mark": "partial",
+      "why": "The version is in the path and breaking changes are defined, but the notice period is 90 days, there is no changelog, and the terms allow changes without notice."
+    },
+    {
+      "id": "C2.11",
+      "group": 2,
+      "title": "Request traceability",
+      "mark": "yes",
+      "why": "A request ID is documented for support use, appeared on every live response including errors, and echoed back a client-sent ID."
+    },
+    {
+      "id": "C2.12",
+      "group": 2,
+      "title": "Service availability and status transparency",
+      "mark": "yes",
+      "why": "A public status page with a DoorLoop API component, 90-day uptime of 99.99%, and incident history."
+    },
+    {
+      "id": "C3.1",
+      "group": 3,
+      "title": "Read-only credentials",
+      "mark": "no",
+      "why": "Only the account owner and Full Access users can create keys, and the published documentation shows no read-only key option."
+    },
+    {
+      "id": "C3.2",
+      "group": 3,
+      "title": "Scoped credentials",
+      "mark": "partial",
+      "why": "Each key is tied to an access role that limits it to some endpoints, but the help center shows no way to choose a narrower role for a key."
+    },
+    {
+      "id": "C3.3",
+      "group": 3,
+      "title": "Multiple keys",
+      "mark": "yes",
+      "why": "Create multiple named keys, one per tool."
+    },
+    {
+      "id": "C3.4",
+      "group": 3,
+      "title": "Rotation and revocation",
+      "mark": "yes",
+      "why": "Revoke a key yourself, effective immediately, and create replacements."
+    },
+    {
+      "id": "C3.5",
+      "group": 3,
+      "title": "Test environment and isolation",
+      "mark": "no",
+      "why": "The published documentation shows no sandbox, test mode, or test account. Only a production server is listed."
+    },
+    {
+      "id": "C3.6",
+      "group": 3,
+      "title": "Delegated access",
+      "mark": "yes",
+      "why": "The official MCP connector uses an OAuth sign-in with 22 read and write permissions, so you approve access instead of pasting a key. The grant lasts 30 days and can be disconnected."
+    },
+    {
+      "id": "C4.1",
+      "group": 4,
+      "title": "Complete self-serve reference",
+      "mark": "partial",
+      "why": "All 99 operations are documented with a try-it console, but only 9 of 52 write operations have a request example, and one page is mislabeled."
+    },
+    {
+      "id": "C4.2",
+      "group": 4,
+      "title": "Reliable machine-consumable integration path",
+      "mark": "partial",
+      "why": "The single OpenAPI spec link returns an error, there is no SDK, and the MCP connector's documented writes do not include posting charges or payments or creating active leases."
+    },
+    {
+      "id": "C4.3",
+      "group": 4,
+      "title": "AI-readable documentation",
+      "mark": "yes",
+      "why": "127 of 129 reference pages are served as Markdown, each with that operation's full definition, which covers the whole API for AI tools."
+    },
+    {
+      "id": "C4.4",
+      "group": 4,
+      "title": "Kept current",
+      "mark": "partial",
+      "why": "There is no API changelog. The only signs of currency are page dates, help articles on key expiry, and product release notes with no API entries."
+    },
+    {
+      "id": "C5.1",
+      "group": 5,
+      "title": "Self-serve API key",
+      "mark": "yes",
+      "why": "The owner or a Full Access user creates keys in settings, with a phone code and the API terms, and no ticket, sales call, or approval."
+    },
+    {
+      "id": "C5.2",
+      "group": 5,
+      "title": "Not commercially gated",
+      "mark": "yes",
+      "why": "API access is checked on all three plans and provided at no extra charge. The active merchant account DoorLoop requires is not shown to cost extra."
+    }
+  ],
+  "runs": {
+    "scores": [
+      87,
+      87,
+      87
+    ],
+    "agreement": "23 of 27 applicable checks unanimous; 30 of 32 checklist items unanimous",
+    "disagreements": [
+      {
+        "what": "Checklist item 10, payments",
+        "runs": "0.5 / 1.0 / 1.0",
+        "resolved": "1.0",
+        "why": "Lease payments have full create, read, update, and delete, and outgoing payments are covered by expenses. A missing bill-payment call is a gap in bills, not in payments.",
+        "score_effect": "none"
+      },
+      {
+        "what": "Checklist item 29, void a bill",
+        "runs": "0.5 / 1.0 / 1.0",
+        "resolved": "1.0",
+        "why": "Deleting a vendor bill is documented, and the methodology accepts a delete as voiding a financial record.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C1.1, object coverage",
+        "runs": "60.9% / 63.0% / 63.0%",
+        "resolved": "63.0%",
+        "why": "Follows from checklist item 10 above.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C1.3, lifecycle coverage",
+        "runs": "78.6% / 85.7% / 85.7%",
+        "resolved": "85.7%",
+        "why": "Follows from checklist item 29 above.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C4.2, machine-consumable path",
+        "runs": "yes / partial / yes",
+        "resolved": "partial",
+        "why": "The single spec link is broken, there is no SDK, and the MCP connector's documented writes cover only a limited subset, not posting charges or payments or creating active leases.",
+        "score_effect": "none (yes would give a share of 13.5 of 21, still 86 before the MCP step and 87 after)"
+      },
+      {
+        "what": "C4.3, AI-readable documentation",
+        "runs": "partial / yes / yes",
+        "resolved": "yes",
+        "why": "Per-endpoint Markdown is a qualifying resource, and it covers 127 of 129 reference pages with each operation's full definition.",
+        "score_effect": "none (partial would give 85 before the MCP step, still 87 after)"
+      }
+    ],
+    "summary": "All three runs scored 87 (B+), each 86 (B) before the MCP step with gate 2 binding. Every alternate mark leaves the published score at 87."
+  },
+  "sensitivity": "If a future packet showed that the active merchant account DoorLoop requires for API access is a paid requirement, C5.2 would become no, gate 1 would cap the letter at C, and the grade would fall to C+ (77).",
+  "strengths": [
+    "API access included on every plan at no extra charge",
+    "Customers create their own API keys in settings, with no sales call",
+    "Official MCP connector: Claude or ChatGPT signs in with your DoorLoop login",
+    "Post lease charges, credits, and payments, and record returned payments",
+    "Create full leases with deposits and recurring charges, and move tenants out",
+    "Manage tenants, owners, vendors, bills, tasks, files, and communication logs",
+    "Clear paging up to 1,000 rows per call, with a total count",
+    "Published rate limits and a request ID on every response",
+    "Every reference page readable as Markdown by AI coding tools"
+  ],
+  "watch": [
+    "The published documentation shows no way to create properties or units",
+    "The published documentation shows no way to update an existing lease",
+    "The published documentation shows no journal entries or bank reconciliation",
+    "The published documentation shows no deposit refunds or owner statements",
+    "No webhooks, so automations must poll, and deletions cannot be detected",
+    "Nothing documented stops a retried payment from posting twice",
+    "Nothing documented stops two tools overwriting each other's edits",
+    "No read-only keys and no sandbox, so you test on live data",
+    "No API changelog or SDKs, and the one-file spec link is broken"
+  ],
+  "bottom": "DoorLoop's API comes free with every plan, you set it up yourself, and it covers the daily core of running rentals: leases, tenants, rent ledgers, bills, owners, vendors, and work orders. Its biggest strength is the leasing ledger: you can create a full lease, post and reverse charges and payments, record bounced payments, and move tenants out, with predictable paging and visible limits. Its biggest limitation is the accounting back office. The published documentation shows no way to post journal entries, reconcile bank accounts, refund deposits, produce owner statements or distributions, get webhooks, prevent duplicate posts on retry, make a read-only key, or test in a sandbox. DoorLoop is not a bank, so trust-accounting work like reconciliation and owner distributions still happens in the DoorLoop app. The official MCP connector, which lets an AI assistant work in your account under your own login and permissions, is what lifts the grade from B to B+.",
+  "provider_fit": "DoorLoop is all-in-one property management software (accounting, leasing, rent collection, and maintenance), not a bank; payment processing comes from third-party providers under its merchant-account terms. You still do reconciliation, deposit refunds, and owner distributions in DoorLoop's app, and need scheduled re-checks to catch changes."
+}

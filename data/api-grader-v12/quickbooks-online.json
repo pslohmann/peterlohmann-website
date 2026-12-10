@@ -1,0 +1,468 @@
+{
+  "name": "QuickBooks Online",
+  "slug": "quickbooks-online",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/QuickBooks-2026-12-02/2-grading/QuickBooks-Online-API-Report-Card-2026-12-02.md",
+  "score": 90,
+  "grade": "A-",
+  "pre_mcp": {
+    "score": 87,
+    "grade": "B+"
+  },
+  "meta": {
+    "run": "Dec 2, 2026",
+    "method": "1.2",
+    "model": "Claude Opus 5.5 (high effort)",
+    "tier": "Baseline verified",
+    "packet": "QBO-2026-11-30-F1",
+    "product_type": "Corporate accounting"
+  },
+  "gate1": {
+    "allows": "B",
+    "c5_1": "partial",
+    "c5_2": "partial",
+    "read": "You can build on your own books without paying Intuit: development keys are self-serve, and the free Builder tier allows 500,000 reads a month. To go live you fill out a production-key questionnaire and wait for approval, and a few newer APIs (Projects, Custom Fields, Sales Order, Sales Tax, and Payroll Compensation) need paid Silver, Gold, or Platinum tiers."
+  },
+  "gate2": {
+    "allows": "A",
+    "coverage_pct": 88.1,
+    "earned": 37.0,
+    "weight": 42,
+    "write_pct": 100.0,
+    "c1_4": "yes",
+    "critical_zero": false,
+    "read": "Everything your management company's own books run on can be read and written: invoices, bills, journal entries, payments, the chart of accounts, classes, budgets, and attachments, plus read-only financial reports. Webhooks cover the core records. The published documentation shows no way to reconcile a bank account, or to void a bill or reverse a journal entry other than by deleting it. Coverage is 88.10%, so gate 2 allows an A."
+  },
+  "letter": "B",
+  "binding_gate": "gate1",
+  "placement": {
+    "c2": [
+      9.5,
+      12
+    ],
+    "c3": [
+      4.5,
+      6
+    ],
+    "c4": [
+      4.0,
+      4
+    ],
+    "share_pct": 81.8,
+    "math": "80 + round(9 x 0.818182) = 80 + round(7.364) = 87"
+  },
+  "mcp": {
+    "has": true,
+    "note": "Intuit maintains an official MCP server (<code>quickbooks-online-mcp-server</code>, an Early Preview that runs on your own computer) that reads and writes company data, so the one-step bump applied: 87 (B+) to 90 (A-)."
+  },
+  "reads": {
+    "c2": "The API behaves predictably: paging is stable, every request has a trace ID, retries can't double-post, and one writer can't silently overwrite another. You won't see rate-limit warnings before a throttle hits, error formats vary a little, and dollar amounts come back as plain numbers. There's no one-shot export, so a full sync means paging through records or using the 30-day change feed.",
+    "c3": "You can test safely in a free sandbox and connect tools without sharing a password. But any app or AI agent you connect gets full read and write access to your books. The published documentation shows no read-only option.",
+    "c4": "An AI coding tool can learn this API well. There's a full reference, an AI-readable documentation corpus, official code libraries, and Intuit's own MCP servers. The one gap is that there's no downloadable OpenAPI file."
+  },
+  "checklist": [
+    {
+      "item": "Chart of accounts",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, query, and update accounts, and archive them by setting Active to false."
+    },
+    {
+      "item": "Journal entries",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, query, update, and delete journal entries."
+    },
+    {
+      "item": "Invoices",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, query, update, delete, void, and send invoices, and download them as PDFs."
+    },
+    {
+      "item": "Bills",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, read, query, update, and delete bills."
+    },
+    {
+      "item": "Bank transactions and reconciliation",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Deposits, purchases, and transfers have full create, read, update, and delete. The reference shows no reconciliation object or field."
+    },
+    {
+      "item": "Contacts (customers and vendors)",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Customers and vendors can be read and written."
+    },
+    {
+      "item": "Payments",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Customer payments and bill payments, including voiding a bill payment."
+    },
+    {
+      "item": "Financial reports",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Profit and loss, balance sheet, general ledger, trial balance, and aging reports, read-only by nature."
+    },
+    {
+      "item": "Tracking categories or classes",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Classes and departments."
+    },
+    {
+      "item": "Attachments",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Upload, download, and delete attachments."
+    },
+    {
+      "item": "Budgets",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Budgets are in the API reference."
+    },
+    {
+      "item": "Post a journal entry",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Post a journal entry with a create call."
+    },
+    {
+      "item": "Create invoices and bills",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create invoices and bills."
+    },
+    {
+      "item": "Record payments",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Record customer payments and bill payments."
+    },
+    {
+      "item": "Void or reverse an invoice, bill, or journal entry",
+      "kind": "lifecycle",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Invoices can be voided. Bills and journal entries offer delete only, with no void or reverse."
+    },
+    {
+      "item": "Reconcile and unreconcile",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no way to reconcile or unreconcile."
+    },
+    {
+      "item": "Archive a contact or account",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Archive by setting Active to false."
+    },
+    {
+      "item": "Delete attachments",
+      "kind": "lifecycle",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Delete an attachment."
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1.1",
+      "group": 1,
+      "title": "Object coverage",
+      "mark": "94.0%",
+      "why": "23.5 of 25 object points. Every core object is present except bank reconciliation."
+    },
+    {
+      "id": "C1.2",
+      "group": 1,
+      "title": "Write coverage",
+      "mark": "100.0%",
+      "why": "Journal entries, invoices, bills, payments, and bill payments can all be created."
+    },
+    {
+      "id": "C1.3",
+      "group": 1,
+      "title": "Lifecycle coverage",
+      "mark": "56.25%",
+      "why": "Invoices can be voided and contacts and accounts archived. Bills and journal entries can only be deleted, and the published documentation shows no reconciliation."
+    },
+    {
+      "id": "C1.4",
+      "group": 1,
+      "title": "Change notification",
+      "mark": "yes",
+      "why": "Webhooks cover accounts, journal entries, invoices (including voids), bills, bank transactions, contacts, payments, classes, and departments, backed by a change feed and date filters."
+    },
+    {
+      "id": "C2.1",
+      "group": 2,
+      "title": "Modern API conventions",
+      "mark": "yes",
+      "why": "REST with JSON: reads use GET, and creates and updates use POST."
+    },
+    {
+      "id": "C2.2",
+      "group": 2,
+      "title": "Consistent typing",
+      "mark": "partial",
+      "why": "IDs and booleans are typed consistently, but money came back in live tests as plain numbers, mixing whole and decimal values."
+    },
+    {
+      "id": "C2.3",
+      "group": 2,
+      "title": "Structured errors",
+      "mark": "partial",
+      "why": "Errors carry a stable numeric code and the right status, but the format differs between error types, and a missing record returned a misleading 400."
+    },
+    {
+      "id": "C2.4",
+      "group": 2,
+      "title": "Duplicate prevention",
+      "mark": "yes",
+      "why": "A request ID on writes guarantees a retry can't post twice, and a duplicate ID returns a specific error."
+    },
+    {
+      "id": "C2.5",
+      "group": 2,
+      "title": "Graceful handling under load",
+      "mark": "partial",
+      "why": "Throttling is documented with clear backoff guidance, but no rate-limit headers appeared on ordinary reads."
+    },
+    {
+      "id": "C2.6",
+      "group": 2,
+      "title": "Pagination for large collections",
+      "mark": "yes",
+      "why": "Start position, page size, ordering, and a total count. Three live pages were in order with no duplicates."
+    },
+    {
+      "id": "C2.7",
+      "group": 2,
+      "title": "Bulk or incremental export",
+      "mark": "partial",
+      "why": "Incremental sync works through a change feed and date filters, but the feed covers only 30 days and 1,000 objects, and there's no bulk export job."
+    },
+    {
+      "id": "C2.8",
+      "group": 2,
+      "title": "Webhook security and delivery reliability",
+      "mark": "yes",
+      "why": "Webhooks are signed, retried on a documented schedule, and carry a unique event ID."
+    },
+    {
+      "id": "C2.9",
+      "group": 2,
+      "title": "Concurrency and conflict control",
+      "mark": "yes",
+      "why": "Every update must carry the record's current SyncToken, and a stale one is rejected."
+    },
+    {
+      "id": "C2.10",
+      "group": 2,
+      "title": "Versioning and backward compatibility",
+      "mark": "partial",
+      "why": "There is a version path and dated minor versions, but no written definition of breaking changes and no stated deprecation period."
+    },
+    {
+      "id": "C2.11",
+      "group": 2,
+      "title": "Request traceability",
+      "mark": "yes",
+      "why": "A trace ID came back on all 12 live calls, errors included."
+    },
+    {
+      "id": "C2.12",
+      "group": 2,
+      "title": "Service availability and status transparency",
+      "mark": "yes",
+      "why": "A public status page shows 60-day uptime per component and full incident history."
+    },
+    {
+      "id": "C3.1",
+      "group": 3,
+      "title": "Read-only credentials",
+      "mark": "no",
+      "why": "The only accounting scope grants read and write. The published documentation shows no read-only accounting scope."
+    },
+    {
+      "id": "C3.2",
+      "group": 3,
+      "title": "Scoped credentials",
+      "mark": "partial",
+      "why": "Scopes separate products (accounting, payments, and sign-in), but there's no narrower scoping within accounting."
+    },
+    {
+      "id": "C3.3",
+      "group": 3,
+      "title": "Multiple keys",
+      "mark": "yes",
+      "why": "Multiple apps per workspace, each with its own credentials and grants."
+    },
+    {
+      "id": "C3.4",
+      "group": 3,
+      "title": "Rotation and revocation",
+      "mark": "yes",
+      "why": "Tokens can be revoked self-serve, and users can disconnect apps."
+    },
+    {
+      "id": "C3.5",
+      "group": 3,
+      "title": "Test environment and isolation",
+      "mark": "yes",
+      "why": "A free sandbox company comes with separate development keys and isolated data."
+    },
+    {
+      "id": "C3.6",
+      "group": 3,
+      "title": "Delegated access",
+      "mark": "yes",
+      "why": "Standard OAuth sign-in with scopes and grants the operator can revoke."
+    },
+    {
+      "id": "C4.1",
+      "group": 4,
+      "title": "Complete self-serve reference",
+      "mark": "yes",
+      "why": "The public API Explorer documents every field, request, and response for each operation."
+    },
+    {
+      "id": "C4.2",
+      "group": 4,
+      "title": "Reliable machine-consumable integration path",
+      "mark": "yes",
+      "why": "Official SDKs in Java, .NET, and PHP, plus Intuit's own MCP server. No OpenAPI file was found."
+    },
+    {
+      "id": "C4.3",
+      "group": 4,
+      "title": "AI-readable documentation",
+      "mark": "yes",
+      "why": "Public llms.txt and llms-full.txt files, plus an official docs-search MCP that returns full endpoint details."
+    },
+    {
+      "id": "C4.4",
+      "group": 4,
+      "title": "Kept current",
+      "mark": "yes",
+      "why": "Monthly release notes run through November 2026 and include API changes."
+    },
+    {
+      "id": "C5.1",
+      "group": 5,
+      "title": "Self-serve API key",
+      "mark": "partial",
+      "why": "Development keys are self-serve. Production keys come only after a questionnaire is approved, though Intuit doesn't hand them out manually."
+    },
+    {
+      "id": "C5.2",
+      "group": 5,
+      "title": "Not commercially gated",
+      "mark": "partial",
+      "why": "The free tier allows unmetered writes and 500,000 reads a month. Five newer APIs need paid tiers."
+    }
+  ],
+  "runs": {
+    "scores": [
+      90,
+      90,
+      90
+    ],
+    "agreement": "27 of 28 checks unanimous; 18 of 18 checklist items unanimous",
+    "disagreements": [
+      {
+        "what": "C2.7, bulk or incremental export",
+        "runs": "partial / partial / yes",
+        "resolved": "partial",
+        "why": "The change feed is limited to 30 days and 1,000 objects, and the evidence shows no dedicated export job. The date-filter route was shown by a live test, not documented as a sync method.",
+        "score_effect": "none (with yes it would be 88 B+ before the MCP step, still 90 A- after)"
+      }
+    ],
+    "summary": "All three runs scored 90 (A-), with the same gates, coverage, and checklist scores. The one split, on C2.7, doesn't change the score."
+  },
+  "sensitivity": "C5.1 is the one close call that would move the score: all three runs marked it partial, but if it were no, gate 1 would allow only a C, giving 77 (C+), or 80 (B-) after the MCP step.",
+  "strengths": [
+    "Read and write invoices, bills, journal entries, payments, and accounts",
+    "Classes, departments, budgets, attachments, and financial reports",
+    "Signed webhooks with a documented retry schedule",
+    "Retry-safe writes with a request ID",
+    "Stops two tools from silently overwriting each other's edits",
+    "Free sandbox company with separate development keys",
+    "Public status page with uptime and incident history",
+    "Official SDKs, llms.txt docs, and Intuit's own MCP server",
+    "Free tier with unmetered writes and 500,000 reads a month"
+  ],
+  "watch": [
+    "No read-only option: every connected app can write to your books",
+    "No bank reconciliation through the API",
+    "Bills and journal entries can be deleted but not voided or reversed",
+    "Production keys need an approved questionnaire",
+    "Five newer APIs need paid Silver, Gold, or Platinum tiers",
+    "Reads stop after 500,000 a month on the free tier",
+    "No bulk export; the change feed covers only 30 days",
+    "Money comes back as plain numbers, so round carefully",
+    "No rate-limit warnings before a throttle hits",
+    "MCP server is an Early Preview that runs on your own computer"
+  ],
+  "bottom": "QuickBooks Online's API is one of the most complete general-ledger APIs available. A property manager can read and write nearly everything in the company's own books, get webhooks when things change, test in a free sandbox, and use Intuit's own MCP server to connect AI agents. Its biggest limitations are access control and reconciliation: every connected app gets full read and write access, and the published documentation shows no read-only option, no bank reconciliation, and no way to void a bill or reverse a journal entry other than by deleting it. The only real barriers to building your own tools are a production-key questionnaire and the free tier's 500,000 monthly reads.",
+  "provider_fit": "QuickBooks Online is general-purpose small-business accounting software, the corporate ledger for the management company itself. It is not a bank or a property-management system, and the documentation describes no trust or security-deposit workflows, so you still need your PMS for property and trust ledgers."
+}

@@ -1,202 +1,291 @@
-> **Correction, 2026-09-09.** This report stated that Aptly publishes no
-> plan tiers or prices. That was wrong. getaptly.com/pricing publishes three
-> tiers, Essential, Premium and Enterprise, with prices, and lists "Access to
-> Aptly API" as a Premium plan feature. The language below is corrected.
-> **The score is unchanged at 58 (F).** C5.3 was never scored on the pricing
-> page: it rests on Aptly's Help Center stating the API requires a Premium
-> Subscription, which the pricing page now independently corroborates.
+# API Report Card: Aptly Core API (with official MCP server)
 
-# API Report Card: Aptly Core API
+**Published score: 77 / 100 · Letter grade: C+**
+
+Why: the API is not included in Aptly's entry-level Essential plan, which caps the letter at C (gate 1). Placement inside the C range gives 76. Aptly's official MCP server then lifts the grade one step, to C+ (77). All three grading runs reached exactly this score.
 
 ## Run metadata
-- Methodology version: 1.1
-- Evaluating model: Claude Opus 5 (claude-opus-5)
-- Date run: 2026-09-03
-- Provisional evidence-packet version or ID: `aptly-ep-2026-09-03-p1` (frozen after initial discovery, before check marks)
-- Final evidence-packet version or ID: `aptly-ep-2026-09-03-final` (frozen after the controlled verification pass)
-- Evidence-discovery mode: tool-enabled discovery
-- Evidence tier: **Fully verified — controlled live**
-- Live-write method and safety: controlled live — one labeled fixture card (`APITEST-DELETE 2026-09-03 api-grader`) created on the only API-enabled board with zero automations and zero workflows; operator authorization recorded in-session on 2026-09-03; containment verified across all four API-enabled boards; fixture archived and the board's active card count restored to its pre-test baseline of 190
-- Minimum live-test battery: **complete** — steps 1–6 run; step 7 (idempotency) N-A because the API documents no idempotency mechanism; step 8 (webhooks) N-A because no registrable webhook or event subscription was evidenced
-- Live tests performed: authenticate; credential introspection; read and page a core collection (190 cards, stable ordering verified across repeated and adjacent pages); incremental `updatedAtMin` query at five time offsets; documented-filter probe (`keyTerm`); ten deliberate error probes; response-header and rate-limit-signal capture; 255-request concurrent burst; conditional GET (`If-None-Match`); create a card; read it back; partial-update a field; stale-`If-Match` concurrency probe; stage transition; archive; `DELETE` probe; cross-board containment scan
-- Live tests not possible: none
-- Documentation-graded checks (baseline verified): none. Two write-adjacent checks are graded from documented absence rather than observation: C2.4 (no idempotency mechanism exists to test) and C1.3's assignment sub-item (assignee writes documented in the spec; not exercised because assignment on a real board can notify a real person and is on the protocol's hard exclusion list)
+- Methodology version: 1.2
+- Grading model (fixed for this version): Claude Opus 5.5 (`claude-opus-5-5`) at high effort, for all three runs
+- Date run: 2026-12-03
+- Provisional evidence-packet ID: `APTLY-EP-20261202-P1`
+- Final evidence-packet ID: `APTLY-EP-20261202-F1` (frozen 2026-12-03, about 02:05 UTC)
+- Evidence-discovery mode: supplied final packet. The grading runs repeated no discovery, added no sources and made no API calls.
+- Evidence tier: baseline verified
+- Credential: an account Core API key, used only for read calls. The packet does not record its permission settings, and the key value appears in neither the packet nor this report.
+- Minimum live-test battery: complete (LT-1 to LT-5)
+- Live tests performed:
+  - Authenticate: `GET /api/boards` (LT-1)
+  - Read and page a core resource: `POST /api/board/{id}/list`, pages 0–5 over 447 cards (LT-2)
+  - Type tallies across four boards (LT-2)
+  - Incremental filters: `updatedAtMin` on cards and `updated_after` on contacts (LT-3)
+  - Nine deliberate errors, E1–E9 (LT-4)
+  - Rate-limit and request-ID header observation over about 50 responses (LT-5)
+- Documentation-graded checks:
+  - The write-path checks: C1.2, C1.3, C2.4, C2.8, C2.9
+  - Also graded from documentation: C1.1 (partly), C1.4 (partly), C2.1, C2.7 (partly), C2.10, C2.12, C3.1–C3.6, C4.1–C4.4, C5.1, C5.2
+- Checks applicable: 28 of 28. No check is N-A and none is unverified.
 
 ## Final evidence packet manifest
-First-party documentation and product surfaces:
-- https://docs.getaptly.com/llms.txt — complete documentation index, 89 entries (accessed 2026-09-03)
-- https://docs.getaptly.com/llms-full.txt — full machine-readable documentation corpus, 250,953 bytes
-- https://docs.getaptly.com/openapi.yaml — Aptly API OpenAPI 3.0.3 specification, 157,565 bytes, 53 paths
-- https://docs.getaptly.com/portal/openapi.yaml — Aptly Portal API specification, 14,341 bytes
-- https://docs.getaptly.com/api-reference/openapi.json — **not an Aptly artifact**; returns the Mintlify sample "OpenAPI Plant Store" spec (5,173 bytes)
-- https://docs.getaptly.com/introduction.md — data model, base URL, capabilities
-- https://docs.getaptly.com/authentication.md — API keys, `x-token` header, error-status table, key expiration
-- https://docs.getaptly.com/pagination.md — `page` / `limit` parameters, last-page detection
-- https://docs.getaptly.com/rate-limits.md — 120 req/min per key, 20 req/s burst, 429 + `Retry-After`, backoff sample
-- https://docs.getaptly.com/field-types.md — field-type value formats
-- https://docs.getaptly.com/mcp-server.md — MCP tool catalog with scopes and throttles (46,944 bytes)
-- https://docs.getaptly.com/changelog.md — dated API changelog, most recent entry 2026-08-24
-- https://docs.getaptly.com/delegate-tokens.md — short-lived JWT issuance
-- https://docs.getaptly.com/quickstart.md
-- https://docs.getaptly.com/api-reference/cards/create-or-update-a-card.md — representative endpoint page
-- https://docs.getaptly.com/api-reference/boards/list-boards.md, .../cards/list-cards.md, .../contacts/list-contacts.md, .../tasks/search-tasks.md, .../board/get-full-board-configuration.md, .../board/add-a-tab-view-legacy.md
-- https://www.getaptly.com/ — primary navigation, Developer Portal link
-- https://www.getaptly.com/platform/api-mcp — API & MCP product page
-- https://www.getaptly.com/pricing — three published tiers (Essential, Premium, Enterprise) with prices; "Access to Aptly API" listed as a Premium plan feature [rechecked live 2026-09-09]
-- https://aptly.helpkit.so/integrations/vVQpukZPcgx25GULuxrwjv/connect-to-aptly's-api/fPZrn228WQW331GV7rGLct — Aptly Help Center, "Connect to Aptly's API", last updated 2026-05-26 (raw page captured, 369,402 bytes)
-- https://getaptly.com/api — returns HTTP 404 (linked from search results; not retrievable)
-- https://status.getaptly.com/ — resolves via Cloudflare but serves an unterminated 301 redirect loop; no status content retrievable at `/`, `/history`, or `/api/v2/status.json`
+All sources are first-party and were accessed 2026-12-03 UTC.
 
-Live observations (production account "[operator account]", company `[account id withheld]`, operator-supplied API key, all 2026-09-03):
-- 99 individually captured calls (read and write) plus a 255-request concurrent burst against `https://core-api.getaptly.com`; full request/response/header captures retained per call
-- Boards observed: `TMpHNWjuesh3NY9bh` Owner Leads (56 cards), `aHjNe2aLBFDhbcpPR` Investor Plans (81), `lease` Leases (190), `rctFrWrnsfE6HQYYr` Lease Renewals (38)
+- S-01 https://docs.getaptly.com/introduction [Documented]
+- S-02 https://docs.getaptly.com/llms.txt [Documented]
+- S-03 https://docs.getaptly.com/openapi.yaml, OpenAPI 3.0.3 "Aptly API" v1.1 with 115 operations (S-03a–g) [Documented]
+- S-04 https://docs.getaptly.com/pagination [Documented]
+- S-05 https://docs.getaptly.com/rate-limits [Documented]
+- S-06 https://docs.getaptly.com/authentication [Documented]
+- S-07 https://docs.getaptly.com/changelog [Documented]
+- S-08 https://docs.getaptly.com/llms-full.txt [Documented]
+- S-09 https://docs.getaptly.com/mcp-server [Documented]
+- S-10 https://docs.getaptly.com/mcp (documentation-search MCP endpoint) [Documented]
+- S-11 https://docs.getaptly.com/delegate-tokens [Documented]
+- S-12 https://docs.getaptly.com/field-types [Documented]
+- S-13 further operation excerpts from S-03 [Documented]
+- S-14 https://www.getaptly.com/ and https://www.getaptly.com/llms.txt [Documented]
+- S-15 https://www.getaptly.com/pricing, including the "Compare all features" table, and /pricing.md [Documented]
+- S-16 https://www.getaptly.com/platform/api-mcp [Documented]
+- S-17 https://www.getaptly.com/terms (Last Updated: June 2025) [Documented]
+- S-18 https://docs.getaptly.com/building-embedded-apps-&-dashboards [Documented] (verification pass)
+- S-19 https://docs.getaptly.com/aptly-sdk-reference [Documented] (verification pass)
+- LT-1 to LT-5: read-only calls to https://core-api.getaptly.com [Live-tested]
+
+Standard locations checked (2026-12-03):
+
+| Location | docs.getaptly.com | www.getaptly.com |
+|---|---|---|
+| `/llms.txt` | 200 (API index) | 200 (marketing) |
+| `/llms-full.txt` | 200 (full API corpus) | 200 (marketing) |
+| `/openapi.json` | 404 | 404 |
+| `/openapi.yaml` | 200 | 404 |
+| `/swagger.json` | 404 | 404 |
+| `/sitemap.xml` | 200 | 200 |
+| `/changelog` | 200 | 404 |
+| `/release-notes` | 404 | 404 |
+| `/.well-known/api-catalog` | 404 | 404 |
+| MCP page | `/mcp-server` and `/mcp` both 200 | `/platform/api-mcp` 200 |
+
+- status.getaptly.com: navigation was denied or failed, and no first-party page links to a status page.
+- MCP standard version: not stated in any first-party page.
+- Documentation home: step 1 (vendor pointers) found docs.getaptly.com through the homepage footer link "Developer Portal". Steps 2–3 were not needed. The MCP Registry was not checked because the evidence session had no search tool.
 
 ## Evidence-amendment log
-Sources added during the controlled verification pass, and the checks they affect:
-- **C5.3** — https://aptly.helpkit.so/.../connect-to-aptly's-api/... added. First-party Help Center states the API "does require a Premium Subscription." Changed C5.3 from a provisional `yes` (no tier gating evidenced in the developer portal) to `no`.
-- **C1.4, C2.8** — same Help Center page added. It contains a "Webhooks" table whose rows are, with one exception, plainly inbound API endpoints (`getCards`, `getSchema`, `getCard`, `postComment`, `postFile`, `getContacts`, `postContact`, `getUsers`), and the same page states the API "only supports creating cards on a board." One row, `addCard` — "Triggered when a new card is added / Sends a notification to inform the receiving service that a card was added to the board" — reads as an outbound event. No registration mechanism, event catalog, signature scheme, or retry policy is documented anywhere, and the board-configuration endpoint (documented as returning *all* configuration sections) exposes no webhook section. C1.4 held at `partial` on incremental polling; C2.8 changed from a provisional `N-A` to `unverified`.
-- **C2.12** — https://status.getaptly.com/ probed at four paths plus DNS. Hostname resolves to Cloudflare and returns an unterminated 301 loop. No SLA or uptime language appears anywhere in the 250,953-byte documentation corpus. Held at `no`.
-- **C2.10** — `openapi.yaml` grepped for a request-level version identifier (`/v1`, `api-version`, `X-Api-Version`, `Accept-Version`): none. Documentation corpus grepped for deprecation-window or backward-compatibility policy language: none. Changed C2.10 from a provisional `partial` to `no`.
-- **C3.1, C3.2** — changelog entry of 2026-08-13 added, establishing per-board and per-permission key scoping. Raised C3.1 and C3.2 from provisional `unverified` to `yes`.
+- A-1 (affects C2.2, C2.3, C2.5): added S-18, which documents an error-code table, value-format differences and a per-connection rate limit.
+- A-2 (affects C1.3, item L4): added S-19: "Complete a task with `checked: true`."
+- A-3 (C2.9), A-4 (C2.4), A-5 (C3.4), A-6 (C2.10, C4.4), A-7 (C3.6), A-8 (L3, L5), A-9 (C3.5, C2.12) and A-10 (C2.7): targeted re-checks that found nothing new. No source was added and none was removed.
+
+## Grading runs
+- Evidence session (tester: discovery, verification, live battery, packet frozen): 2026-12-02/03
+- Runs 1–3 (PLM; methodology and frozen packet only; no vendor-specific guidance): 2026-12-03, run in parallel as three separate subagents
+- Results:
+  - Run 1: 77 (C+), placement 14.0/22
+  - Run 2: 77 (C+), placement 14.5/22
+  - Run 3: 77 (C+), placement 15.0/22
+- Check-level agreement: **25 of 28 checks unanimous**, and 17 of 18 checklist items unanimous. The runs agreed on every gate-1 mark, the binding gate, the letter, the MCP step and the published score.
+
+| Check or item | Run 1 | Run 2 | Run 3 | Resolved | Basis |
+|---|---|---|---|---|---|
+| W2 Fire and receive triggers (critical workflow) | 0.5 | 0.5 | 1.0 | **0.5** | **Receive:** the board webhook exists and issues a signing key (S-03g), but no event list, payload, signature header or delivery behavior is documented (S-03g gap note, S-08), so an operator cannot build the receive side as written. **Fire:** API card updates do start stage automations (S-07, Sep 25), but an automation created through the API is "always created paused … the API can't set one live" (S-03f). The workflow works only partly as written. |
+| C1.2 Write coverage | 75.0% | 75.0% | 100% | **75.0%** | Follows from W2 = 0.5 |
+| C2.4 Duplicate prevention | no | partial | partial | **partial** | Contacts are created through a documented upsert ("Creates a new contact or updates an existing one", A-4), which gives natural duplicate protection for one core object. No idempotency key or dedupe mechanism exists for cards, tasks, comments, email or SMS (S-03 keyword counts: `Idempotency` 0). That is "protection covers only a meaningful subset". |
+| C2.7 Bulk or incremental export | partial | partial | yes | **partial** | Updated-since filters plus paging exist on cards (`updatedAtMin`, honored live in LT-3), contacts (`updated_after`) and tasks (`updatedAt` range, but task search has no page parameter). Other resources (inbox threads, comments, automations) have no updated-since filter, and there is no bulk or export endpoint (A-10). The pagination guide offers a timestamp filter only "if available" (S-04). This matches partial: "there is no dedicated bulk/export path, or export covers only some resources". |
+
+- Effect of the resolutions:
+  - W2 at 0.5 puts capability coverage at 83.8%, so gate 2 allows a B. Run 3's 1.0 would give 87.8%, and gate 2 would allow an A. Gate 1 binds at C either way, so the letter does not change.
+  - The C2.4 and C2.7 resolutions put placement at 14.5/22. The range across runs is 14.0–15.0/22, and every value in that range rounds to 76 before the MCP step and 77 after it (computed in code).
+- Unresolved disagreements: none.
+- Sensitivity (agreed by all three runs, not a disagreement): C5.2 is the one mark that would move the letter. All three runs marked it `no`, because "API access" appears only on the plan Aptly names Premium and above (S-15), and C5.2's written definition says "no when the API requires a premium plan". If a future methodology version treated a mid-tier, non-top plan as `partial`, gate 1 would allow a B: 80 + round(9 × 0.659) = 86, and the MCP step would make it B+ (87).
 
 ## API eligibility
-- Qualifying API: **yes**
-- API operator: Aptly — `servers: - url: https://core-api.getaptly.com / description: Production` in `openapi.yaml`, served from Aptly's own documentation domain
-- Access or credential issuer: Aptly, self-serve inside the product — "Open the board in Aptly → Card Sources → API → Toggle the API on → Create New Key" (`authentication.md`, "API keys")
-- Eligibility basis: A first-party OpenAPI 3.0.3 specification on Aptly's documentation domain defines 53 paths against `core-api.getaptly.com` exposing Aptly's own boards, cards, contacts, tasks, inboxes, templates, knowledge documents, and files. Live-verified: `GET /api/app/me` with the operator's key returned `{"type":"apiKey","companyId":"[account id withheld]","companyName":"[operator account]"}` (2026-09-03), confirming the interface serves Aptly's own functions under an Aptly-issued credential.
+- Qualifying API: yes
+- Interface label: none. A public REST API exists, so "MCP only" does not apply.
+- API operator: Invisible Apps, Inc., d/b/a Aptly. The terms say the API "is considered a part of the Services" [S-17, Documented].
+- Access or credential issuer: Aptly. The operator creates keys in the Aptly app, under Setup → Developer [S-01] or the board's Card Sources → API [S-06] [Documented].
+- Eligibility basis: a public OpenAPI 3.0.3 specification with 115 operations at `https://core-api.getaptly.com` [S-03, Documented]. The supplied key authenticated live [LT-1, Live-tested].
 
 ## Context
-- Software category: **workflow / CRM tool**
-- What the API is for and its core objects and workflows: Aptly is an operations layer that sits on top of a property management system rather than replacing it, and its API is a generic board-and-card workflow surface — "This API gives external tools, scripts, and AI agents direct read/write access to your boards, cards, contacts, and more" (`introduction.md`). Its core objects are boards (workflow workspaces), cards (records on a board, with dynamic customer-defined fields keyed by field UUID), contacts (company-scoped person records), automations and workflows (board-level rules that move cards and fire actions), plus tasks, templates, inboxes, and knowledge documents. Its core workflows are reading and writing card records, and firing board workflows by changing a card's stage.
+- Product type: Workflow/CRM
+- What the API is for and its core objects and workflows: the API reads and writes Aptly's boards (workspaces for leasing, maintenance, residents and similar), cards (individual records on a board), fields, contacts, tasks, comments, files, templates, inboxes and automations [S-01]. Its jobs are syncing records with a PMS, creating and updating cards, moving them through stages, and reacting to changes.
 
 ## Provider and property-management fit
-- What this product is: an AI-powered operations and CRM layer for property management companies that "integrates with your existing property management software and becomes the AI-powered operations layer on top" — https://www.getaptly.com/ and https://www.getaptly.com/platform/api-mcp, which names "Yardi, RealPage, Entrata, AppFolio, and more"
-- Bank status, when relevant: **N-A** — no first-party evidence of any banking, deposit-taking, or fund-holding function
-- Who provides any bank account or regulated banking service: **none** — no account, balance, payment-initiation, or settlement endpoint exists in either the Core API (`openapi.yaml`, 53 paths) or the Portal API specification
-- What the customer actually receives: a software subscription to a hosted board/card workflow platform with email and phone inboxes, automations, an applicant screening portal, and a documented HTTP API and MCP server. No funds, ledger, or account relationship is involved.
-- Property-management fit: **PM-specialized** — "Aptly is a property management platform" (`introduction.md`, opening line), with property-management workflows as the product's central purpose across https://www.getaptly.com/platform/leasing, /platform/ai-agents, and /platform/aptly-access
-- Documented PM-specific workflows: leasing and applicant screening (`portal/openapi.yaml` — property listings, location search, nearby schools, application forms); board typing that includes a `screening` board type (`mcp-server.md`, `search-boards-by-name`); Rentvine, AppFolio, and Yardi integration (Help Center integration articles; https://www.getaptly.com/ai-property-management-software). Observed live on the operator's own account: four API-enabled PM boards — Owner Leads, Investor Plans, Leases, Lease Renewals — whose lease board carries 81 PM-domain fields including `startDate`, `endDate`, `moveInDate`, `increaseEligibilityDate`, `rent`, `depositBalance`, `overdueRentBalance`, and `rentersInsuranceExpirationDate`.
-- Trust or fiduciary workflow support, when relevant: **not documented** — nothing in either specification addresses trust accounting, client funds, security-deposit escrow, or owner distributions. The lease board's balance fields (`depositBalance`, `overdueRentBalance`, `prepaymentBalance`) are customer-defined board fields synced in from a PMS, not ledger or trust primitives the API computes or controls.
-- Operational role and dependencies: Aptly is the workflow and communication layer over your existing PMS, so an operator building on this API still needs their PMS of record (Rentvine, in this account's case) for leases, ledgers, work orders, and trust accounting, and a separate system for anything financial.
+- What this product is: an AI-assisted CRM, workflow and communications layer that property management teams run on top of their PMS [S-14, Documented]
+- Bank status: N-A. Aptly is not a bank, and no first-party source describes it holding funds [S-14; packet discovery log].
+- Who provides any bank account or regulated banking service: N-A
+- What the customer actually receives: SaaS workflow boards and cards, a unified inbox (calls, texts, email), workflow automation, a knowledge base and AI agents [S-14, S-15]
+- Property-management fit: PM-specialized. S-01 says "Aptly is a property management platform", and the site positions it as an "operating layer for modern property management teams" [S-14].
+- Documented PM-specific workflows:
+  - Leasing, Maintenance and Residents boards [S-01]
+  - Card links to `unit`, `lease` and `location` [S-03d; LT-2]
+  - Showing, lease and application merge fields [S-02]
+  - Tour-feedback endpoints [S-03a]
+  - A renter screening-portal API [S-02]
+  - Two-way integrations with Yardi, RealPage, Entrata, AppFolio, Buildium and others [S-14]
+- Trust or fiduciary workflow support: N-A. No ledger, bank-account, trust or security-deposit objects are documented [packet discovery log].
+- Operational role and dependencies: Aptly runs the work and the conversations. The operator still needs a PMS or accounting system as the system of record for leases, ledgers and money.
 
 ## Coverage classification (fixed before inspection)
-Default Workflow/CRM classification, adopted without deviation. Fixed before any API inspection.
+- Checklist: the Workflow/CRM published list, used as written with no deviation. It was recorded 2026-12-03T01:45Z, before any endpoint material was read.
+- Size: 18 items, total weight 37 (re-added in code; the packet states no total)
+  - Objects: 11 items, weight 21
+  - Workflows: 2 items, weight 6
+  - Lifecycle actions: 5 items, weight 10
+- One missing critical item costs 8.1% of capability coverage (3 ÷ 37).
 
-| Object or workflow | Class | Weight | Present / read-only / absent |
-|---|---|---|---|
-| **Objects** | | | |
-| Records (cards, contacts, tasks, knowledge docs) | critical | 3 | Present with required operations |
-| Automations / triggers | critical | 3 | Present but materially read-only |
-| Boards / pipelines | important | 2 | Present but materially read-only |
-| Custom fields | important | 2 | Present but materially read-only (values writable, definitions not) |
-| Reporting / exports | optional | 1 | Present (computed — writes N-A within sub-map) |
-| **Critical workflows** | | | |
-| Create / update records | critical | 3 | Present |
-| Fire and receive triggers | critical | 3 | Half present — fire yes, receive no |
-| **Principal lifecycle changes** | | | |
-| Stage / status change | critical | 3 | Present |
-| Archive | important | 2 | Present |
-| Delete | important | 2 | Absent |
-| Assignment | important | 2 | Present (documented) |
-| Task complete / uncheck | optional | 1 | Present |
+| Item | Kind | Class | Weight | State | Score |
+|---|---|---|---|---|---|
+| O1 Records | object | critical | 3 | present: list, get, create/update, archive [S-03a, S-03c–e; LT-2] | 1.0 |
+| O2 Automations/triggers | object | critical | 3 | partial: list and create only; created paused; no update or delete [S-03f, S-03a] | 0.5 |
+| O3 Boards/pipelines | object | important | 2 | present: list, create, archive, configure, add or reorder stages [S-03a, S-13, S-07 Oct 11] | 1.0 |
+| O4 Custom fields | object | important | 2 | present: schema, list, add, update, delete [S-03a, S-12] | 1.0 |
+| O5 Tasks/activities | object | important | 2 | present: search, create, get, update, bulk update [S-13; LT-3] | 1.0 |
+| O6 Users/assignees | object | important | 2 | present: list company and board users; assign on cards, tasks and threads [S-13, S-03a] | 1.0 |
+| O7 Templates or checklists | object | important | 2 | present: template list, create, get, update; tasks mirror card checklists [S-13] | 1.0 |
+| O8 Email and text conversation history | object | important | 2 | present: inbox threads and messages, contact email/SMS/call conversations, send email [S-02, S-03a] | 1.0 |
+| O9 Notes/comments | object | optional | 1 | present: list, add, update [S-13] | 1.0 |
+| O10 Files | object | optional | 1 | present: upload to a card, presigned upload [S-03a] | 1.0 |
+| O11 Reporting/exports | object | optional | 1 | present: board diagnostics, inbox analytics and trends [S-02, S-03a] | 1.0 |
+| W1 Create/update records | workflow | critical | 3 | present: `POST /api/board/{boardId}` [S-03d] | 1.0 |
+| W2 Fire and receive triggers | workflow | critical | 3 | partial: see "Grading runs" [S-03f, S-03g, S-07 Sep 25] | 0.5 |
+| L1 Move a record through stages | lifecycle | critical | 3 | present: `stage` is a writable card field [S-13 stage note, S-07 Sep 25, S-09, S-16] | 1.0 |
+| L2 Archive or delete a record | lifecycle | important | 2 | present: `DELETE /api/board/{boardId}/{cardId}` (soft delete) [S-03e] | 1.0 |
+| L3 Enable or disable an automation | lifecycle | important | 2 | absent: "the API can't set one live" [S-03f, A-8] | 0.0 |
+| L4 Complete a task | lifecycle | important | 2 | present: `PUT /api/tasks/{taskId}` with `checked: true` [S-13, S-19] | 1.0 |
+| L5 Delete notes or files | lifecycle | optional | 1 | absent: no delete operation for comments or files [S-03a, A-8] | 0.0 |
 
 ## Functional coverage map
-**Core objects.**
-- *Records* — critical, w3, **1.0**. Cards: `GET /api/board/{boardId}` (list, live-verified 190 records), `GET /api/board/{boardId}/{cardId}` (single), `POST /api/board/{boardId}` (create and update, both live-verified). Contacts: `GET /api/contacts`, `POST /api/contacts` (upsert), `GET|POST /api/contacts/{contactId}`, `POST /api/contacts/by-email`. Tasks: `POST /api/tasks/search`, `POST /api/tasks`, `GET|POST /api/tasks/{taskId}`. Knowledge: `POST /api/knowledge/create`, `GET|PUT /api/knowledge/{id}`. Comments and files: `POST /api/board/{boardId}/{cardId}/comment`, `.../file`, `POST /api/files/upload-url`, `/upload-complete`. Full read and write across every record type.
-- *Automations / triggers* — critical, w3, **0.5**. Readable: `GET /api/board/{boardId}/configuration/automations` and `.../workflows` (live-verified — 143 workflows on Owner Leads, 49 on Lease Renewals, 1 board automation each on Investor Plans and Lease Renewals). No create, update, or archive operation for an automation or workflow exists in the specification, and no mechanism exists to receive a trigger. Read-only where writes are operationally expected for a workflow tool.
-- *Boards / pipelines* — important, w2, **0.5**. Readable: `GET /api/boards`, `GET /api/board/{boardId}/configuration` (all nine sections), `.../options`, `.../groups`, `.../shares`, `.../theme`, `.../filters`, `.../identity fields`. Writable: only `POST /api/board/{boardId}/configuration/tabViews` (attach an embedded tab). No board create or update.
-- *Custom fields* — important, w2, **0.5**. Definitions readable via `GET /api/schema/{boardId}` (live-verified, 81 fields on the lease board) and `GET .../configuration/fields`. Field *values* are fully writable on cards (live-verified). Field *definitions* cannot be created or modified through the API.
-- *Reporting / exports* — optional, w1, **1.0**. `GET /api/inboxes/{channelId}/analytics`, `/trends`, `/health`; `POST /api/tasks/search` with `useCount` (live-verified, returned `{"count":1000}`); full-dataset extraction via pagination (live-verified, 190 cards in one 620,429-byte response). Computed and generated outputs — writes marked N-A within this sub-map rather than counted as read-only.
+- Core objects: 10 of 11 fully present. Automations/triggers (critical, weight 3) is partial: they can be listed and created, but not updated, deleted or switched on.
+- Primary operational workflows:
+  - Create and update records: present
+  - Fire and receive triggers: partial
+- Lifecycle actions:
+  - Present: move through stages (critical, 3), archive a record (important, 2), complete a task (important, 2)
+  - Absent: enable or disable an automation (important, 2), delete notes or files (optional, 1)
 
-Weighted object coverage = (3×1.0 + 3×0.5 + 2×0.5 + 2×0.5 + 1×1.0) ÷ 11 = 7.5 ÷ 11 = **68%**
+## Category 1: Functional Coverage and Usefulness (gate 2)
+- C1.1 Object coverage: **92.9%** (19.5 of 21) [Documented, Live-tested] [S-03a, S-03c–f, S-13; LT-2, LT-3]
+- C1.2 Write coverage: **75.0%** (4.5 of 6) [Documented] [W1: S-03d; W2: S-03f, S-03g, S-07 Sep 25]
+- C1.3 Lifecycle coverage: **70.0%** (7 of 10) [Documented] [S-03e, S-03f, S-13, S-19]
+- C1.4 Change notification: **partial** [Documented, Live-tested]
+  - Push coverage cannot be shown to reach 0.85, because the board webhook's events and payload are undocumented [S-03g, S-08].
+  - Efficient incremental polling does detect the critical changes:
+    - `updatedAtMin` on cards [S-03c], honored live [LT-3]
+    - Cards carry `stage`, `stageUpdatedAt` and `stageHistory` [LT-2]
+    - `updated_after` on contacts [S-13; LT-3]
+    - An `updatedAt` range on tasks [S-13]
 
-**Primary operational workflows (mutable).**
-- *Create / update records* — critical, w3, **1.0**. Live-verified 2026-09-03: `POST /api/board/lease` with `{"name":"APITEST-DELETE 2026-09-03 api-grader","rentvineId":"APITEST-DELETE"}` returned `200 {"data":{"_id":"dcfd4eea14874850bb85b125697eb788"}}`; board active count moved 190 → 191; read-back showed `createdConduit: "api"`. A follow-up `POST` with `{"_id":…,"rentersInsuranceCompany":"APITEST-DELETE-UPDATED"}` applied the change, preserved `name` and `rentvineId` (patch semantics as documented), and advanced `updatedAt` from `19:03:37.490Z` to `19:04:16.777Z`.
-- *Fire and receive triggers* — critical, w3, **0.5**. Fire: live-verified — `POST /api/board/lease` with `{"_id":…,"stage":"Active"}` returned 200 and the read-back showed `stage: "Active"`, which is the documented trigger condition for board workflows (`triggerOn: "stage"` on all 49 Lease Renewals workflows). Receive: absent — no webhook, event, or subscription mechanism evidenced.
-- *Board / pipeline writes* — important, w2, **0.5**. Tab views only.
-- *Custom-field writes* — important, w2, **0.5**. Values yes, definitions no.
+Gate 2 math (computed in code):
+- Capability coverage: 31.0 ÷ 37 = 83.8%
+- Write coverage: 75.0%
+- C1.4: partial
+- Critical item scored 0: none
+- Unverified weight: 0%
+- Gate 2 allows: **B** (below 85%)
+- Verification coverage: 100%
 
-Weighted operational coverage = (3×1.0 + 3×0.5 + 2×0.5 + 2×0.5) ÷ 10 = 6.5 ÷ 10 = **65%**
+What this means for you: you can create, update, move, archive and read the records your boards run on, and work with tasks, contacts, templates and conversation history. The gaps are on the automation side. The published documentation shows no way to:
+- switch an automation on or off, or edit or delete one
+- see exactly what the board webhook sends
+- delete comments or files
 
-**Principal lifecycle changes.**
-- *Stage / status change* — critical, w3, **1.0**. Live-verified above.
-- *Archive* — important, w2, **1.0**. Live-verified: `POST /api/board/lease` with `{"_id":…,"archived":true}` returned 200. Two immediate read-backs still reported `archived: false`; a read roughly two minutes later reported `archived: true`, active count 190, `includeArchived=true` count 191, and the card absent from active listings. The write applied; the reads were stale (see the read-after-write note in Category 2).
-- *Delete* — important, w2, **0.0**. Live-verified absent: `DELETE /api/board/lease/{cardId}` returned `404 {"error":{"code":"NOT_FOUND","message":"Route not found"}}`. No `DELETE` verb appears on any of the 53 paths in `openapi.yaml`. `POST /api/routing-groups/{id}/archive` is the only dedicated retirement endpoint in the API, and it covers routing groups only.
-- *Assignment* — important, w2, **1.0**. Documented: `assignee` is a writable card property (`openapi.yaml`, card `POST` body `additionalProperties`; `Card.assignee`), `PUT /api/tasks/{taskId}` accepts an assignee, and `mcp-server.md` documents `assign-user-to-card-task`. Not exercised live: assignment on a real board notifies a real person and is on the protocol's hard exclusion list.
-- *Task complete / uncheck* — optional, w1, **1.0**. `PUT /api/tasks/{taskId}` with `checkedAt` (`api-reference/tasks/update-a-task.md`).
+## Category 2: API Design, Reliability, and Operability (placement)
+- **C2.1 Modern API conventions: yes** [Documented, Live-tested]. JSON REST using GET, POST, PUT, PATCH and DELETE on resource paths [S-03a; LT-1]. A few RPC-style paths (`/tasks/search`, `/routing-groups/create`, POST `/list` for reads) are minor.
+- **C2.2 Consistent typing: no** [Live-tested, Documented]
+  - `number` fields came back as numeric strings 896 times on one board [LT-2].
+  - `boolean` fields came back as strings 8 times, and `multiselect` fields as strings 13 times [LT-2].
+  - `contactType` came back as both string and array [LT-2].
+  - The vendor's own docs say checkbox values may arrive as `true`, `"true"`, `"Yes"` or `1`, and dates as ISO or `MM-DD-YYYY` [S-18].
+  - Money is read as `{amount, currency}` with a binary-float `amount`, but written as a bare number [S-12, S-18; LT-2].
+  - These are core card fields, not a few non-core exceptions.
+- **C2.3 Structured errors: yes** [Live-tested]
+  - All nine observed errors used one envelope, `{"error":{"code","message"},"requestId"}`, with stable codes (`CARD_NOT_FOUND`, `UNAUTHORIZED`, `INVALID_DATA`, `MISSING_DATA`, `BOARD_NOT_FOUND`, `NOT_FOUND`) and fitting statuses [LT-4].
+  - The spec's generic `Error` schema (`error` as a string) and the documented 429 body `{reason}` describe other shapes [S-03b, S-05]. Observed behavior was scored. A 429 was not met.
+- **C2.4 Duplicate prevention: partial** [Documented]. Contact creation is an upsert. No idempotency mechanism is documented for cards, tasks, comments, email or SMS [S-03 keyword counts; A-4].
+- **C2.5 Graceful handling under load: partial** [Documented]. A 429 with `Retry-After` and backoff guidance is documented [S-05]. No rate-limit header appeared on about 50 ordinary responses and no 429 was met [LT-5], so evidence parity caps this at partial.
+- **C2.6 Pagination: partial** [Documented, Live-tested]
+  - `page`/`pageSize` paging with a total `count` worked live: 447 of 447 unique cards [S-04; LT-2].
+  - No ordering guarantee is documented, and the guide warns that page boundaries can shift [S-04, S-03c].
+  - The observed default page size for contacts (200) differs from the documented default (20) [LT-3].
+- **C2.7 Bulk or incremental export: partial** [Documented, Live-tested]. Updated-since filters plus paging work on cards and contacts, and tasks can be filtered by `updatedAt` but not paged [S-03c, S-13; LT-3]. Other resources have no such filter, and there is no bulk or export endpoint [A-10].
+- **C2.8 Webhook security and delivery reliability: partial** [Documented]. A `webhookSigningKey` is issued and rotates whenever the webhook is re-pointed [S-03g]. No signature header or algorithm, retry policy or replay guidance is documented [S-03g gap note; S-08].
+- **C2.9 Concurrency and conflict control: no** [Documented]. No If-Match, ETag or version-field mechanism is documented (`If-Match` 0, `ETag` 0, `412` 0) [S-03 keyword counts; A-3]. The weak `etag` headers seen on responses have no documented conditional-write behavior [LT-5].
+- **C2.10 Versioning and backward compatibility: partial** [Documented, Live-tested]
+  - Present: an `X-Api-Version: 1.1` header, a `GET /version` endpoint, and dated deprecation notices in the changelog [S-07 Sep 23, Oct 8; LT-1].
+  - Missing: a definition of breaking changes, a notice period of at least 6 months, and Deprecation or Sunset headers [A-6].
+  - The terms allow API changes "with or without notice" [S-17].
+- **C2.11 Request traceability: yes** [Documented, Live-tested]. `X-Request-Id` is documented as "sent on every response" [S-03b, S-07 Oct 21]. It was present on every response, including 401s, and matched the error body's `requestId` [LT-5].
+- **C2.12 Service availability and status transparency: partial** [Documented]
+  - No first-party page links to a public status page, and status.getaptly.com could not be loaded [discovery log; A-9].
+  - An SLA appears only in the Enterprise plan ("SLA and compliance support") [S-15], which counts as an SLA available only inside a contract.
 
-Weighted lifecycle coverage = (3×1.0 + 2×1.0 + 2×0.0 + 2×1.0 + 1×1.0) ÷ 10 = 8.0 ÷ 10 = **80%**
+Checks earned: 6.5 of 12 applicable. Verification coverage: 100%.
 
-## Category 1: Functional Coverage and Usefulness: 7.5/15
-- **C1.1 Object coverage: partial** — weighted coverage = 68% (0.50–0.84 band, no critical object absent). Records fully writable; automations/triggers, boards, and custom-field definitions are read-only. [`openapi.yaml` paths `/api/board/{boardId}`, `/api/contacts`, `/api/tasks`, `/api/knowledge/create`, `/api/board/{boardId}/configuration/automations`, `.../workflows`, `.../fields`; live: `GET /api/schema/lease` returned 81 field definitions with no write path, 2026-09-03]
-- **C1.2 Core operational actions: partial** — weighted coverage = 65% (0.50–0.84 band, no critical write workflow wholly absent). Record create and update are live-verified and work exactly as documented, including patch semantics. Triggers can be fired but not received. [live: `POST /api/board/lease` create at 19:03:37Z, update at 19:04:16Z, stage transition at 19:05Z, 2026-09-03]
-- **C1.3 Delete or lifecycle actions: partial** — weighted coverage = 80% (0.50–0.84 band, no critical lifecycle action absent). Stage change, archive, assignment, and task completion are all available; hard delete is absent from the entire API. [live: `DELETE /api/board/lease/{cardId}` → `404 NOT_FOUND` "Route not found", 2026-09-03; `openapi.yaml` contains no `delete:` operation on any of 53 paths]
-- **C1.4 Change notification: partial** — no push mechanism, but efficient incremental polling is documented and works. `updatedAtMin` on the card-list endpoint is live-verified honored at hour granularity: `updatedAtMin` one hour back returned `count: 0`, one day back returned `count: 190`, and a 2030 timestamp returned `count: 0`; cards expose `updatedAt`, and the endpoint also filters on `relatedId`, `contactEmail`, `assignee`, and `includeArchived`. Two caveats. First, `updatedAtMin=notadate` returned `200` with a full unfiltered result set instead of a `400` — an invalid incremental cursor silently degrades to "fetch everything." Second, the documented `keyTerm` full-text filter returned `count: 0` for `APITEST` while a card named `APITEST-DELETE 2026-09-03 api-grader` existed on the board, and `count: 0` for `Riverside` on a 190-card Inland Empire lease board, so that filter is not dependable for change detection. [`openapi.yaml` `/api/board/{boardId}` parameters; `pagination.md`; live probes 10–13 and 24–28, 2026-09-03]
+What this means for you:
+- Errors and request IDs are clean and easy to act on.
+- Expect to normalize data types yourself, because numbers and booleans sometimes arrive as text.
+- Build your own guards against duplicate records on retries and against two systems overwriting each other.
+- Treat webhooks with care until Aptly documents their contents and retries.
 
-Score math: earned 2.0 of 4 applicable checks (4 × partial); unrounded fraction = 0.5000; category points = 0.5000 × 15 = **7.5/15**; verification coverage = 4/4 = **100%**
+## Category 3: Access Control and Safe Automation (placement)
+- **C3.1 Read-only credentials: yes** [Documented]. A key can be limited to Read, Insert and Update in any combination [S-01, S-03 header, S-07 Aug 13].
+- **C3.2 Scoped credentials: yes** [Documented]. A key can be limited to specific boards and inboxes, to specific permissions, and by resource toggles (Knowledge, Contacts, Users, Templates, Routing Groups, Create Boards, Automations). Out-of-scope requests return 403 `FORBIDDEN` [S-01, S-03].
+- **C3.3 Multiple keys: yes** [Documented]. "Give each integration its own key" [S-01]. "Multiple keys from the same company…" [S-05].
+- **C3.4 Rotation and revocation: yes** [Documented]. Keys are revoked or archived self-serve in Setup → Developer, can carry an expiry date, and archived keys return 401 [S-01, S-06].
+- **C3.5 Test environment and isolation: no** [Documented]. Only a Production server is declared, and no sandbox or test account is documented [S-03, S-08, A-9]. The automation `testMode` fields are not an isolated API test environment.
+- **C3.6 Delegated access: partial** [Documented]. The official hosted MCP server signs in with OAuth [S-01]. However, it has "the same broad permissions as the user who signs in… not limited to particular boards or actions" [S-01], so the grant is unscoped. Scoped delegate tokens require the user's session JWT and are not an operator consent flow [S-11, A-7].
 
-**What this means for you:** You can read everything on your Aptly boards and you can create and change cards reliably — I proved that on your own Leases board today. What you cannot do is manage the automation layer through the API, and you cannot be *notified* when something changes. Every integration you build has to poll Aptly on a timer and ask "what changed since last time," which is exactly what your renewal sync already does. That works, and the `updatedAtMin` filter is honest about hour-level changes, but be careful with two things: if your code ever sends a malformed timestamp Aptly will quietly hand back all 190 records instead of erroring, and the built-in text search does not reliably find cards that plainly exist. There is also no way to delete a card through the API — only archive — so any test or mistaken record has to be cleaned up by hand in Aptly.
+Checks earned: 4.5 of 6 applicable. Verification coverage: 100%.
 
-## Category 2: API Design, Reliability, and Operability: 4.1/10
-- **C2.1 Modern API conventions: partial** — resource-oriented JSON over HTTPS with a real OpenAPI 3.0.3 specification, standard status codes, and CORS headers, but conventions are mixed: `POST` doubles as create and update for cards (upsert keyed on an `_id` in the body) with no `PUT` or `PATCH`; no `DELETE` verb exists on any of the 53 paths; and several operations are RPC-shaped paths rather than resources — `POST /api/knowledge/create`, `POST /api/routing-groups/create`, `POST /api/routing-groups/{id}/archive`, `POST /api/tasks/search`. [`openapi.yaml` paths list; live: `DELETE` → 404 NOT_FOUND, 2026-09-03]
-- **C2.2 Consistent typing: partial** — value typing is genuinely strong. Across all 190 live lease cards, every core type held: money is always `{"amount":2850,"currency":"USD"}`, dates are always ISO strings, `persons` and `relatedAptlets` are always arrays, `address` and `tel` are always objects. Three inconsistencies, cited exactly: (1) the OpenAPI `Error` schema declares `error` as `type: string` alongside a sibling `message`, but every live error returns `error` as a nested object — `{"error":{"code":"BOARD_NOT_FOUND","message":"Board not found"}}` — so the published schema for the core error contract is the wrong shape; (2) the list envelope is `{data, count, page, pageSize}`, the single-card envelope is `{data:{…}}`, and `GET /api/routing-groups` returns a bare JSON array with no envelope at all; (3) board field `68` ("Renewal RENT $") is declared `type: "string"` by `GET /api/schema/lease` but returns numbers (`2900`, `3195`, `2995`) — a customer-configured field, and the only value-level mismatch in 190 records. [`openapi.yaml` `components.schemas.Error` lines 585–591; live probes 03, 16, 36, 45, 04/08, 2026-09-03]
-- **C2.3 Structured errors: partial** — the reported-error contract satisfies every element of a full pass: a consistent structured body, a populated and stable machine-readable code, a human-readable message, and correct HTTP status semantics. Ten deliberate probes returned `401 UNAUTHORIZED` (bad key and missing key), `404 BOARD_NOT_FOUND`, `404 CARD_NOT_FOUND`, `404 NOT_FOUND` (unknown route and unsupported verb), `400 INVALID_DATA` ("pageSize must be a number between 1 and 1000", "page must be a number between 0 and 9999"), and `400 MISSING_DATA` ("page parameter is required") — same shape every time. The limitation that holds this to partial: validation is not applied uniformly, so one class of failure returns no error at all. `updatedAtMin=notadate` returned `200` with 54,651 bytes of unfiltered cards, while an equally invalid `page=abc` on the same endpoint correctly returned `400`. A sync built on that parameter is told everything succeeded when its incremental cursor was discarded. [live probes 14–23, 2026-09-03]
-- **C2.4 Duplicate prevention: no** — no idempotency mechanism is documented anywhere in the 250,953-byte documentation corpus or the specification: no idempotency key, no request-identifier deduplication, and no natural key on card create. `POST /api/board/{boardId}` deduplicates only when the caller already supplies an `_id`, which is unknowable before the first call succeeds, so a retried create after a timeout produces a second card. The one exception is narrow and not general-purpose: `POST /api/web-forms/{formId}` has a configurable "Update if this field matches" mode. Graded from documented absence; there was no mechanism to test. [`openapi.yaml` — no `Idempotency-Key` parameter on any path; `llms-full.txt` — zero occurrences of "idempot"]
-- **C2.5 Graceful handling under load: yes** — `rate-limits.md` publishes explicit numeric limits (120 requests per minute per key, 20 per second burst), documents the `429` response body, states that "The response includes a `Retry-After` header indicating how many seconds to wait," and supplies a worked exponential-backoff implementation. Noted contradiction with observed behavior: 255 requests issued in about 1.1 seconds across two concurrent bursts (45 then 210) all returned `200`, and no rate-limit or quota headers appear on normal responses — so the documented ceiling did not engage and the `429` path itself was not observable. [`rate-limits.md`; live probes 53–54, 2026-09-03]
-- **C2.6 Pagination for large collections: partial** — on cards, pagination is exemplary and live-verified: `page` plus `pageSize` (max 1000), a `count` total, stable ordering (page 0 returned an identical ID sequence on repeat, and pages 0 and 1 had zero overlap), and a clean `400 INVALID_DATA` above the cap. The limitation: `GET /api/contacts` ignores the page-size parameter entirely — both `?limit=3` and `?pageSize=3` returned 200 records and echoed `pageSize: 200` — so page size on a 2,112-record core collection is an undocumented fixed cap the caller cannot control. Compounding it, `pagination.md` documents the parameter as `limit`, default 50, maximum 100, which matches neither endpoint tested (cards use `pageSize` to 1000; contacts ignore both). Traversal still works — contact pages advanced with no overlap and a correct `count`. [`pagination.md`; live probes 05–09, 32, 48–52, 2026-09-03]
-- **C2.7 Bulk or incremental export: yes** — documented incremental sync via updated-since plus pagination, which the check accepts as qualifying, and live-verified end to end: `updatedAtMin` is honored, and `pageSize=1000` returned the full 190-card dataset in a single 620,429-byte response with no per-record calls. `GET /api/docs/openapi` additionally serves the specification unauthenticated. [`openapi.yaml` `/api/board/{boardId}` parameters; `pagination.md` "Iterating all records"; live probes 08, 11, 24–28, 2026-09-03]
-- **C2.8 Webhook security and delivery reliability: unverified** — cannot be established either way. Aptly's developer portal contains no webhook, event, or subscription content across its entire 250,953-byte corpus, and `GET /api/board/{boardId}/configuration` — documented as returning *all* configuration sections — returned nine sections (fields, automations, options, tabViews, workflows, groups, shares, theme, filters) with zero occurrences of "webhook", "callback", or "postback" in the full response. Against that, the Help Center page carries a "Webhooks" table whose `addCard` row reads "Triggered when a new card is added / Sends a notification to inform the receiving service that a card was added to the board", while the same page's other eight rows are plainly inbound API endpoints and the page states the API "only supports creating cards on a board." A capability is referenced but no signature scheme, retry policy, replay guidance, event catalog, or registration path is readable, so it can be neither credited nor ruled out. Resolving it does not change the published score (see Total). [`llms-full.txt`; live probe 37; Help Center page captured 2026-09-03, page last updated 2026-05-26]
-- **C2.9 Concurrency and conflict control: no** — neither optimistic concurrency nor documented conflict semantics. Live-verified: `ETag` is returned on every read and conditional reads work (`If-None-Match` with a current ETag returned `304`), but an update sent with a deliberately stale `If-Match` header was accepted with `200` and applied anyway, overwriting the newer value. No `409` response is defined on any of the 53 paths, no version field is documented as a write guard, and no concurrency limits or behavior are published. Two integrations writing the same card will silently clobber each other. [live probes 30–31, W05–W09, 2026-09-03; `openapi.yaml` — no `409` response, no `If-Match` parameter]
-- **C2.10 Versioning and backward compatibility: no** — no version identifier in the request contract. The specification carries `info.version: "1.0"` as metadata, but every one of the 53 paths is unversioned (`/api/...`), and grepping the specification for `/v1`, `api-version`, `X-Api-Version`, and `Accept-Version` returns nothing. No backward-compatibility policy defining breaking versus non-breaking changes and no deprecation window or notice policy appears anywhere in the documentation corpus. Practice is better than policy — one endpoint is labeled "Deprecated alias" with the legacy path still live, and the changelog notes when a change preserves existing behavior — but there is no version contract to build against. (Currency of change communication is graded separately in C4.4 and is strong; that evidence is not reused here.) [`openapi.yaml` paths and `info`; `llms-full.txt` — no backward-compatibility or deprecation-window policy; `api-reference/board/add-a-tab-view-legacy.md`]
-- **C2.11 Request traceability: partial** — an identifier is present on every response but is not Aptly's and is not documented. Every live response carried a unique `CF-Ray` (for example `a356f85efc622a56-SJC`), which is Cloudflare's edge identifier. Aptly publishes no request or correlation identifier, and its documentation corpus never mentions `CF-Ray`, a request ID, or any trace mechanism usable with support. [live — 99 individually captured calls, all carrying `CF-Ray`, none carrying an Aptly-issued identifier, 2026-09-03; `llms-full.txt` — no request-identifier or support-trace guidance]
-- **C2.12 Service availability and status transparency: no** — no public availability signal. `status.getaptly.com` resolves through Cloudflare but serves an unterminated 301 redirect loop; `/`, `/history`, and `/api/v2/status.json` are all unretrievable, and there is no status page at `docs.getaptly.com/status` or `www.getaptly.com/status` (both 404). No uptime figure, incident history, or SLA language appears anywhere in the documentation corpus. [live probes, 2026-09-03; `llms-full.txt` — zero occurrences of "status page", "uptime", "SLA", or "incident"]
+What this means for you: you can give each tool its own read-only or board-limited key and revoke it yourself, which is a real strength. There is no sandbox, so testing happens against live data. An AI assistant connected through MCP gets the full access of whoever signs in.
 
-Score math: earned 4.5 of 11 applicable checks (yes: C2.5, C2.7 = 2.0; partial: C2.1, C2.2, C2.3, C2.6, C2.11 = 2.5; no: C2.4, C2.9, C2.10, C2.12 = 0). C2.8 is unverified and excluded from the score. Unrounded fraction = 4.5 ÷ 11 = 0.40909; category points = 0.40909 × 10 = **4.1/10**; verification coverage = 11 verified ÷ 12 applicable = **92%**
+## Category 4: Documentation and AI-Agent Readiness (placement)
+- **C4.1 Complete self-serve reference: partial** [Documented]. There is a full public reference with per-endpoint pages, authentication instructions and examples [S-02, S-03, S-06]. Gaps:
+  - Board webhook events and payload are undocumented [S-03g].
+  - `POST /api/platform/user-token` is missing from the spec [S-11].
+  - First-party pages disagree on field formats, error shapes, hosts and the key-creation path [S-03b, S-06, S-11, S-12, S-16].
+- **C4.2 Reliable machine-consumable integration path: yes** [Documented]. A published, maintained OpenAPI 3.0.3 specification covering 115 operations, also served by the API [S-03, S-02]. The official MCP server can also write (create-card, update-card-field, send-email and others) [S-09].
+- **C4.3 AI-readable documentation: yes** [Documented]. `llms.txt` indexes per-endpoint Markdown [S-02], `llms-full.txt` holds a 323 KB API corpus [S-08], and there is a docs-search MCP server [S-10].
+- **C4.4 Kept current: yes** [Documented]. The changelog has 50+ dated entries from April 7 to November 12, 2026, including breaking-change and deprecation notes [S-07].
+- AI agent path: official MCP, read and write (`https://mcp.getaptly.com/mcp`, OAuth, 33 tools) [S-01, S-09]. Also an OpenAPI 3.0.3 spec, a docs-search MCP server and a browser-only embed SDK; no server-side SDK [S-19]. MCP standard version: not stated [S-09].
 
-**What this means for you:** This is the weakest part of Aptly's API, and it is weak in a specific way — the everyday experience is good, but the guarantees you would want before trusting it with unattended automation are missing. What works well: errors come back clean and machine-readable, paging through cards is solid and predictable, and pulling a full dataset or just what changed is genuinely easy. What is missing matters. If a write times out and your code retries, you can get a duplicate card, because there is no way to say "this is the same request." If two of your automations touch the same card at once, the second silently wins and the first change is lost — I confirmed that by sending a deliberately out-of-date update and watching Aptly accept it. There is no version number on the API and no published policy about breaking changes, so if Aptly changes something your integration depends on, your only warning is the changelog. And there is no working status page, so when something breaks you cannot tell whether it is you or them. One practical quirk worth knowing: after you write to a card, reading it back immediately can still show the old value — my archive looked like it had failed for two minutes before it appeared. Build in a delay before you verify a write, or you will chase problems that are not there.
+Checks earned: 3.5 of 4 applicable. Verification coverage: 100%.
 
-## Category 3: Access Control and Safe Automation: 5.0/5
-- **C3.1 Read-only credentials: yes** — keys can be restricted to a subset of read, insert, and update permissions: "Board API keys (`x-token`) can now be scoped to specific boards and to a subset of read/insert/update permissions, configurable from Setup → Developer → Board API Tokens. Requests outside a key's allowed boards or permissions now receive a `403 FORBIDDEN`." A read-only key is a key granted `read` alone. [`changelog.md`, 2026-08-13; corroborated in `openapi.yaml` `info.description`]
-- **C3.2 Scoped credentials: yes** — fine-grained on both axes named by the check: by resource (specific `boardIds`) and by action (`read` / `insert` / `update`), enforced with `403 FORBIDDEN`. Independently corroborated live: the operator's key returned only the four boards with API access enabled, not the company's full board set. `POST /api/web-forms/{formId}` documents an even narrower form-specific key — "a board-scoped insert key can only submit to the one form it was created for." [`changelog.md` 2026-08-13 and 2026-08-16; `openapi.yaml` `info.description`; live probe 03, 2026-09-03]
-- **C3.3 Multiple keys: yes** — keys are created individually with a name and an optional expiration ("Click **Create New Key**, enter a name, and optionally set an expiration date"), managed as a list under Setup → Developer → Board API Tokens, and the documentation's own best practice assumes several coexist: "Use a single API key per integration." [`authentication.md`, "API keys"; `rate-limits.md`, "Best practices"; `changelog.md` 2026-08-13]
-- **C3.4 Rotation and revocation: yes** — self-serve, no support ticket. Keys are created in-product with an optional expiration date, and revocation is archiving the key from the same Setup → Developer → Board API Tokens screen: "Keys without an expiration remain active until archived. Expired or archived keys return `401`." The whole API can also be switched off per board from Card Sources → API. [`authentication.md`, "API keys" and "Key expiration"; `changelog.md` 2026-08-13]
-- **C3.5 Test and production isolation: N-A** — no sandbox or separate test environment exists. `openapi.yaml` declares exactly one server (`https://core-api.getaptly.com`, "Production"), and the documentation corpus contains zero occurrences of "sandbox", "test environment", or "staging". With no test environment, the check does not apply; the absence is what forced this run's write testing onto the controlled live-data protocol. [`openapi.yaml` `servers`; `llms-full.txt`]
+What this means for you: an AI coding tool can read Aptly's docs and spec directly and build against them. Expect to work out webhook contents and some value formats by trial.
 
-Score math: earned 4.0 of 4 applicable checks (C3.5 N-A, excluded); unrounded fraction = 1.0000; category points = 1.0000 × 5 = **5.0/5**; verification coverage = 4/4 = **100%**
+## Category 5: Accessibility and Cost (gate 1)
+- **C5.1 Self-serve API key: yes** [Documented]. On an entitled account the operator clicks "Create New Key". There is no approval step [S-01, S-06].
+- **C5.2 Not commercially gated: no** [Documented]
+  - In the pricing comparison table, "API access" is not included on Essential and is included only on Premium and Enterprise [S-15].
+  - The Premium plan card lists "Access to Aptly API", and "Enterprise API" is Enterprise-only [S-15].
+  - The API therefore requires the Premium plan.
 
-**What this means for you:** Full marks, and this is the part that matters most for handing Aptly access to an AI agent. You can issue a key that can only read, only touch the boards you name, and nothing else — and you can kill it yourself in seconds without emailing anyone. That is exactly the control you want before letting an automation loose on tenant data. The one gap is that Aptly has no practice environment: there is only your live account. That is why I had to ask your permission before creating a test card today, and it is why any future build should be tested with a read-only key first, then given write access only once you have seen it behave.
+Gate 1 allows: **C** (C5.2 is no). Verification coverage: 100%.
 
-## Category 4: Documentation and AI-Agent Readiness: 5.0/5
-- **C4.1 Complete self-serve reference: yes** — complete, public, and example-rich, with no login and no reverse-engineering required. An 89-entry indexed reference covers authentication (`x-token` header, with an explicit warning against query-string credentials), pagination, rate limits, field-type value formats, and delegate tokens, plus a dedicated page per endpoint. Core endpoints carry worked request and response examples: the card-create page publishes the request schema with an example body (`{name: "John Smith", abc123: "john@example.com", ghi789: 1500}`) and the full response schema. Live cross-check: the specification's documented parameters, error statuses, and response envelope for the card endpoints matched observed behavior. Noted but not penalized here: the separate customer Help Center (last updated 2026-05-26) contradicts the developer portal in three places — it says the API "only supports creating cards on a board" against 53 documented paths, tells readers to pass the token "via an `x-token` query parameter" where the portal warns against exactly that, and labels the API endpoint list "Webhooks." The check grades the reference a developer builds from, and that reference is complete and correct. [`llms.txt`; `authentication.md`; `api-reference/cards/create-or-update-a-card.md`; Help Center page captured 2026-09-03]
-- **C4.2 Reliable machine-consumable integration path: yes** — two complete, maintained mechanisms, either of which suffices. First, a genuine OpenAPI 3.0.3 specification (157,565 bytes, 53 paths, 24 named component schemas, three declared security schemes) suitable for code and tool generation, served both from the docs domain and unauthenticated from `GET /api/docs/openapi`. Second, a first-party operations-capable MCP server, documented tool by tool with scopes and throttles, exposing write operations including `create-card`, `update-card-field`, `create-card-comment`, `create-card-task`, `send-email`, and `send-sms` — verified reachable live in this session against the operator's account. One caveat that costs nothing here because the specification is complete: `https://docs.getaptly.com/api-reference/openapi.json`, linked from `llms.txt` as an OpenAPI spec, actually serves the Mintlify sample "OpenAPI Plant Store" document and is not an Aptly artifact. Note also that the "Aptly SDK" is a browser embed SDK (`window.aptly`) for iframe apps, not a server-side API client, so it is not the qualifying mechanism. [`openapi.yaml`; `mcp-server.md`; `aptly-sdk-reference.md`; live MCP tool invocation, 2026-09-03]
-- **C4.3 AI-readable documentation: yes** — comprehensive and purpose-built for retrieval. `llms.txt` indexes all 89 pages with one-line descriptions; `llms-full.txt` is a 250,953-byte complete corpus; every documentation page and every endpoint page is separately retrievable as Markdown at a predictable `.md` URL; and a dedicated `llm-context.md` exists specifically to be pasted into an AI assistant. Each page even carries a header pointing at the index. This run's entire documentation packet was assembled from these files. [`llms.txt`; `llms-full.txt`; `llm-context.md`; per-endpoint `.md` URLs]
-- **C4.4 Kept current: yes** — a dated changelog with clear, specific, per-endpoint entries, current to 2026-08-24, ten days before this run, with 23 dated entries running back to 2026-04-07. Entries name the exact endpoint and behavior changed, distinguish "New Endpoint" from "Enhancement" from "Fix", and state compatibility effects where they exist ("Existing keys are unaffected — an absent `boardIds`/`permissions` on a key means full access to all boards, as before"). The MCP tool reference is auto-generated from source, which keeps it in step by construction. This grades currency of change communication only; the versioning contract is graded in C2.10, where it fails, and that evidence is not reused here. [`changelog.md`; `mcp-server.md` header: "Auto-generated from `src/mcp/**/*.tools.ts`"]
+What this means for you: you can make your own keys, but the entry-level Essential plan does not include the API. You need Premium or higher. The pricing page says there is no free trial, and every plan starts with "Book Demo" [S-15].
 
-Score math: earned 4.0 of 4 applicable checks; unrounded fraction = 1.0000; category points = 1.0000 × 5 = **5.0/5**; verification coverage = 4/4 = **100%**
+## Grade
+- Gate 1, open access: allows **C** (API requires the Premium plan)
+- Gate 2, documented capability: allows **B** (capability coverage 83.8%, write coverage 75.0%, C1.4 partial, no critical item at 0)
+- Letter from the gates: **C**. Binding gate: gate 1.
+- Placement share: 14.5 of 22 Category 2–4 checks = 65.9%
+- Score math (computed in code): 70 + round(9 × 0.659091) = 70 + round(5.93) = **76 (C)**
+- Official MCP server (one-step bump): **yes**. `https://mcp.getaptly.com/mcp` is official, vendor-hosted, and reads and acts on Aptly data [S-01, S-09]. After the step: **77 (C+)**
+- **Published numeric score: 77 / 100**
+- **Letter grade: C+**
+- Evidence tier: baseline verified
+- Overall verification coverage: 100% (no group Unable to verify; unverified checklist weight 0%; overall coverage at or above 80%)
+- Partial-result flag: no
+- Unresolved evaluator disagreements: none. The three runs differed on W2, C1.2, C2.4 and C2.7. All four were resolved against the frozen packet, and none changes the published score (see "Grading runs").
 
-**What this means for you:** This is the best thing about Aptly's API and it is not a close call. The documentation is complete, public, honest, and specifically built so that an AI assistant can read it and write correct code — there is a single file you can hand Claude that contains the entire API. That is why your renewal sync was straightforward to build and why the next one will be too. Aptly also runs its own MCP server, which is the shortest path for anything conversational. Two small things to know: one of the links Aptly advertises as an OpenAPI file actually serves an unrelated sample document, so ignore it and use `openapi.yaml`; and Aptly's customer Help Center is months out of date and contradicts the developer docs in a few places — trust `docs.getaptly.com`, not the Help Center.
-
-## Category 5: Accessibility and Cost: 7.5/15
-- **C5.1 Self-serve API key: yes** — once an account is entitled, credential creation is entirely self-serve with no sales call, support ticket, or approval step: "Open the board in Aptly → Go to **Card Sources → API** → Toggle the API **on** → Click **Create New Key**, enter a name, and optionally set an expiration date → Copy the key." The Help Center describes the same in-product path via the board's Integrations menu. Corroborated live: the operator's own self-created key authenticated and worked across 99 individually captured calls. Plan eligibility is scored separately in C5.3 and is not counted against this check. [`authentication.md`, "API keys"; Help Center, "How to Enable the API"; live probe 01, 2026-09-03]
-- **C5.3 Not commercially gated: no** — API access requires a premium plan. Aptly's own Help Center states of the API: "It does require a Premium Subscription. If you're interested in upgrading, please reach out to sales@getaptly.com or simply upgrade in your account. Go to Settings > Subscription > Manage > Upgrade under Premium." That is explicit top-tier gating, and it is not identity or regulatory verification, so the check's KYC/KYB carve-out does not apply. Corroborated by the pricing page: https://www.getaptly.com/pricing publishes three named tiers — Essential, Premium and Enterprise — with prices, and lists "Access to Aptly API" as a Premium plan feature and "Enterprise API" under Enterprise. That independently confirms the Help Center's Premium requirement, so an operator can both see the gate and price it [rechecked live 2026-09-09]. Mitigating in a small way: the upgrade itself can be self-served in-account rather than requiring the sales email. Aptly's developer portal never mentions the premium requirement, which is why this check moved from a provisional `yes` to `no` during the controlled verification pass. [Help Center page captured 2026-09-03, last updated 2026-05-26; https://www.getaptly.com/pricing]
-
-Score math: earned 1.0 of 2 applicable checks (yes: C5.1 = 1.0; no: C5.3 = 0); unrounded fraction = 0.5000; category points = 0.5000 × 15 = **7.5/15**; verification coverage = 2/2 = **100%**
-
-**What this means for you:** You are already through the door — your key works, and you created it yourself without asking Aptly's permission. But this category is scored for any operator, and for most of them the API sits behind Aptly's Premium plan, with no published price to evaluate. That costs Aptly half of the single heaviest category in the rubric. It is worth knowing for a practical reason too: if your subscription is ever downgraded, the API and every automation you have built on it stop working, and nothing in the developer documentation warns you of that dependency.
-
-## Total
-- Raw: **29.09 / 50** (7.5000 + 4.0909 + 5.0000 + 5.0000 + 7.5000)
-- Normalized before rounding: **58.18 / 100**
-- Published numeric score: **58 / 100**
-- Letter grade: **F**
-- Evidence tier: Fully verified — controlled live
-- Overall verification coverage: **96%** (25 verified of 26 applicable checks; gate: no category Unable to verify — lowest is Category 2 at 92%; overall ≥ 80% ✓; minimum battery complete ✓)
-- Partial-result flag: **yes, immaterial.** C2.8 is unverified. Both resolutions were computed: if webhooks do not exist, C2.8 is N-A and Category 2 scores 4.09/10 for a raw total of 29.09 and a published **58**; if they exist but are undocumented and unsigned, C2.8 is `no`, Category 2 scores 3.75/10, the raw total is 28.75, normalized 57.50, which rounds up to a published **58**. The score and the letter grade are identical either way. What would resolve it: a first-party webhook reference from Aptly, or an operator observation of a webhook or outbound-URL configuration in a board's Integrations → API panel.
-- Unresolved evaluator disagreements: **none carried forward**, but two checks were close calls and are recorded so a reproducing evaluator can see the reasoning. **C2.3** was weighed between `partial` and `no`: the `no` band names "success codes that hide failures", and the silently ignored `updatedAtMin` value is exactly that, but the reported-error contract satisfies every element of the `yes` band across ten probes, so `partial` was chosen as the honest middle. Marking it `no` would move Category 2 to 3.64/10 and the published score to 57 (grade F, unchanged). **C2.2** was weighed between `partial` and `no`: the incorrect core `Error` schema and the three-way envelope inconsistency argue for "types vary across endpoints", but value typing was flawless across 190 live records, so `partial` was chosen. Marking it `no` would move Category 2 to 3.64/10 and the published score to 57 (grade F, unchanged). Neither close call changes the grade.
+## Good for / Not built for
+- Good for: syncing PMS data into Aptly boards; creating, updating, stage-moving and archiving leasing, maintenance and resident cards; managing tasks, contacts, fields and templates; reading email, text and call history; and connecting AI assistants through the official MCP server, all with narrowly scoped, self-serve keys.
+- Not built for: switching automations on or off (or editing or deleting them); verified, retry-safe webhook pipelines; duplicate-safe or conflict-safe writes; testing outside production; and any ledger, payment or trust-accounting work.
 
 ## Bottom line for a property manager
-Aptly's API is the best-documented API in your stack and one of the least guaranteed — a genuinely useful tool with almost none of the safety rails you would want around unattended automation. Today you can build exactly what you are already building: read every board, card, contact, and task; create and update cards; fire your board workflows by changing a card's stage; and pull either a full dataset or just what changed since last night. I verified all of that against your live account this afternoon, including creating, updating, and archiving a test card on your Leases board. The documentation is outstanding — a complete OpenAPI file, a whole-API text corpus written for AI assistants, a per-endpoint reference, a changelog current to ten days ago, and Aptly's own MCP server — and its access controls are excellent, letting you hand an AI agent a key that can only read, only on the boards you choose, revocable by you in seconds.
+Aptly's API lets you build real tools on top of your leasing, maintenance and resident boards. You can create and update cards, move them through stages, archive them, complete tasks, manage contacts and templates, and read conversation history. Its biggest strengths are self-serve keys you can limit to read-only or to specific boards, plus a public OpenAPI spec, AI-readable docs and an official MCP server that AI assistants can use.
 
-What you cannot build is anything that needs to react the moment something happens, or anything that must not be allowed to go wrong quietly. Aptly has no webhooks, so every integration polls on a timer. It has no way to mark a write as a retry, so a timeout followed by a retry can create a duplicate card. It has no protection against two automations overwriting each other — I proved that by sending a deliberately stale update and watching Aptly accept it. There is no version number on the API and no published policy on breaking changes, no working status page to check when something fails, and no practice environment, so every test happens in your live account. The score is 58 out of 100, an F, and it lands there for two concrete reasons: the write and reliability guarantees above, and the fact that Aptly gates the API behind an unpublished Premium plan.
+Its biggest limits:
+- The API requires the Premium plan, which is what holds the grade to the C range.
+- Data types come back inconsistently.
+- The published documentation shows no sandbox, no protection against duplicate creates or overwrites, no way to switch automations on through the API, and no description of what the board webhook sends.
 
-None of that makes Aptly the wrong tool — it is a property-management-specialized workflow and communication layer, and that is the job it does. But it is not a system of record and not a bank: it holds no funds, has no ledger, and documents no trust, escrow, or security-deposit accounting. Rentvine remains your source of truth for leases, money, and work orders, and Aptly's API is best used the way you use it now — to read and write workflow state on a schedule, with a read-only key wherever a read-only key will do, and with a deliberate pause before verifying any write, because Aptly will sometimes show you the old value for a minute or two after a change has actually been applied.
+Aptly is not a bank and documents no trust-accounting or security-deposit workflows. It is a workflow and communications layer on top of your PMS, which remains your system of record for leases, ledgers and money.

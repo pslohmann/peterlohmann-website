@@ -1,0 +1,490 @@
+{
+ "name": "Tenant Turner",
+ "slug": "tenant-turner",
+ "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/TenantTurner-2026-12-09-rerun/2-grading/TenantTurner-API-Report-Card-2026-12-09.md",
+ "score": 84,
+ "grade": "B",
+ "pre_mcp": {
+  "score": 84,
+  "grade": "B"
+ },
+ "meta": {
+  "run": "Dec 9, 2026",
+  "method": "1.2",
+  "model": "Claude Opus 5.5 (high effort)",
+  "tier": "Baseline verified",
+  "packet": "TT-EP-2026-12-09-F1",
+  "product_type": "Listings and showings"
+ },
+ "gate1": {
+  "allows": "A",
+  "c5_1": "yes",
+  "c5_2": "yes",
+  "read": "Any Tenant Turner customer's account administrator can get or refresh an API key in Settings, with no sales call or waiting. Tenant Turner announced the API as free for customers, and no plan or paid add-on for API access appears on its pricing page."
+ },
+ "gate2": {
+  "allows": "B",
+  "coverage_pct": 78.2,
+  "earned": 30.5,
+  "weight": 39,
+  "write_pct": 100.0,
+  "c1_4": "partial",
+  "critical_zero": false,
+  "read": "You can push listings, turn them on and off, book showings, and create leads with their prescreening answers, and you get pushed alerts for most lead and showing events. The published documentation shows no way to cancel or confirm a showing, archive, decline, or edit a lead, change showing hours, or manage users, lockboxes, or syndication. Coverage of 78.2% is below the 85% an A needs, so gate 2 holds the letter at B."
+ },
+ "letter": "B",
+ "binding_gate": "gate2",
+ "placement": {
+  "c2": [
+   6.5,
+   12
+  ],
+  "c3": [
+   1.5,
+   6
+  ],
+  "c4": [
+   2.0,
+   4
+  ],
+  "share_pct": 45.5,
+  "math": "80 + round(9 x 0.454545) = 80 + round(4.0909) = 84"
+ },
+ "mcp": {
+  "has": false,
+  "note": "No official MCP server was found on either Tenant Turner domain, the help center, GitHub, npm, or the MCP Registry, so the one-step bump did not apply."
+ },
+ "reads": {
+  "c2": "The API is a familiar REST design, and its webhooks are properly signed and retried. Expect some friction: rent, bedrooms, and similar fields come back as text, errors carry messages but no codes your automation can branch on, and the rate-limit headers the documentation describes did not appear on live responses. Retrying a showing booking can text the prospect a cancellation, nothing stops two tools from overwriting each other's listing edits, and the published documentation gives no deprecation notice promise.",
+  "c3": "Each account gets one all-powerful key, so any app or AI agent you connect gets full read and write control. You cannot issue a read-only, limited, or second key, and the published documentation shows no test environment, so you build against live data. You can revoke and reissue the key yourself at any time, but every connected tool then needs the new key.",
+  "c4": "A developer or AI coding tool can load the public OpenAPI file and generate a working client. The docs have no realistic examples and no AI-oriented text version such as <code>llms.txt</code>. Change notes come only through general product release notes, which have not had an API entry since July 2026."
+ },
+ "checklist": [
+  {
+   "item": "Listings",
+   "kind": "object",
+   "class": "critical",
+   "weight": 3,
+   "state": "present",
+   "score": 1.0,
+   "note": "Create, update, read, and list properties, plus activate and deactivate."
+  },
+  {
+   "item": "Showings or tours",
+   "kind": "object",
+   "class": "critical",
+   "weight": 3,
+   "state": "present",
+   "score": 1.0,
+   "note": "List showings with a cursor, read one, and create one."
+  },
+  {
+   "item": "Prospects or leads",
+   "kind": "object",
+   "class": "critical",
+   "weight": 3,
+   "state": "present",
+   "score": 1.0,
+   "note": "Create, list, and read leads (called applications) and submit prescreening answers. The published documentation shows no update."
+  },
+  {
+   "item": "Units/properties",
+   "kind": "object",
+   "class": "important",
+   "weight": 2,
+   "state": "present",
+   "score": 1.0,
+   "note": "Properties plus multi-family buildings: create, read, and update, and a property sync."
+  },
+  {
+   "item": "Showing availability or schedules",
+   "kind": "object",
+   "class": "important",
+   "weight": 2,
+   "state": "partial",
+   "score": 0.5,
+   "note": "Open showing slots can be read, but the published documentation shows no way to set showing hours or rules."
+  },
+  {
+   "item": "Prospect activity",
+   "kind": "object",
+   "class": "important",
+   "weight": 2,
+   "state": "partial",
+   "score": 0.5,
+   "note": "Prescreening answers read and write and showing feedback reads, but there is no message history."
+  },
+  {
+   "item": "Agents or users",
+   "kind": "object",
+   "class": "important",
+   "weight": 2,
+   "state": "partial",
+   "score": 0.5,
+   "note": "A user appears on showings and can be assigned on listing writes. No users endpoint."
+  },
+  {
+   "item": "Syndication to rental sites",
+   "kind": "object",
+   "class": "important",
+   "weight": 2,
+   "state": "partial",
+   "score": 0.5,
+   "note": "One writable syndication flag. No syndication status or per-site publishing."
+  },
+  {
+   "item": "Access devices",
+   "kind": "object",
+   "class": "optional",
+   "weight": 1,
+   "state": "partial",
+   "score": 0.5,
+   "note": "Access type, codes, and a lockbox-code event are readable. No device resource."
+  },
+  {
+   "item": "Reporting",
+   "kind": "object",
+   "class": "optional",
+   "weight": 1,
+   "state": "absent",
+   "score": 0.0,
+   "note": "The published documentation shows no reporting endpoint."
+  },
+  {
+   "item": "Application hand-off links",
+   "kind": "object",
+   "class": "optional",
+   "weight": 1,
+   "state": "present",
+   "score": 1.0,
+   "note": "The application link can be read and written on listings."
+  },
+  {
+   "item": "Create or update a listing",
+   "kind": "workflow",
+   "class": "critical",
+   "weight": 3,
+   "state": "present",
+   "score": 1.0,
+   "note": "Create and update listings through the properties endpoints."
+  },
+  {
+   "item": "Schedule a showing",
+   "kind": "workflow",
+   "class": "critical",
+   "weight": 3,
+   "state": "present",
+   "score": 1.0,
+   "note": "Book a showing with times, type, and approval type."
+  },
+  {
+   "item": "Create or update a prospect",
+   "kind": "workflow",
+   "class": "critical",
+   "weight": 3,
+   "state": "present",
+   "score": 1.0,
+   "note": "Create a lead and submit prescreening answers."
+  },
+  {
+   "item": "Cancel or reschedule a showing",
+   "kind": "lifecycle",
+   "class": "important",
+   "weight": 2,
+   "state": "partial",
+   "score": 0.5,
+   "note": "Reschedule only, by booking a replacement. The published documentation shows no cancel."
+  },
+  {
+   "item": "Activate or deactivate a listing",
+   "kind": "lifecycle",
+   "class": "important",
+   "weight": 2,
+   "state": "present",
+   "score": 1.0,
+   "note": "Activate and deactivate endpoints."
+  },
+  {
+   "item": "Update a prospect's status",
+   "kind": "lifecycle",
+   "class": "important",
+   "weight": 2,
+   "state": "partial",
+   "score": 0.5,
+   "note": "Only qualification can be set. Archive, decline, and select arrive only as webhooks."
+  },
+  {
+   "item": "Confirm or complete a showing",
+   "kind": "lifecycle",
+   "class": "important",
+   "weight": 2,
+   "state": "partial",
+   "score": 0.5,
+   "note": "Status is readable and confirm and no-show events are pushed, but there is no action endpoint."
+  }
+ ],
+ "checks": [
+  {
+   "id": "C1.1",
+   "group": 1,
+   "title": "Object coverage",
+   "mark": "75.0%",
+   "why": "Objects earn 16.5 of 22 weighted points. Listings, showings, leads, properties, and application links are covered; availability, prospect activity, users, syndication, and access devices are partial; reporting is absent."
+  },
+  {
+   "id": "C1.2",
+   "group": 1,
+   "title": "Write coverage",
+   "mark": "100%",
+   "why": "Creating and updating listings, booking showings, and creating leads with prescreening answers are all documented, for 9 of 9 weighted points."
+  },
+  {
+   "id": "C1.3",
+   "group": 1,
+   "title": "Lifecycle coverage",
+   "mark": "62.5%",
+   "why": "Activating and deactivating listings is covered (1.0). Rescheduling, changing a lead's status, and confirming showings are partial (0.5 each), for 5 of 8 weighted points."
+  },
+  {
+   "id": "C1.4",
+   "group": 1,
+   "title": "Change notification",
+   "mark": "partial",
+   "why": "21 signed webhook events cover leads, showings, listing activation, and waitlists, and an updated-since filter worked live on showings and leads. There are no events for listing content, availability, users, or syndication, and properties have no updated-since filter."
+  },
+  {
+   "id": "C2.1",
+   "group": 2,
+   "title": "Modern API conventions",
+   "mark": "yes",
+   "why": "Resource-style REST and JSON with GET, POST, and PUT, and correct status codes in live tests."
+  },
+  {
+   "id": "C2.2",
+   "group": 2,
+   "title": "Consistent typing",
+   "mark": "no",
+   "why": "Rent, bedrooms, bathrooms, and square footage come back as text and are typed differently on write. Money has no single format, and fee amounts are floating-point numbers."
+  },
+  {
+   "id": "C2.3",
+   "group": 2,
+   "title": "Structured errors",
+   "mark": "partial",
+   "why": "HTTP statuses are correct and JSON bodies carry readable messages, but there is no machine-readable error code, and two live 400 errors said only \"General error.\""
+  },
+  {
+   "id": "C2.4",
+   "group": 2,
+   "title": "Duplicate prevention",
+   "mark": "partial",
+   "why": "Creating a listing or lead with a matching address or contact returns the existing record. A retried showing booking replaces the one just made and can text the applicant a cancellation. No idempotency key."
+  },
+  {
+   "id": "C2.5",
+   "group": 2,
+   "title": "Graceful handling under load",
+   "mark": "partial",
+   "why": "Documented: 300 requests per 5 minutes, a 429 with <code>Retry-After</code>, and rate-limit headers. None of the 32 live responses carried a rate-limit header."
+  },
+  {
+   "id": "C2.6",
+   "group": 2,
+   "title": "Pagination for large collections",
+   "mark": "partial",
+   "why": "The cursor worked live on showings (75 of 75) and leads (194 of 194) with no duplicates. Properties and multi-family lists are not paginated, and no stable ordering is documented."
+  },
+  {
+   "id": "C2.7",
+   "group": 2,
+   "title": "Bulk or incremental export",
+   "mark": "partial",
+   "why": "Incremental sync works on showings and leads, but only back 2 years. No bulk export, and full listing detail needs one call per listing."
+  },
+  {
+   "id": "C2.8",
+   "group": 2,
+   "title": "Webhook security and delivery reliability",
+   "mark": "yes",
+   "why": "Standard Webhooks signatures (HMAC-SHA256), 5 retries over about 36 minutes plus manual retry, a 5-minute replay window, and dedupe and ordering guidance."
+  },
+  {
+   "id": "C2.9",
+   "group": 2,
+   "title": "Concurrency and conflict control",
+   "mark": "no",
+   "why": "No ETag, version field, or conflict response. Updates replace the whole listing, so the last write wins."
+  },
+  {
+   "id": "C2.10",
+   "group": 2,
+   "title": "Versioning and backward compatibility",
+   "mark": "partial",
+   "why": "A <code>/v1</code> version in the path, but no definition of breaking changes or deprecation notice period. The customer terms allow changes at any time without notice."
+  },
+  {
+   "id": "C2.11",
+   "group": 2,
+   "title": "Request traceability",
+   "mark": "partial",
+   "why": "A unique <code>x-azure-ref</code> header appeared on every live response, but it is undocumented and not described as usable with support."
+  },
+  {
+   "id": "C2.12",
+   "group": 2,
+   "title": "Service availability and status transparency",
+   "mark": "yes",
+   "why": "A public status page with incident history, and a 99.9% monthly availability commitment with service credits in the public customer terms. Uptime percentages are shown only for CodeBox, not Tenant Turner."
+  },
+  {
+   "id": "C3.1",
+   "group": 3,
+   "title": "Read-only credentials",
+   "mark": "no",
+   "why": "The documentation says read-only or scoped customer keys are not available."
+  },
+  {
+   "id": "C3.2",
+   "group": 3,
+   "title": "Scoped credentials",
+   "mark": "no",
+   "why": "Each customer account has one full-access key. Scope-limited keys go only to partner integrations."
+  },
+  {
+   "id": "C3.3",
+   "group": 3,
+   "title": "Multiple keys",
+   "mark": "no",
+   "why": "One active API key per customer account."
+  },
+  {
+   "id": "C3.4",
+   "group": 3,
+   "title": "Rotation and revocation",
+   "mark": "yes",
+   "why": "Administrators refresh the key themselves in Settings, which immediately invalidates the old one. The webhook signing key also refreshes self-serve."
+  },
+  {
+   "id": "C3.5",
+   "group": 3,
+   "title": "Test environment and isolation",
+   "mark": "no",
+   "why": "No sandbox, test mode, or test account is documented, and only the production server is listed."
+  },
+  {
+   "id": "C3.6",
+   "group": 3,
+   "title": "Delegated access",
+   "mark": "partial",
+   "why": "Partner integrations get separate, scope-limited keys to reach a customer's data. There is no OAuth or grant flow an operator can use."
+  },
+  {
+   "id": "C4.1",
+   "group": 4,
+   "title": "Complete self-serve reference",
+   "mark": "partial",
+   "why": "A public reference and OpenAPI file cover authentication, rate limits, all 20 operations, and 21 webhooks, but every example is a placeholder and there are no code samples."
+  },
+  {
+   "id": "C4.2",
+   "group": 4,
+   "title": "Reliable machine-consumable integration path",
+   "mark": "yes",
+   "why": "A public OpenAPI 3.1.1 file covers every operation and webhook, and live responses matched it. No SDKs."
+  },
+  {
+   "id": "C4.3",
+   "group": 4,
+   "title": "AI-readable documentation",
+   "mark": "no",
+   "why": "No <code>llms.txt</code>, <code>llms-full.txt</code>, Markdown docs, or docs-search MCP server."
+  },
+  {
+   "id": "C4.4",
+   "group": 4,
+   "title": "Kept current",
+   "mark": "partial",
+   "why": "Release notes have dated API entries through July 2026, but there is no API changelog and no entry after September 2026. One entry names a field the API calls something else."
+  },
+  {
+   "id": "C5.1",
+   "group": 5,
+   "title": "Self-serve API key",
+   "mark": "yes",
+   "why": "Account administrators get or refresh the key in Settings, with \"no formal process and no waiting on us\" per Tenant Turner's blog."
+  },
+  {
+   "id": "C5.2",
+   "group": 5,
+   "title": "Not commercially gated",
+   "mark": "yes",
+   "why": "Tenant Turner announced a \"Free API Now Available For Customers,\" and no plan or paid add-on for the API appears on its pricing page."
+  }
+ ],
+ "runs": {
+  "scores": [
+   84,
+   84,
+   84
+  ],
+  "agreement": "26 of 28 checks unanimous; 16 of 18 checklist items unanimous",
+  "disagreements": [
+   {
+    "what": "Checklist item O5, showing availability or schedules",
+    "runs": "1.0 / 1.0 / 0.5",
+    "resolved": "0.5",
+    "why": "Open slots can only be read, and no operation sets showing hours or rules, which Tenant Turner documents as something operators configure. The methodology scores materially read-only items 0.5 when writes are expected.",
+    "score_effect": "none (at 1.0 with O6, coverage would be 83.3%, still a B)"
+   },
+   {
+    "what": "Checklist item O6, prospect activity",
+    "runs": "1.0 / 0.5 / 0.5",
+    "resolved": "0.5",
+    "why": "Prescreening answers and showing feedback are covered, but messages, the first example the row names, have no resource.",
+    "score_effect": "none"
+   },
+   {
+    "what": "C1.1 Object coverage",
+    "runs": "84.1% / 79.5% / 75.0%",
+    "resolved": "75.0%",
+    "why": "This difference follows directly from checklist items O5 and O6.",
+    "score_effect": "none"
+   },
+   {
+    "what": "C2.12 Service availability and status transparency",
+    "runs": "yes / partial / yes",
+    "resolved": "yes",
+    "why": "The status page has incident history, and the 99.9% availability commitment is in customer terms anyone can read, which counts as public SLA information.",
+    "score_effect": "none (as partial, the score is still 84)"
+   }
+  ],
+  "summary": "All three runs scored 84 (B). Every combination of the runs' marks gives 84 (B)."
+ },
+ "sensitivity": "",
+ "strengths": [
+  "Free, self-serve API: an account admin gets a key in Settings",
+  "Public OpenAPI file and reference, no login needed",
+  "Create, update, activate, and deactivate listings from your PMS",
+  "Book showings into open slots from your own tools",
+  "Create leads and submit their prescreening answers",
+  "Incremental sync of every showing and lead, confirmed in live tests",
+  "Signed, retried webhooks for lead, showing, and listing events",
+  "Duplicate listings and leads are caught and the existing record returned",
+  "Key revoke and reissue yourself, any time",
+  "Public status page and a 99.9% uptime commitment in public terms"
+ ],
+ "watch": [
+  "The published documentation shows no way to cancel or confirm a showing",
+  "The published documentation shows no way to archive, decline, or edit a lead",
+  "One full-access key per account, with no read-only or scoped option",
+  "No sandbox or test account; you build against live data",
+  "Rent and room counts come back as text",
+  "Retrying a showing booking can text the prospect a cancellation",
+  "Nothing protects against two tools overwriting a listing",
+  "Errors carry messages but no machine-readable codes",
+  "Documented rate-limit headers did not appear on live responses",
+  "No API changelog or deprecation notice promise"
+ ],
+ "bottom": "Tenant Turner gives every customer a free, self-serve REST API with a public OpenAPI file, so you can build a PMS-to-listing sync or a lead-to-showing automation on it today. Its biggest strength is coverage of the core leasing loop plus well-built webhooks: listings in, leads in, showings booked, signed events out. Its biggest limitation is safety and control. Each account has one full-access key, with no read-only, scoped, or test option, so anything you connect, including an AI agent, can change live data. The published documentation also shows no way to cancel or confirm a showing or to archive or decline a lead, prices and room counts come back as text, and nothing protects against overwrites.",
+ "provider_fit": "Tenant Turner is a PM-specialized leasing automation platform for lead qualification, self-scheduling, self-showings with smart locks and lockboxes, follow-up, and reporting. It is not a system of record for leases or money, so you still need your PMS for leases, ledgers, and accounting."
+}

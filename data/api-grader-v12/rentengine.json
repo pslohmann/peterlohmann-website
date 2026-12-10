@@ -1,0 +1,511 @@
+{
+  "name": "RentEngine",
+  "slug": "rentengine",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/RentEngine-2026-11-30/2-grading/RentEngine-API-Report-Card-2026-11-30.md",
+  "score": 90,
+  "grade": "A-",
+  "pre_mcp": {
+    "score": 87,
+    "grade": "B+"
+  },
+  "meta": {
+    "run": "Nov 30, 2026",
+    "method": "1.2",
+    "model": "Claude Opus 5.5 (high effort)",
+    "tier": "Baseline verified",
+    "packet": "RE-EP-2026-11-27-F1",
+    "product_type": "Listings and showings"
+  },
+  "gate1": {
+    "allows": "A",
+    "c5_1": "yes",
+    "c5_2": "yes",
+    "read": "If you're a RentEngine customer, you can create API keys yourself in the developer portal today, with no ticket, no approval step, and no extra subscription cost. The single Everything included plan lists Open API and MCP. Only market-comps lookups ($0.50 per successful call) and screening carry per-use charges, which were treated as usage pricing, not a gate on API access."
+  },
+  "gate2": {
+    "allows": "B",
+    "coverage_pct": 84.6,
+    "earned": 33.0,
+    "weight": 39,
+    "write_pct": 83.3,
+    "c1_4": "yes",
+    "critical_zero": false,
+    "read": "You can create and edit listings, take units on and off the market, pause syndication, add prospects and update their profile details, and book and reschedule showings through the API, and a webhook fires for nearly every change. The published documentation shows no way to cancel, confirm, or complete a showing, set a prospect's status, or correct a prospect's name, email, or phone; you can only read those changes or receive them by webhook. Coverage is 84.62%, just under the 85% an A needs, so this gate holds the letter at B."
+  },
+  "letter": "B",
+  "binding_gate": "gate2",
+  "placement": {
+    "c2": [
+      9.0,
+      12
+    ],
+    "c3": [
+      4.5,
+      6
+    ],
+    "c4": [
+      4.0,
+      4
+    ],
+    "share_pct": 79.5,
+    "math": "80 + round(9 x 0.795455) = 80 + round(7.159) = 87"
+  },
+  "mcp": {
+    "has": true,
+    "note": "RentEngine runs an official, vendor-hosted MCP server at <code>app.rentengine.io/mcp</code> that lets an AI assistant sign in with OAuth and read your RentEngine data, and its docs say it can also edit listings, schedule showings, create prospects, and generate lockbox codes, so the one-step bump applied: 87 (B+) to 90 (A-)."
+  },
+  "reads": {
+    "c2": "The API behaves predictably. Errors are clear, paging is reliable, rate-limit warnings come back on responses, every request has a support ID, and webhooks are signed and retried. Things to watch: a retried showing booking can create a duplicate, nothing stops two tools from overwriting each other's edits, there is no bulk export, money is sent as plain dollar numbers, and breaking changes come with only 30 days' notice.",
+    "c3": "You can give an app or AI agent a read-only key, or a key limited to specific areas, keep separate keys for separate tools, and revoke any of them yourself. Connecting an AI assistant through the MCP server uses a sign-in and an Allow button instead of a pasted key. The published documentation shows no test environment, so any write automation you test will touch your live account.",
+    "c4": "A developer, or an AI coding tool like Claude, can learn the whole API from the OpenAPI spec or the full plain-text reference (<code>llms-full.txt</code>) and build against it without guesswork. The changelog is detailed and current, with 48 dated entries. There are no official SDKs."
+  },
+  "checklist": [
+    {
+      "item": "Listings",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create and update units, including status and marketing fields, and read marketing listings. Reads were confirmed in live tests."
+    },
+    {
+      "item": "Showings or tours",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Create and reschedule showings by API, but there is no showings resource: reads come only from a report covering up to 32 days."
+    },
+    {
+      "item": "Prospects or leads",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "List prospects with status and changed-since filters, create them, and read and update profile attributes. Filters were confirmed live."
+    },
+    {
+      "item": "Units/properties",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Units, multifamily properties, and floorplans can each be read and written."
+    },
+    {
+      "item": "Showing availability or schedules",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read availability by API, and set a unit's showing schedule settings (earliest date, method, and access instructions) through the unit write."
+    },
+    {
+      "item": "Prospect activity",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read and send messages, read calls and recordings, read and add notes and follow-ups, and read feedback and prescreening through reports."
+    },
+    {
+      "item": "Agents or users",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "List, create, and update users, and list subteams."
+    },
+    {
+      "item": "Syndication to rental sites",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Pause and resume syndication by API, and read syndication status, which covers the Zillow network and Craigslist only."
+    },
+    {
+      "item": "Access devices",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, update notes on, delete, and transfer lockboxes, generate codes, and read lockbox events and installations."
+    },
+    {
+      "item": "Reporting",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "13 reporting endpoints."
+    },
+    {
+      "item": "Application hand-off links",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read and write a custom application link on each unit, and create rental applications by API."
+    },
+    {
+      "item": "Create or update a listing",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "One unit write creates or updates a listing."
+    },
+    {
+      "item": "Schedule a showing",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Book showings by API."
+    },
+    {
+      "item": "Create or update a prospect",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Creating a prospect works. Updates cover profile attributes and agent assignment only, with no documented way to change name, email, or phone."
+    },
+    {
+      "item": "Cancel or reschedule a showing",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Reschedule showings by API. The published documentation shows no cancel operation."
+    },
+    {
+      "item": "Activate or deactivate a listing",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Set a unit's status (Available, On Hold, Withdrawn, Archived, and others) and pause its marketing by API."
+    },
+    {
+      "item": "Update a prospect's status",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "partial",
+      "score": 0.5,
+      "note": "RentEngine's docs conflict on whether status can be written, and no write is confirmed. Status is readable and pushed by webhook."
+    },
+    {
+      "item": "Confirm or complete a showing",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "partial",
+      "score": 0.5,
+      "note": "The published documentation shows no write. Confirmations and completions are readable through leasing events and reports and pushed by webhook."
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1.1",
+      "group": 1,
+      "title": "Object coverage",
+      "mark": "93.2%",
+      "why": "Object rows earn 20.5 of 22 weight. Every object is present except showings, which are partial: they can be created and rescheduled but read only through a report."
+    },
+    {
+      "id": "C1.2",
+      "group": 1,
+      "title": "Write coverage",
+      "mark": "83.3%",
+      "why": "Write workflows earn 7.5 of 9 weight. Creating or updating a listing and scheduling a showing work fully; prospect updates cover only profile attributes and agent assignment."
+    },
+    {
+      "id": "C1.3",
+      "group": 1,
+      "title": "Lifecycle coverage",
+      "mark": "62.5%",
+      "why": "Lifecycle actions earn 5 of 8 weight. Activating or deactivating a listing works and rescheduling works, but cancelling a showing, setting prospect status, and confirming or completing a showing have no documented write."
+    },
+    {
+      "id": "C1.4",
+      "group": 1,
+      "title": "Change notification",
+      "mark": "yes",
+      "why": "Ten webhook types cover units and listings, prospects, leasing events (including showing scheduled, confirmed, complete, and canceled), and text messages, 86.1-94.4% of key changes across the runs, above the 85% threshold. <code>updated_after</code> polling also worked live."
+    },
+    {
+      "id": "C2.1",
+      "group": 2,
+      "title": "Modern API conventions",
+      "mark": "yes",
+      "why": "REST and JSON using GET, POST, PATCH, and DELETE, described in an OpenAPI 3.1 file. Live reads behaved as documented."
+    },
+    {
+      "id": "C2.2",
+      "group": 2,
+      "title": "Consistent typing",
+      "mark": "partial",
+      "why": "Live rows showed no type mismatches against the spec, but money fields are plain dollar numbers, not integer cents or decimal strings, which caps this at partial. Prospect timestamps also lack a timezone offset."
+    },
+    {
+      "id": "C2.3",
+      "group": 2,
+      "title": "Structured errors",
+      "mark": "yes",
+      "why": "Errors carry a message and a stable code from a published table. All four deliberate errors in live tests (400, 404, 401, and 400) returned the documented code."
+    },
+    {
+      "id": "C2.4",
+      "group": 2,
+      "title": "Duplicate prevention",
+      "mark": "partial",
+      "why": "An <code>Idempotency-Key</code> works on every key-authenticated POST with 24-hour replay, and adding a prospect is safe to repeat by phone number. But booking a showing ignores the key, so a retried booking can duplicate."
+    },
+    {
+      "id": "C2.5",
+      "group": 2,
+      "title": "Graceful handling under load",
+      "mark": "yes",
+      "why": "A documented 429 with <code>Retry-After</code> and backoff advice, and rate-limit headers on ordinary live reads. The headers were missing on 400 and 401 replies, and one help article states a lower limit than the guide. No 429 was triggered."
+    },
+    {
+      "id": "C2.6",
+      "group": 2,
+      "title": "Pagination for large collections",
+      "mark": "yes",
+      "why": "Page-number paging with a stated sort order and a has-more signal, in two formats, and both were paged live in the documented order. Calls and messages lack a tiebreaker in their sort."
+    },
+    {
+      "id": "C2.7",
+      "group": 2,
+      "title": "Bulk or incremental export",
+      "mark": "partial",
+      "why": "Changed-since sync works for units, prospects, and application groups, confirmed live. There is no bulk or export endpoint, messages, calls, notes, and leasing events come one prospect at a time, and showings come only in 32-day report windows."
+    },
+    {
+      "id": "C2.8",
+      "group": 2,
+      "title": "Webhook security and delivery reliability",
+      "mark": "yes",
+      "why": "Webhooks use Standard Webhooks HMAC-SHA256 signatures with secret rotation, up to 5 retries on a stated schedule, and guidance on removing duplicates and rejecting stale deliveries."
+    },
+    {
+      "id": "C2.9",
+      "group": 2,
+      "title": "Concurrency and conflict control",
+      "mark": "no",
+      "why": "The published documentation shows no ETag, If-Match, version, or sync-token mechanism, so the last write wins. The 409 codes cover business-state and idempotency conflicts only."
+    },
+    {
+      "id": "C2.10",
+      "group": 2,
+      "title": "Versioning and backward compatibility",
+      "mark": "partial",
+      "why": "A <code>v1</code> path version and a written definition of breaking changes, but only 30 days' notice instead of the required 6 months, no Deprecation or Sunset headers, and Terms that allow changes without notice."
+    },
+    {
+      "id": "C2.11",
+      "group": 2,
+      "title": "Request traceability",
+      "mark": "yes",
+      "why": "<code>X-Request-Id</code> is documented as the ID to quote to support and appeared on every live response, including errors. A valid client value was echoed back and an invalid one replaced."
+    },
+    {
+      "id": "C2.12",
+      "group": 2,
+      "title": "Service availability and status transparency",
+      "mark": "yes",
+      "why": "A public status page shows 90-day uptime by component (APIs 100.0%), a monthly uptime history, and a notice history, with RSS and Atom feeds. No SLA is published, which yes does not require."
+    },
+    {
+      "id": "C3.1",
+      "group": 3,
+      "title": "Read-only credentials",
+      "mark": "yes",
+      "why": "A Read-only key level allows reads only, and writes return 403 <code>read_only_token</code>. With the read-only test key, the MCP server listed only its 43 read tools."
+    },
+    {
+      "id": "C3.2",
+      "group": 3,
+      "title": "Scoped credentials",
+      "mark": "yes",
+      "why": "Custom keys get Read or Write access per resource across 10 resource groups, and calls outside the grant return 403 <code>insufficient_permission</code>."
+    },
+    {
+      "id": "C3.3",
+      "group": 3,
+      "title": "Multiple keys",
+      "mark": "yes",
+      "why": "The portal lists API keys with a Create New API Key button, and the docs advise a separate key for each integration or environment."
+    },
+    {
+      "id": "C3.4",
+      "group": 3,
+      "title": "Rotation and revocation",
+      "mark": "yes",
+      "why": "You revoke keys yourself in the portal, permanently, after which calls return 401 <code>api_key_revoked</code>. An optional expiry can also be set."
+    },
+    {
+      "id": "C3.5",
+      "group": 3,
+      "title": "Test environment and isolation",
+      "mark": "no",
+      "why": "The published documentation shows no sandbox, test mode, or test account. The docs mock server has no credentials or isolated data, and webhook test events do not isolate data."
+    },
+    {
+      "id": "C3.6",
+      "group": 3,
+      "title": "Delegated access",
+      "mark": "partial",
+      "why": "The official MCP server uses OAuth sign-in, so you click Allow instead of pasting a key. But only identity scopes are advertised, the REST API has no OAuth flow, and revoking a grant is not documented step by step."
+    },
+    {
+      "id": "C4.1",
+      "group": 4,
+      "title": "Complete self-serve reference",
+      "mark": "yes",
+      "why": "A public reference covers all 76 operations with parameters, schemas, and request and response examples, plus guides on authorization, paging, errors, rate limits, idempotency, and webhooks. A few minor contradictions were noted."
+    },
+    {
+      "id": "C4.2",
+      "group": 4,
+      "title": "Reliable machine-consumable integration path",
+      "mark": "yes",
+      "why": "A public OpenAPI 3.1 spec (v1.38.0), checked automatically and published on every merge, plus the official MCP server. No SDKs were found."
+    },
+    {
+      "id": "C4.3",
+      "group": 4,
+      "title": "AI-readable documentation",
+      "mark": "yes",
+      "why": "An API-specific <code>llms.txt</code> index and a 395 KB <code>llms-full.txt</code> covering every endpoint, field, example, and webhook payload, plus a documentation MCP endpoint."
+    },
+    {
+      "id": "C4.4",
+      "group": 4,
+      "title": "Kept current",
+      "mark": "yes",
+      "why": "The changelog has 48 versioned, dated entries labeled by kind. The latest, 1.38.0 on Nov 26, 2026, matches the spec's version."
+    },
+    {
+      "id": "C5.1",
+      "group": 5,
+      "title": "Self-serve API key",
+      "mark": "yes",
+      "why": "Customers create keys themselves in the developer portal with Create New API Key, with no ticket or approval step."
+    },
+    {
+      "id": "C5.2",
+      "group": 5,
+      "title": "Not commercially gated",
+      "mark": "yes",
+      "why": "API access is included with the subscription, and the single Everything included plan lists Open API and MCP, with no API tier or add-on. Per-use charges on market comps ($0.50 per call) and screening were treated as usage pricing."
+    }
+  ],
+  "runs": {
+    "scores": [
+      90,
+      90,
+      97
+    ],
+    "agreement": "25 of 28 checks unanimous; 14 of 18 checklist items unanimous",
+    "disagreements": [
+      {
+        "what": "Checklist item 5, showing availability or schedules",
+        "runs": "0.5 / 1.0 / 1.0",
+        "resolved": "1.0",
+        "why": "Availability is readable by API, and the settings that shape a unit's showing schedule (earliest showing date, showing method, and access instructions with assigned agents and notice rules) are writable through the unit write, so the item is not read-only.",
+        "score_effect": "none"
+      },
+      {
+        "what": "Checklist item 14, create or update a prospect",
+        "runs": "0.5 / 0.5 / 1.0",
+        "resolved": "0.5",
+        "why": "Creating a prospect is complete, but the published documentation shows no operation that updates a prospect's name, email, or phone directly (status is scored under item 17), so the workflow can be done only partly. This is the only score-moving call.",
+        "score_effect": "yes (at 1.0, coverage would be 88.46% and write coverage 100%, gate 2 would allow an A, and the score would be 95 (A), or 97 (A+) after the MCP step, Run 3's result)"
+      },
+      {
+        "what": "Checklist item 17, update a prospect's status",
+        "runs": "0.0 / 0.5 / 0.5",
+        "resolved": "0.5",
+        "why": "RentEngine's own documentation conflicts: one guide says lease stages can be posted, but that operation's schema allows only two event types. Status is readable and pushed by webhook, and the rules give even alert-only items 0.5, so 0.0 is not supported.",
+        "score_effect": "none"
+      },
+      {
+        "what": "Checklist item 18, confirm or complete a showing",
+        "runs": "0.0 / 0.5 / 0.0",
+        "resolved": "0.5",
+        "why": "There is no write operation, but confirmations and completions can be read through leasing events and reports and are pushed by webhook, and the rules give alert-only items 0.5.",
+        "score_effect": "none (at 0.0 the score is still 90)"
+      },
+      {
+        "what": "C1.1 Object coverage",
+        "runs": "88.64% / 93.18% / 93.18%",
+        "resolved": "93.18%",
+        "why": "This difference follows directly from checklist item 5.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C1.2 Write coverage",
+        "runs": "83.33% / 83.33% / 100%",
+        "resolved": "83.33%",
+        "why": "This difference follows directly from checklist item 14.",
+        "score_effect": "same as checklist item 14"
+      },
+      {
+        "what": "C1.3 Lifecycle coverage",
+        "runs": "37.50% / 62.50% / 50.00%",
+        "resolved": "62.50%",
+        "why": "This difference follows directly from checklist items 17 and 18.",
+        "score_effect": "none"
+      }
+    ],
+    "summary": "Runs 1 and 2 scored 90 (A-) and Run 3 scored 97 (A+). Every Category 2, 3, 4, and 5 check matched; the only score-moving difference is checklist item 14, where Run 3's full credit for updating a prospect would lift coverage above 85% and the score to 97."
+  },
+  "sensitivity": "Capability coverage is 84.62%, just under the 85% an A needs: if checklist item 14 (create or update a prospect) were scored 1.0, gate 2 would allow an A and the score would be 95 (A), or 97 (A+) after the MCP step.",
+  "strengths": [
+    "API and MCP included in the single plan, with self-serve keys",
+    "Official MCP server: an AI assistant signs in instead of using a pasted key",
+    "Create and edit listings, change unit status, and pause syndication by API",
+    "Add prospects and book or reschedule showings by API",
+    "Lockbox codes, events, and installations available by API",
+    "Read-only and area-limited keys you create and revoke yourself",
+    "Signed, retried webhooks for nearly every change",
+    "Clear error codes, rate-limit headers, and request IDs, all confirmed live",
+    "Idempotency keys on most writes, plus changed-since sync on core records",
+    "Full OpenAPI 3.1 spec and <code>llms-full.txt</code> for AI coding tools"
+  ],
+  "watch": [
+    "The published documentation shows no way to cancel, confirm, or complete a showing",
+    "The published documentation shows no way to set a prospect's status",
+    "The published documentation shows no way to correct a prospect's name, email, or phone",
+    "Showings can be read only through a report, 32 days at a time",
+    "A retried showing booking can create a duplicate",
+    "No sandbox, so testing write automations touches your live account",
+    "The published documentation shows no guard against two tools overwriting edits",
+    "No bulk export endpoint",
+    "Money is sent as plain dollar numbers",
+    "Only 30 days' notice of breaking changes, and the Terms allow changes without notice"
+  ],
+  "bottom": "RentEngine earns a 90 (A-): an 87 (B+) from the gates and placement, plus one step for its official MCP server. It has one of the more buildable leasing APIs: it is included with the subscription, you create your own keys, keys can be read-only or limited to specific areas, and errors, paging, rate-limit signals, and request IDs were all confirmed live. Its biggest gap is the showing and prospect lifecycle: the published documentation shows no way to cancel, confirm, or complete a showing, or to set a prospect's status, and showings can be read only through a report. That gap held capability coverage at 84.62%, just under the 85% an A needs. There is also no sandbox, so testing write automations means touching your live account.",
+  "provider_fit": "RentEngine is an AI-powered leasing platform for property management teams, covering marketing and syndication, lead response, showings with lockbox integrations, rental applications, and screening. It is not a bank or a PMS and documents no trust, security-deposit, or escrow workflows, so you still need your property management system for leases, tenant ledgers, rent, and owner accounting."
+}

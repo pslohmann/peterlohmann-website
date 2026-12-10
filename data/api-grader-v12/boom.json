@@ -1,0 +1,510 @@
+{
+  "name": "Boom",
+  "slug": "boom",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/Boom-2026-11-17/2-grading/Boom-API-Report-Card-2026-11-24.md",
+  "score": 90,
+  "grade": "A-",
+  "pre_mcp": {
+    "score": 87,
+    "grade": "B+"
+  },
+  "withheld": {
+    "why": "Boom doesn't publish whether API access costs extra or depends on your plan. Its pricing is only available through its sales team. The settings page that shows how API keys are managed is also behind a login, and neither was supplied for this run. With those answers unknown, the official grade is withheld.",
+    "fix": "Shown here is the middle reading, 90 (A-), if API access turns out to be partly paid. If API access is included, the grade would be 97 (A+), and if it's a paid add-on, 80 (B-). A rerun with Boom's pricing or Order terms and a dated screenshot of the API settings page attached to the launch prompt would settle it."
+  },
+  "meta": {
+    "run": "Nov 24, 2026",
+    "method": "1.2",
+    "model": "Claude Opus 5.5 (high effort)",
+    "tier": "Baseline verified",
+    "packet": "BOOM-EP-2026-11-24-F1",
+    "product_type": "Screening"
+  },
+  "gate1": {
+    "allows": "B",
+    "c5_1": "yes",
+    "c5_2": "partial",
+    "read": "Once you have a Boom account, you can make your own API keys without a ticket or sales call. Whether API access costs extra or depends on your plan isn't published anywhere public, because Boom handles pricing through sales. This page shows the middle reading (partly paid), which caps the letter at B."
+  },
+  "gate2": {
+    "allows": "A",
+    "coverage_pct": 92.3,
+    "earned": 36.0,
+    "weight": 39,
+    "write_pct": 100.0,
+    "c1_4": "partial",
+    "critical_zero": false,
+    "read": "Almost every screening step you do by hand in the Boom Portal can be run from your own software: reading applications and reports, approving, conditionally approving, rejecting, undoing a decision, cancelling, and re-running checks. The published documentation shows no way to delete an uploaded document, add a note, change a co-signer's role, or edit screening templates. Webhooks cover decisions and identity checks but not each report finishing. Coverage is 92.3%, well above the 85% an A needs."
+  },
+  "letter": "B",
+  "binding_gate": "gate1",
+  "placement": {
+    "c2": [
+      9.5,
+      12
+    ],
+    "c3": [
+      4.0,
+      4
+    ],
+    "c4": [
+      2.5,
+      4
+    ],
+    "share_pct": 80.0,
+    "math": "80 + round(9 x 0.80) = 87"
+  },
+  "mcp": {
+    "has": true,
+    "note": "Boom runs an official, hosted MCP server that reads leads, showings, and reports and creates or updates leads and notes, so the one-step bump applies once a grade can be published: 87 (B+) to 90 (A-) in this middle reading."
+  },
+  "reads": {
+    "c2": "The API behaves like a modern, well-run service: clear errors, a request ID on every call to quote to support, predictable paging, explicit versions, and a public status page. The weak spots matter for automations that change data. The published documentation shows no retry-safety key for decisions or rent-payment reports, only leads are protected against two tools overwriting each other, webhooks carry an optional shared password rather than a cryptographic signature, and no usage-limit signal appears on normal responses.",
+    "c3": "You can give an app or AI tool a read-only key, or one limited to certain owners or property groups, and you can test in a separate sandbox. Boom's AI connector signs in without sharing a master key. The public documentation doesn't say whether you can hold several keys at once, or how to revoke or rotate one yourself. Those answers sit on a login-only settings page that wasn't supplied, so those two checks are unverified and left out.",
+    "c4": "A developer or AI coding tool can build from Boom's public OpenAPI files, which stay in sync with the live API. The reference has few complete examples, and the AI-friendly text docs leave out the endpoint-by-endpoint detail, so expect some trial and error on response shapes. No changelog entry is tagged as an API change, and the docs site lags the GitHub copies."
+  },
+  "checklist": [
+    {
+      "item": "Applications",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "List and read applications, approve, reject, cancel, hold, resume, merge, and split, and create them from leads. Reads were confirmed in live tests."
+    },
+    {
+      "item": "Screening reports and decisions",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read verification reports and Boom's recommendation, run or re-run verifications, and use the decision endpoints."
+    },
+    {
+      "item": "Applicants",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read applicants and active applicants, and cancel or restore an applicant."
+    },
+    {
+      "item": "Applicant documents",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read and upload additional applicant documents. Deleting a document is scored separately, in item 19."
+    },
+    {
+      "item": "Application status or stages",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented statuses, plus hold, resume, merge, split, cancel, and decision changes."
+    },
+    {
+      "item": "Identity verification",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Override, retry, or re-run an identity check, and read identity checks on leads."
+    },
+    {
+      "item": "Income or employment verification",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Income verification reports are readable through verification detail, and verifications can be run or re-run."
+    },
+    {
+      "item": "Co-applicants / guarantors / households",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Applicant or co-signer role and primary flag are readable. The published documentation shows no guarantor or household field and no way to add a co-applicant."
+    },
+    {
+      "item": "Adverse action notices",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Reject takes reasons and an email message, reasons are readable, and Boom sends the adverse action letter on rejection."
+    },
+    {
+      "item": "Screening criteria or templates",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Which template and rule set applied is readable, but templates are created and edited only in the Boom Portal."
+    },
+    {
+      "item": "Application links or listings",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read application links and turn them on or off, and read listings."
+    },
+    {
+      "item": "Notes",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Notes are readable in the activity log, and decisions accept a note. The published documentation shows no way to create or delete a note."
+    },
+    {
+      "item": "Initiate or submit an application",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create a lead, then start an application from it. Application links are created with properties and units."
+    },
+    {
+      "item": "Obtain a screening decision",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Run or re-run verifications, read the recommendation and reports, then approve, reject, or conditionally approve."
+    },
+    {
+      "item": "Approve or reject an application",
+      "kind": "lifecycle",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Approve, reject, and conditionally approve endpoints."
+    },
+    {
+      "item": "Reverse a decision",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Undo a decision with <code>POST /applications/{id}/undo_decision</code>, within a 30-day default window that can be changed."
+    },
+    {
+      "item": "Cancel or withdraw an application",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Cancel or restore an application or an applicant."
+    },
+    {
+      "item": "Request additional documents or re-run a verification",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Run or re-run a verification, re-run an identity check, or request an identity retry."
+    },
+    {
+      "item": "Delete or void a document",
+      "kind": "lifecycle",
+      "class": "optional",
+      "weight": 1,
+      "state": "absent",
+      "score": 0.0,
+      "note": "Documents can be read and uploaded only. The published documentation shows no way to delete one."
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1.1",
+      "group": 1,
+      "title": "Object coverage",
+      "mark": "91.3%",
+      "why": "Weighted object coverage is 21 of 23. Co-applicants and guarantors, screening templates, and notes are only partly covered. Application reads were confirmed in live tests."
+    },
+    {
+      "id": "C1.2",
+      "group": 1,
+      "title": "Write coverage",
+      "mark": "100.0%",
+      "why": "Both workflows act through the API: starting an application from a lead, and running verifications and deciding (6 of 6 weight)."
+    },
+    {
+      "id": "C1.3",
+      "group": 1,
+      "title": "Lifecycle coverage",
+      "mark": "90.0%",
+      "why": "9 of 10 weight points. Approve, reject, undo, cancel, and re-run are all present. The published documentation shows no way to delete a document."
+    },
+    {
+      "id": "C1.4",
+      "group": 1,
+      "title": "Change notification",
+      "mark": "partial",
+      "why": "Webhooks cover application decisions and identity checks, roughly 71-76% of the critical and important weight, but not individual credit, income, criminal, or eviction reports finishing, document uploads, or holds. Polling by last-updated date worked live."
+    },
+    {
+      "id": "C2.1",
+      "group": 2,
+      "title": "Modern API conventions",
+      "mark": "yes",
+      "why": "Standard REST with resource-based paths, the usual verbs, and JSON, confirmed in live tests."
+    },
+    {
+      "id": "C2.2",
+      "group": 2,
+      "title": "Consistent typing",
+      "mark": "partial",
+      "why": "IDs, true or false values, and live rent amounts in cents are consistent. But some money fields are typed loosely, and one older rent field is a floating-point dollar amount, which caps this at partial."
+    },
+    {
+      "id": "C2.3",
+      "group": 2,
+      "title": "Structured errors",
+      "mark": "yes",
+      "why": "One error format with a message, status, stable code, and request ID, seen live on not-found, invalid-input, and bad-sign-in errors. A few older business-rule errors return only a message."
+    },
+    {
+      "id": "C2.4",
+      "group": 2,
+      "title": "Duplicate prevention",
+      "mark": "partial",
+      "why": "Decisions can't be repeated by accident, and customers need a unique email and phone. But Boom's own docs say decisions and rent-payment reports don't yet accept an idempotency key (a retry-safety token)."
+    },
+    {
+      "id": "C2.5",
+      "group": 2,
+      "title": "Graceful handling under load",
+      "mark": "partial",
+      "why": "Rate limits, 429 responses, <code>Retry-After</code>, and rate-limit headers are documented, but no rate-limit header appeared on any of 26 live responses and no 429 was seen."
+    },
+    {
+      "id": "C2.6",
+      "group": 2,
+      "title": "Pagination for large collections",
+      "mark": "yes",
+      "why": "Page and page size (up to 1,000), with a has-more flag, a total count, and a stable order. Live, properties and units paged with no repeats."
+    },
+    {
+      "id": "C2.7",
+      "group": 2,
+      "title": "Bulk or incremental export",
+      "mark": "yes",
+      "why": "A documented incremental sync (an updated-since filter plus paging) for applications, properties, units, leads, billing, and activity logs, honored live. There is no export job, and some records must be re-read in full."
+    },
+    {
+      "id": "C2.8",
+      "group": 2,
+      "title": "Webhook security and delivery reliability",
+      "mark": "partial",
+      "why": "Retries and a unique ID per delivery are documented, but checking that a webhook came from Boom relies on an optional shared token, not a cryptographic signature."
+    },
+    {
+      "id": "C2.9",
+      "group": 2,
+      "title": "Concurrency and conflict control",
+      "mark": "partial",
+      "why": "Protection against overwriting someone else's edit (ETag and If-Match) exists only on leads and owner leads. Applications, properties, units, and users have none."
+    },
+    {
+      "id": "C2.10",
+      "group": 2,
+      "title": "Versioning and backward compatibility",
+      "mark": "yes",
+      "why": "Versions in the path (v1 and v2, both live), a written list of breaking changes, at least 6 months of deprecation support, and deprecation signals. The terms have no clause allowing API changes without notice."
+    },
+    {
+      "id": "C2.11",
+      "group": 2,
+      "title": "Request traceability",
+      "mark": "yes",
+      "why": "A documented <code>X-Request-Id</code> to quote to support. It appeared on all 26 live responses and echoed a value the tester supplied."
+    },
+    {
+      "id": "C2.12",
+      "group": 2,
+      "title": "Service availability and status transparency",
+      "mark": "yes",
+      "why": "A public status page with an API component, incident history, and 90-day uptime bars. No SLA is published."
+    },
+    {
+      "id": "C3.1",
+      "group": 3,
+      "title": "Read-only credentials",
+      "mark": "yes",
+      "why": "Read-only keys can call only read endpoints, and any write returns a 403 error."
+    },
+    {
+      "id": "C3.2",
+      "group": 3,
+      "title": "Scoped credentials",
+      "mark": "yes",
+      "why": "Keys can be limited to certain owners or property groups, and records outside that scope come back as not found."
+    },
+    {
+      "id": "C3.3",
+      "group": 3,
+      "title": "Multiple keys",
+      "mark": "unverified",
+      "why": "The docs mention read-only and scoped keys but never say an account can hold several at once. The page that would show it is behind a login, and no screenshot was supplied."
+    },
+    {
+      "id": "C3.4",
+      "group": 3,
+      "title": "Rotation and revocation",
+      "mark": "unverified",
+      "why": "A revoked key returns a 401 error, so revocation exists. No public source says whether you can revoke or rotate a key yourself or must ask Boom, and the deciding page is behind a login."
+    },
+    {
+      "id": "C3.5",
+      "group": 3,
+      "title": "Test environment and isolation",
+      "mark": "yes",
+      "why": "A separate sandbox platform, API address, and keys, and sandbox activity doesn't touch the credit bureaus."
+    },
+    {
+      "id": "C3.6",
+      "group": 3,
+      "title": "Delegated access",
+      "mark": "yes",
+      "why": "Boom's official MCP server signs in with OAuth, the user approves scopes, and access can be disconnected at any time. The scopes cover CRM data, and the REST API itself has no OAuth sign-in."
+    },
+    {
+      "id": "C4.1",
+      "group": 4,
+      "title": "Complete self-serve reference",
+      "mark": "partial",
+      "why": "Public OpenAPI references cover every endpoint, but the BoomScreen spec has request examples on only 4 of 24 operations that send data and a response example on 1 of 85. The docs-site BoomReport reference is broken."
+    },
+    {
+      "id": "C4.2",
+      "group": 4,
+      "title": "Reliable machine-consumable integration path",
+      "mark": "yes",
+      "why": "Maintained OpenAPI 3.0 files (85 and 26 operations) are kept in step with the API and checked automatically. There is also an official MCP server."
+    },
+    {
+      "id": "C4.3",
+      "group": 4,
+      "title": "AI-readable documentation",
+      "mark": "partial",
+      "why": "<code>llms.txt</code>, <code>llms-full.txt</code>, and Markdown pages cover the guides, but the API reference pages are embedded viewers, so endpoint-by-endpoint detail isn't AI-readable."
+    },
+    {
+      "id": "C4.4",
+      "group": 4,
+      "title": "Kept current",
+      "mark": "partial",
+      "why": "Dated spec updates and a weekly changelog, but no changelog entry is tagged as an API change, the docs-site guides lag GitHub, and the BoomReport reference is broken."
+    },
+    {
+      "id": "C5.1",
+      "group": 5,
+      "title": "Self-serve API key",
+      "mark": "yes",
+      "why": "Once you have Partner Platform access, you generate keys yourself on the API / Developers page under Settings. The initial account review is onboarding, which this check leaves out."
+    },
+    {
+      "id": "C5.2",
+      "group": 5,
+      "title": "Not commercially gated",
+      "mark": "partial",
+      "why": "This check is actually unverified: Boom publishes no price list, pricing is sales-only, and its terms tie API access to a private Order. It is shown as partial only as the provisional middle reading."
+    }
+  ],
+  "runs": {
+    "scores": [
+      "Withheld",
+      "Withheld",
+      "Withheld"
+    ],
+    "agreement": "23 of 28 checks unanimous; all 19 checklist items unanimous",
+    "disagreements": [
+      {
+        "what": "C2.7, bulk or incremental export",
+        "runs": "yes / partial / yes",
+        "resolved": "yes",
+        "why": "The check's yes definition names a documented updated-since sync with paging, which Boom documents with a recipe and which worked live. Run 2's points (no export job, reports fetched one at a time) are noted as limits.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C2.8, webhook security and delivery reliability",
+        "runs": "partial / yes / partial",
+        "resolved": "partial",
+        "why": "Retries and a per-delivery ID are documented, but verification is an optional shared token rather than a signature, which matches the check's partial example.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C3.3, multiple keys",
+        "runs": "yes / unverified / unverified",
+        "resolved": "unverified",
+        "why": "The docs never say an account can hold several keys at once, and the methodology forbids inferring a yes. The login-only settings page that would show it wasn't supplied.",
+        "score_effect": "none (Category 3 would be verified, but the grade would still be withheld)"
+      },
+      {
+        "what": "C3.4, rotation and revocation",
+        "runs": "unverified / unverified / partial",
+        "resolved": "unverified",
+        "why": "Revocation exists, but no public source says whether it is self-serve (yes) or done by Boom support (partial). The deciding source is the same login-only page.",
+        "score_effect": "none"
+      },
+      {
+        "what": "C4.4, kept current",
+        "runs": "partial / partial / yes",
+        "resolved": "partial",
+        "why": "Spec commits and the changelog are dated, but no changelog entry is tagged as an API change, the docs-site guides lag GitHub, and one reference is broken.",
+        "score_effect": "none"
+      }
+    ],
+    "summary": "All three runs scored every checklist row the same and all three withheld the grade, because C5.2 is unverified in every run. None of the five split marks changes any of the three possible scores after the MCP step."
+  },
+  "sensitivity": "The grade depends only on how API access is priced: included gives 97 (A+), partly paid gives 90 (A-), and a paid add-on gives 80 (B-).",
+  "strengths": [
+    "Customers create their own API keys, with no ticket or sales call.",
+    "Covers about 92% of the screening checklist.",
+    "Approve, conditionally approve, reject, and undo decisions through the API.",
+    "Start applications from leads and manage application links.",
+    "Re-run verifications and read screening reports and recommendations.",
+    "Read-only keys, and keys limited to certain owners or property groups.",
+    "A separate sandbox that doesn't touch the credit bureaus.",
+    "Clear errors, request IDs, and predictable paging up to 1,000 rows.",
+    "Explicit versions, at least 6 months of deprecation support, and a status page.",
+    "Public OpenAPI files kept in sync, plus an official MCP server."
+  ],
+  "watch": [
+    "Boom doesn't publish whether API access costs extra. Pricing is sales-only.",
+    "Key-management details sit on a login-only settings page.",
+    "The published documentation shows no retry-safety key for decisions or rent reports.",
+    "No webhook when an individual credit, income, or background report finishes.",
+    "Webhooks carry an optional shared token, not a cryptographic signature.",
+    "Only leads are protected against two tools overwriting each other.",
+    "The published documentation shows no way to delete a document or add a note.",
+    "Screening templates and co-signer roles can be changed only in the Boom Portal.",
+    "Few complete examples, and the AI-readable docs skip endpoint detail.",
+    "The MCP server covers CRM data but returns no screening results."
+  ],
+  "bottom": "Boom's API is a strong, well-documented way to run tenant screening from your own tools. It covers about 92% of the screening checklist, including full decision control and undo, and its design is mostly modern and predictable. The biggest limits come from the documentation, not from observed failures: the published documentation shows no retry-safety key for decisions, webhooks cover decisions but not each report finishing and carry no cryptographic signature, and the reference is thin on complete examples. No official grade is published yet, because Boom does not publicly say whether API access costs extra and its key-management settings are behind a login. Depending only on how API access is priced, the grade would land between 80 (B-) and 97 (A+), and this page shows the middle reading, 90 (A-).",
+  "provider_fit": "Boom is a tenant-screening company and consumer reporting agency, with a leasing CRM and rent reporting, not a bank and not a PMS. Approved applicants are handed to your PMS, and leases, ledgers, and trust accounting stay there."
+}

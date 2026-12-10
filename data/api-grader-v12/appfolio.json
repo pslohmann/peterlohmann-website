@@ -1,0 +1,620 @@
+{
+  "name": "AppFolio",
+  "slug": "appfolio",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/AppFolio-2026-11-18/2-grading/AppFolio-API-Report-Card-2026-11-18.md",
+  "score": 77,
+  "grade": "C+",
+  "pre_mcp": {
+    "score": 75,
+    "grade": "C"
+  },
+  "withheld": {
+    "why": "Most of the evidence (AppFolio's API reference, changelog, and credential pages) sits behind a customer sign-in. The tester signed in partway through the session instead of attaching those pages to the launch prompt, which methodology v1.2 requires. Under the rule as written that material can't be used, too many checks become unverified, and the grade is withheld.",
+    "fix": "If the same pages are attached to the launch prompt in a rerun, all three runs' marks give 77 (C+). Everything below shows that reading, so the full picture is on record."
+  },
+  "meta": {
+    "run": "Nov 18, 2026",
+    "method": "1.2",
+    "model": "Claude Opus 5.5 (high effort)",
+    "tier": "Partially verified",
+    "packet": "AF-EP-2026-11-18-F1",
+    "product_type": "Accounting/PMS"
+  },
+  "gate1": {
+    "allows": "C",
+    "c5_1": "yes",
+    "c5_2": "no",
+    "read": "AppFolio customers can create their own API credentials in the developer portal, with no sales call. But API access depends on your plan: the entry-level Core plan has none, Plus is read only, and writing data needs the top Max plan. That caps the letter at C."
+  },
+  "gate2": {
+    "allows": "C",
+    "coverage_pct": 59.4,
+    "earned": 41.0,
+    "weight": 69,
+    "write_pct": 50.0,
+    "c1_4": "partial",
+    "critical_zero": false,
+    "read": "The API reads most core records and can post charges, recurring charges, bills, and journal entries, and create work orders, owners, and vendors. The published documentation shows no way to create leases or tenants, record tenant payments or credits, void transactions or bills, reconcile bank accounts, or handle security deposits and owner distributions. That puts coverage at 59.4%, just under the 60% a B needs."
+  },
+  "letter": "C",
+  "binding_gate": "both",
+  "placement": {
+    "c2": [
+      7.5,
+      12
+    ],
+    "c3": [
+      4.5,
+      6
+    ],
+    "c4": [
+      0.5,
+      4
+    ],
+    "share_pct": 56.8,
+    "math": "70 + round(9 x 0.568182) = 70 + 5 = 75"
+  },
+  "mcp": {
+    "has": true,
+    "note": "AppFolio runs an official, vendor-hosted MCP server (the Realm-X connector for Claude) with read and write on the Plus and Max plans and read only on Core, so the one-step bump applied: 75 (C) to 77 (C+)."
+  },
+  "reads": {
+    "c2": "The API follows modern conventions, documents a full-then-incremental sync that worked live, and makes write retries safe with an idempotency key. Build carefully, though: some money fields are floats or typed inconsistently, error formats vary, and the published documentation shows nothing that stops two tools from overwriting each other's edits, and no breaking-change policy or minimum notice.",
+    "c3": "You can create several credentials, limit each one to specific endpoints and fields, and regenerate or delete them yourself. The published documentation shows no customer test environment (the sandbox is for approved software partners only), so automations get tested against a live account.",
+    "c4": "All of AppFolio's developer documentation sits behind a customer sign-in. The public site lists API objects but no endpoints, and there's no public OpenAPI file, SDK, AI-ready copy of the docs, or changelog. AppFolio's official MCP server is the main path for AI tools, but its tool list can't be read publicly."
+  },
+  "checklist": [
+    {
+      "item": "Properties",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Get, bulk create, and update are documented. Reads were confirmed in live tests."
+    },
+    {
+      "item": "Units",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Get and update units, plus bulk create and update. Reads were confirmed in live tests."
+    },
+    {
+      "item": "Leases",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Read only, except end date, month-to-month, and renewal date. The published documentation shows no way to create a lease or set its status."
+    },
+    {
+      "item": "Tenants",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Read, bulk update, and notes. The published documentation shows no way to create a tenant, so a move-in can't be recorded through the API."
+    },
+    {
+      "item": "Lease ledgers / transactions",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Ledgers can be read and charges posted. The published documentation shows no way to post payments or credits, or to void anything."
+    },
+    {
+      "item": "General ledger",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "General ledger details and accounts, plus journal entries you can read, create, and update."
+    },
+    {
+      "item": "Bank accounts",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Bank accounts can be read and bulk created."
+    },
+    {
+      "item": "Owners",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Get, create, and update owners."
+    },
+    {
+      "item": "Bills",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Get, create, bulk create, and update bills."
+    },
+    {
+      "item": "Payments",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "read-only",
+      "score": 0.5,
+      "note": "Payments show up in ledger data and payables. The published documentation shows no way to record a tenant payment."
+    },
+    {
+      "item": "Applicants",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Rental applications can be read and updated. Leads can be read, created, and updated."
+    },
+    {
+      "item": "Work orders / tasks",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Get, create, and update work orders. Reads were confirmed in live tests."
+    },
+    {
+      "item": "Reconciliation",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no reconciliation endpoint."
+    },
+    {
+      "item": "Vendors",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Get, create, and update vendors."
+    },
+    {
+      "item": "Recurring charges",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Get, create, and update recurring charges."
+    },
+    {
+      "item": "Security deposits (hold, apply, refund)",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "Only deposit amounts appear as fields. The published documentation shows no way to hold, apply, or refund a deposit."
+    },
+    {
+      "item": "Owner distributions or statements",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "Only owner-group distribution settings. The published documentation shows no distribution or statement endpoint."
+    },
+    {
+      "item": "Files",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Attachments and folders."
+    },
+    {
+      "item": "Communications",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "absent",
+      "score": 0.0,
+      "note": "Internal notes only. The published documentation shows no tenant or owner messaging."
+    },
+    {
+      "item": "Custom fields",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Custom fields can be read and written."
+    },
+    {
+      "item": "Associations",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Read only, except violations."
+    },
+    {
+      "item": "Inventory",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Inventories and locations can be read, created, updated, and deleted."
+    },
+    {
+      "item": "Read core records",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Properties, units, work orders, and more were read in live tests."
+    },
+    {
+      "item": "Post ledger charges and payments",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Charges can be posted. The published documentation shows no way to post tenant payments."
+    },
+    {
+      "item": "Create and update leases",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "The published documentation shows no way to create a lease, and updates are limited to a few date fields."
+    },
+    {
+      "item": "Change lease status through move-out",
+      "kind": "lifecycle",
+      "class": "critical",
+      "weight": 3,
+      "state": "partial",
+      "score": 0.5,
+      "note": "A tenant's move-out date drives the status shown, but the lease status field itself can't be written."
+    },
+    {
+      "item": "Void or reverse a posted lease-ledger transaction",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "No void. Journal-entry reversal covers the general ledger only."
+    },
+    {
+      "item": "Record a returned or refunded payment",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no way to record a returned or refunded payment."
+    },
+    {
+      "item": "Void a bill",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no way to void a bill, and bills have no status field."
+    },
+    {
+      "item": "Finalize or undo a bank reconciliation",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The published documentation shows no reconciliation endpoint."
+    },
+    {
+      "item": "Deactivate or archive a property, unit, tenant, or owner",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "absent",
+      "score": 0.0,
+      "note": "The hidden-date field is read only, so records can't be archived through the API."
+    },
+    {
+      "item": "Delete or archive optional records",
+      "kind": "lifecycle",
+      "class": "optional",
+      "weight": 1,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Photos and work-order attachments can be deleted. Notes can't."
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1.1",
+      "group": 1,
+      "title": "Object coverage",
+      "mark": "71.7%",
+      "why": "Weighted object coverage is 33 of 46. Leases, tenants, ledgers, and payments are only partly writable, and reconciliation, deposits, distributions, and messaging are missing."
+    },
+    {
+      "id": "C1.2",
+      "group": 1,
+      "title": "Write coverage",
+      "mark": "50.0%",
+      "why": "Charges can be posted but tenant payments can't, and leases can't be created, so each write workflow earns half."
+    },
+    {
+      "id": "C1.3",
+      "group": 1,
+      "title": "Lifecycle coverage",
+      "mark": "14.3%",
+      "why": "Only 2 of 14 weight points. A move-out date drives the status shown, and photos and attachments can be deleted. The published documentation shows no voids, returned payments, reconciliations, or archiving."
+    },
+    {
+      "id": "C1.4",
+      "group": 1,
+      "title": "Change notification",
+      "mark": "partial",
+      "why": "Webhooks cover most core records, about 70% by weight, but none for tenant payments, bank accounts, deposits, reconciliation, or distributions. They're turned on by asking an AppFolio representative. Polling by last-updated date worked live."
+    },
+    {
+      "id": "C2.1",
+      "group": 2,
+      "title": "Modern API conventions",
+      "mark": "yes",
+      "why": "A standard JSON REST API with the usual methods. Reads were confirmed in live tests."
+    },
+    {
+      "id": "C2.2",
+      "group": 2,
+      "title": "Consistent typing",
+      "mark": "partial",
+      "why": "Most money values are decimals, but a core rent field is a float, deposit types vary by endpoint, and some numbers come back as text."
+    },
+    {
+      "id": "C2.3",
+      "group": 2,
+      "title": "Structured errors",
+      "mark": "partial",
+      "why": "Errors are JSON with a message, but the code only repeats the HTTP status, some endpoints use a different shape, and one sign-in error is plain text."
+    },
+    {
+      "id": "C2.4",
+      "group": 2,
+      "title": "Duplicate prevention",
+      "mark": "yes",
+      "why": "An Idempotency-Key header on writes makes retries safe. Replays are flagged, conflicts are rejected, and keys last 24 hours."
+    },
+    {
+      "id": "C2.5",
+      "group": 2,
+      "title": "Graceful handling under load",
+      "mark": "partial",
+      "why": "Rate limits and 429 responses with Retry-After are documented, but no rate-limit header or 429 was seen in testing."
+    },
+    {
+      "id": "C2.6",
+      "group": 2,
+      "title": "Pagination for large collections",
+      "mark": "partial",
+      "why": "Paging worked live with no overlap, but there's no ordering guarantee or total count, page sizes vary, and tenant ledgers don't page."
+    },
+    {
+      "id": "C2.7",
+      "group": 2,
+      "title": "Bulk or incremental export",
+      "mark": "yes",
+      "why": "A documented full-then-incremental sync using a last-updated filter plus paging, which worked live."
+    },
+    {
+      "id": "C2.8",
+      "group": 2,
+      "title": "Webhook security and delivery reliability",
+      "mark": "partial",
+      "why": "Webhooks are signed with public keys and carry IDs for spotting duplicates, but no retry policy is documented."
+    },
+    {
+      "id": "C2.9",
+      "group": 2,
+      "title": "Concurrency and conflict control",
+      "mark": "no",
+      "why": "The published documentation shows no ETag, version token, or other way to reject a stale write."
+    },
+    {
+      "id": "C2.10",
+      "group": 2,
+      "title": "Versioning and backward compatibility",
+      "mark": "partial",
+      "why": "The path carries a version (v0), but there's no breaking-change definition or minimum notice, and some deprecations took effect immediately."
+    },
+    {
+      "id": "C2.11",
+      "group": 2,
+      "title": "Request traceability",
+      "mark": "partial",
+      "why": "Every API response carried a request ID in testing, but it isn't documented and is missing from the token response."
+    },
+    {
+      "id": "C2.12",
+      "group": 2,
+      "title": "Service availability and status transparency",
+      "mark": "yes",
+      "why": "A public status page with a Database APIs component, monthly uptime, and dated incident history."
+    },
+    {
+      "id": "C3.1",
+      "group": 3,
+      "title": "Read-only credentials",
+      "mark": "yes",
+      "why": "Each credential can be limited to chosen endpoints and fields, and the Plus-plan API is read only."
+    },
+    {
+      "id": "C3.2",
+      "group": 3,
+      "title": "Scoped credentials",
+      "mark": "yes",
+      "why": "Credentials are scoped by endpoint, field, and database, and can be assigned to a user."
+    },
+    {
+      "id": "C3.3",
+      "group": 3,
+      "title": "Multiple keys",
+      "mark": "yes",
+      "why": "Customers can create multiple credentials. Two were listed in the portal."
+    },
+    {
+      "id": "C3.4",
+      "group": 3,
+      "title": "Rotation and revocation",
+      "mark": "yes",
+      "why": "Self-serve buttons regenerate a secret, and credentials can be deleted."
+    },
+    {
+      "id": "C3.5",
+      "group": 3,
+      "title": "Test environment and isolation",
+      "mark": "no",
+      "why": "The sandbox is for approved software partners only. The published documentation shows no customer test environment."
+    },
+    {
+      "id": "C3.6",
+      "group": 3,
+      "title": "Delegated access",
+      "mark": "partial",
+      "why": "The official MCP server signs in with OAuth, but its only data scope is broad, revoking access isn't documented, and the Database API itself uses client credentials only."
+    },
+    {
+      "id": "C4.1",
+      "group": 4,
+      "title": "Complete self-serve reference",
+      "mark": "no",
+      "why": "The only public API material lists object names with one-line descriptions. The full reference is behind a customer sign-in."
+    },
+    {
+      "id": "C4.2",
+      "group": 4,
+      "title": "Reliable machine-consumable integration path",
+      "mark": "partial",
+      "why": "No OpenAPI file or official SDK. AppFolio's own MCP server is announced with read and write, but its tool list can't be read."
+    },
+    {
+      "id": "C4.3",
+      "group": 4,
+      "title": "AI-readable documentation",
+      "mark": "no",
+      "why": "AppFolio's llms.txt is a product and marketing index with no API content, and there's no AI-ready copy of the docs."
+    },
+    {
+      "id": "C4.4",
+      "group": 4,
+      "title": "Kept current",
+      "mark": "no",
+      "why": "The only API changelog is behind a customer sign-in. There are no public API release notes."
+    },
+    {
+      "id": "C5.1",
+      "group": 5,
+      "title": "Self-serve API key",
+      "mark": "yes",
+      "why": "Customers generate their own OAuth credentials in the developer portal, and the changelog says all customers now have access."
+    },
+    {
+      "id": "C5.2",
+      "group": 5,
+      "title": "Not commercially gated",
+      "mark": "no",
+      "why": "The Core plan has no API, Plus is read only, and read and write is only on the top Max plan."
+    }
+  ],
+  "runs": {
+    "scores": [
+      77,
+      77,
+      "Withheld"
+    ],
+    "agreement": "26 of 28 checks unanimous with the login-only pages admitted",
+    "disagreements": [
+      {
+        "what": "Whether the login-only pages count as evidence",
+        "runs": "admit / admit / exclude",
+        "resolved": "exclude, as the rule is written",
+        "why": "Methodology v1.2 only allows login-only material the tester attached to the launch prompt. Here the tester signed in partway through the session, so under the rule as written those pages can't be used and the grade is withheld. Admitting them gives 77 (C+) in every run.",
+        "score_effect": "withheld instead of 77 (C+)"
+      },
+      {
+        "what": "Checklist item 4, tenants",
+        "runs": "0.5 / 0.5 / 1.0",
+        "resolved": "0.5",
+        "why": "The published documentation shows no way to create a tenant, so a move-in can't be recorded through the API.",
+        "score_effect": "none"
+      },
+      {
+        "what": "Checklist item 5, lease ledgers and transactions",
+        "runs": "0.5 / 0.5 / 1.0",
+        "resolved": "0.5",
+        "why": "Only charges can be posted. Payments and credits can't be written, and nothing can be voided.",
+        "score_effect": "none"
+      },
+      {
+        "what": "Checklist item 26, change lease status through move-out",
+        "runs": "0.5 / 0.5 / 1.0",
+        "resolved": "0.5",
+        "why": "A move-out date drives the status shown, but the lease status field itself can't be written and no move-out operation is documented.",
+        "score_effect": "none"
+      }
+    ],
+    "summary": "Runs 1 and 2 scored 77 (C+). Run 3 withheld the grade under a strict reading of the evidence rule, and also scored 77 (C+) with the login-only pages admitted. The three checklist disagreements don't change the score: even at Run 3's values it stays 75 before the MCP step and 77 after it."
+  },
+  "sensitivity": "",
+  "strengths": [
+    "A real, property-management-specific API for AppFolio Property Manager.",
+    "Customers create their own API credentials in the developer portal.",
+    "A documented full-then-incremental sync, confirmed in live tests.",
+    "Idempotency keys make write retries safe.",
+    "Post charges, recurring charges, bills, and journal entries.",
+    "Create and update work orders, leads, owners, and vendors.",
+    "Limit each credential to chosen endpoints and fields.",
+    "Regenerate secrets and delete credentials yourself.",
+    "Signed webhooks for most core records.",
+    "An official MCP server for AI assistants, plus a public status page."
+  ],
+  "watch": [
+    "No API on the Core plan. Plus is read only, and writes need Max.",
+    "The published documentation shows no way to record tenant payments.",
+    "The published documentation shows no way to create leases or tenants.",
+    "The published documentation shows no voids for transactions or bills.",
+    "No reconciliation, security deposit, or owner distribution endpoints are documented.",
+    "All developer documentation is behind a customer sign-in.",
+    "No public OpenAPI file, SDK, AI-ready docs, or changelog.",
+    "No customer test environment. The sandbox is for approved partners only.",
+    "Nothing stops two tools from overwriting each other's edits.",
+    "Webhooks have to be turned on by an AppFolio representative."
+  ],
+  "bottom": "AppFolio has a real, property-management-specific API, and all three graders read it the same way: broad read access, a documented incremental sync, safe retries on writes, signed webhooks, and keys you can scope and rotate yourself. Its limits come from cost and coverage. There's no API on the entry-level Core plan, Plus is read only, and writing data needs the top Max plan. The published documentation shows no way to record tenant payments, create leases, void transactions or bills, reconcile bank accounts, or handle security deposits and owner distributions through the API. All developer documentation sits behind a customer sign-in, with no public OpenAPI file, SDK, or test environment.",
+  "provider_fit": "AppFolio Property Manager is property-management software that combines accounting, leasing, maintenance, and resident tools, not a bank. It stays your system of record and trust-accounting tool: payments, voids, deposits, reconciliation, and archiving stay in the AppFolio app, and the API extends it rather than replacing any accounting workflow."
+}

@@ -1,26 +1,26 @@
 {
   "name": "Leasey.AI",
   "slug": "leasey-ai",
-  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/Leasey-2026-11-17/2-grading/Leasey-API-Report-Card-2026-11-17.md",
-  "score": 95,
-  "grade": "A",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/Leasey-2026-11-25/2-grading/Leasey-API-Report-Card-2026-11-25.md",
+  "score": 97,
+  "grade": "A+",
   "pre_mcp": {
     "score": 95,
     "grade": "A"
   },
   "meta": {
-    "run": "Nov 17, 2026",
+    "run": "Nov 25, 2026",
     "method": "1.2",
     "model": "Claude Opus 5.5 (high effort)",
     "tier": "Baseline verified",
-    "packet": "LEASEY-EP-2026-11-17-F1",
+    "packet": "LEASEY-EVP-2026-11-25-v1.0",
     "product_type": "Listings and showings"
   },
   "gate1": {
     "allows": "A",
     "c5_1": "yes",
     "c5_2": "yes",
-    "read": "If you are a Leasey customer on any plan, the API, webhooks, and sandbox come at no extra cost and with no usage cap. Admins create their own keys. Becoming a customer still starts with a sales demo."
+    "read": "Every Leasey plan, starting with the $299 Starter plan, includes the API, webhooks, and sandbox at no extra cost and with no usage cap, and admins can create their own keys the same day. Getting the account itself still starts with a demo call, which the score does not count against the API."
   },
   "gate2": {
     "allows": "A",
@@ -30,7 +30,7 @@
     "write_pct": 100.0,
     "c1_4": "partial",
     "critical_zero": false,
-    "read": "You can create and update listings, publish them to or pull them from marketplaces, capture and update leads, and book, move, confirm, or cancel showings by API. The published documentation shows no way to set showing availability, manage team members, read lead messages, or handle lockbox access. No documented webhook fires for showing changes, so your system checks the showings report instead."
+    "read": "You can create and update listings, publish them to rental marketplaces, pull leads, move applications through stages, and book, reschedule, confirm, or cancel showings by API. The published documentation shows no way to set showing availability windows, read prospect text conversations, list team members, or manage lockboxes. No webhook fires when a showing changes, so a tool that reacts to cancellations has to poll the showings report. Coverage is 89.74%, above the 85% an A needs."
   },
   "letter": "A",
   "binding_gate": "none",
@@ -40,24 +40,24 @@
       12
     ],
     "c3": [
-      4.5,
+      6.0,
       6
     ],
     "c4": [
       4.0,
       4
     ],
-    "share_pct": 79.5,
-    "math": "90 + round(6 x 0.795455) = 95"
+    "share_pct": 86.4,
+    "math": "90 + round(6 x 0.863636) = 90 + round(5.18) = 95"
   },
   "mcp": {
-    "has": false,
-    "note": "No official MCP server was found (the MCP registry, standard MCP paths, and mcp.leasey.ai all came up empty), so the one-step bump did not apply."
+    "has": true,
+    "note": "Leasey runs an official, vendor-hosted MCP server, the Leasey MCP Connector, which lets an AI assistant such as Claude or ChatGPT sign in to a Leasey account with scoped, revocable access and read and act on its data (37 tools), so the one-step bump applied: 95 (A) to 97 (A+)."
   },
   "reads": {
-    "c2": "The API behaves predictably. Errors carry clear codes, every request has an ID you can quote to support, retries are safe, and you can page or sync only what changed. Weak spots: some older fields send numbers as text, money is a plain decimal number, and the published documentation shows no protection against two systems overwriting each other's edits. The terms also let Leasey change the service without notice, and rate-limit headers were documented but not seen live.",
-    "c3": "You can give an AI agent or reporting tool its own key, make it read-only, limit it to areas like leads or showings, set an expiry, and revoke it yourself. Getting a sandbox means going through your Leasey contact. The published documentation shows no \"Sign in with Leasey\" (OAuth) flow, so third-party apps still need a pasted key.",
-    "c4": "A developer, or an AI coding tool, can build straight from the published files: a full Markdown guide, an <code>llms-full.txt</code> copy for AI tools, an OpenAPI file for Postman or code generators, and a dated changelog. There is no official Leasey MCP server for connecting an account directly to an AI assistant."
+    "c2": "This API is built for production use. Errors tell your code exactly what went wrong, every request has a trace ID for support, retries are safe because writes accept an idempotency key, webhooks are signed and retried, and you can pull full datasets or only what changed. Weak spots: two tools editing the same unit can silently overwrite each other, a few ID and money fields change type between endpoints, and rate-limit headers were documented but not seen live. The Terms also let Leasey change the service without notice, even though the API docs promise 12 months of notice before breaking changes.",
+    "c3": "You can give a reporting dashboard a read-only key, give a showing bot a key that can only touch showings, revoke either one yourself in seconds, and test everything in a separate sandbox. To connect an AI assistant such as Claude or ChatGPT, you sign in and approve access instead of pasting a master key, and you can disconnect it at any time.",
+    "c4": "The documentation is complete enough that you, a contractor, or an AI coding tool can build from it without guessing. You can import the OpenAPI file into tools like Postman, point an AI coding tool at <code>llms-full.txt</code>, or connect Claude or ChatGPT directly through Leasey's MCP connector. The changelog only goes back to August 2026, so the track record is short."
   },
   "checklist": [
     {
@@ -67,7 +67,7 @@
       "weight": 3,
       "state": "present",
       "score": 1.0,
-      "note": "Create, update, list, and read units, with per-marketplace status. Listing reads go through the properties report."
+      "note": "Create, update, and publish units by API, and read them through the properties report. Reads were confirmed in live tests."
     },
     {
       "item": "Showings or tours",
@@ -76,7 +76,7 @@
       "weight": 3,
       "state": "present",
       "score": 1.0,
-      "note": "Book, read, list, reschedule, cancel, confirm, and report on showings by API."
+      "note": "Look up, read, book, reschedule, cancel, and confirm showings by API."
     },
     {
       "item": "Prospects or leads",
@@ -85,7 +85,7 @@
       "weight": 3,
       "state": "present",
       "score": 1.0,
-      "note": "Leads can be pulled, created, and updated through the leads, reports, and applications endpoints, plus a new-lead webhook."
+      "note": "Pull leads, and read, create, and update them through the leads, reports, and applications endpoints."
     },
     {
       "item": "Units/properties",
@@ -94,7 +94,7 @@
       "weight": 2,
       "state": "present",
       "score": 1.0,
-      "note": "Same unit endpoints as listings, with building and floorplan fields."
+      "note": "A unit is the same object as a listing, with building fields included."
     },
     {
       "item": "Showing availability or schedules",
@@ -103,7 +103,7 @@
       "weight": 2,
       "state": "partial",
       "score": 0.5,
-      "note": "Availability can be read by API. The published documentation shows no way to set availability windows; that happens in the Leasey app."
+      "note": "Availability can be read by API, but availability windows, team assignment, and waitlist mode are set only in the Leasey dashboard."
     },
     {
       "item": "Prospect activity",
@@ -112,7 +112,7 @@
       "weight": 2,
       "state": "partial",
       "score": 0.5,
-      "note": "Prescreening answers and showing feedback are readable only as report columns. The published documentation shows no message or conversation endpoint."
+      "note": "Prescreening answers, showing feedback, and lead notes are readable only as report columns. The published documentation shows no messages endpoint."
     },
     {
       "item": "Agents or users",
@@ -121,7 +121,7 @@
       "weight": 2,
       "state": "partial",
       "score": 0.5,
-      "note": "Team members can be assigned or created only while saving a unit. The published documentation shows no user list, read, or update endpoint."
+      "note": "Team members can be assigned or created inside a unit and on bookings. The published documentation shows no user list or management endpoint."
     },
     {
       "item": "Syndication to rental sites",
@@ -130,7 +130,7 @@
       "weight": 2,
       "state": "present",
       "score": 1.0,
-      "note": "Publish or unpublish per marketplace, read status, a syndication report, and publish and unpublish webhooks."
+      "note": "Publish or unpublish per marketplace, read the marketplace catalog with prices, pull a syndication report, and get publish and unpublish webhooks."
     },
     {
       "item": "Access devices",
@@ -139,7 +139,7 @@
       "weight": 1,
       "state": "absent",
       "score": 0.0,
-      "note": "The published documentation shows no lockbox or access-device features."
+      "note": "The published documentation shows no lockbox or access-code endpoint, field, or event."
     },
     {
       "item": "Reporting",
@@ -148,7 +148,7 @@
       "weight": 1,
       "state": "present",
       "score": 1.0,
-      "note": "Five report endpoints."
+      "note": "Five reports: properties, leads, showings, billing, and syndication."
     },
     {
       "item": "Application hand-off links",
@@ -184,7 +184,7 @@
       "weight": 3,
       "state": "present",
       "score": 1.0,
-      "note": "Create and update prospects through applications. Booking a showing also creates or updates the lead."
+      "note": "Create applications and update their contact fields by API. Booking a showing also creates a lead."
     },
     {
       "item": "Cancel or reschedule a showing",
@@ -193,7 +193,7 @@
       "weight": 2,
       "state": "present",
       "score": 1.0,
-      "note": "Cancel and reschedule showings by API."
+      "note": "Reschedule and cancel showings by API."
     },
     {
       "item": "Activate or deactivate a listing",
@@ -202,7 +202,7 @@
       "weight": 2,
       "state": "present",
       "score": 1.0,
-      "note": "Turning a marketplace on or off publishes or unpublishes the listing. Archiving the unit record itself is not documented."
+      "note": "Turning each marketplace on or off, which Leasey's docs call activation, works by API. Archiving the unit record itself is not an API write."
     },
     {
       "item": "Update a prospect's status",
@@ -211,7 +211,7 @@
       "weight": 2,
       "state": "present",
       "score": 1.0,
-      "note": "Change an applicant's stage, decision, or archived status by API."
+      "note": "Change an application's stage, decision, or archived flag by API."
     },
     {
       "item": "Confirm or complete a showing",
@@ -220,7 +220,7 @@
       "weight": 2,
       "state": "present",
       "score": 1.0,
-      "note": "Showings can be confirmed by API. The published documentation shows no way to mark a showing completed or attended."
+      "note": "Confirm showings by API. Attendance and feedback appear only in reports."
     }
   ],
   "checks": [
@@ -229,248 +229,248 @@
       "group": 1,
       "title": "Object coverage",
       "mark": "81.8%",
-      "why": "Object rows earn 18.0 of 22 weight. Availability, prospect activity, and team members are only partly covered, and access devices are missing."
+      "why": "Object rows earn 18.0 of 22 weight. Showing availability, prospect activity, and team members are partial, and access devices are absent."
     },
     {
       "id": "C1.2",
       "group": 1,
       "title": "Write coverage",
       "mark": "100%",
-      "why": "All three core workflows (create or update a listing, schedule a showing, and create or update a prospect) can be done by API."
+      "why": "All three write workflows work by API (9 of 9 weight): create or update a listing, schedule a showing, and create or update a prospect."
     },
     {
       "id": "C1.3",
       "group": 1,
       "title": "Lifecycle coverage",
       "mark": "100%",
-      "why": "All four lifecycle actions are covered: cancel or reschedule a showing, publish or unpublish a listing, change a prospect's status, and confirm a showing."
+      "why": "All four lifecycle actions are documented (8 of 8 weight): cancel or reschedule a showing, activate or deactivate a listing, update a prospect's status, and confirm a showing."
     },
     {
       "id": "C1.4",
       "group": 1,
       "title": "Change notification",
       "mark": "partial",
-      "why": "Webhooks cover listing publish and unpublish, new leads, and application changes, but no showing or unit events. Listing, showing, and lead changes can be caught by polling with <code>updated_since</code>, verified live."
+      "why": "Webhooks cover listing publish and unpublish, new leads, and lead and application stage and decision changes, about 42-52% of the weighted state changes, with no showing events. Showing changes can be caught by polling the reports with <code>updated_since</code>, which worked in live tests."
     },
     {
       "id": "C2.1",
       "group": 2,
       "title": "Modern API conventions",
       "mark": "yes",
-      "why": "A standard REST and JSON API with normal verbs and resource paths, confirmed across live calls."
+      "why": "A standard REST and JSON API with normal verbs on resource paths, confirmed by 23 successful live reads. Cancel and confirm actions on showings use an accepted action-style convention."
     },
     {
       "id": "C2.2",
       "group": 2,
       "title": "Consistent typing",
       "mark": "no",
-      "why": "Some core lead and listing fields (such as <code>application_id</code>, <code>rent_amount</code>, and <code>price</code>) are text on some endpoints and numbers on others. Money is a plain decimal number."
+      "why": "Core IDs such as <code>application_id</code> and <code>slot_id</code> are text on some endpoints and numbers on others, and rent is sometimes text with a comma. Money is a floating-point number, though Leasey has added typed copies and is moving to one type per value."
     },
     {
       "id": "C2.3",
       "group": 2,
       "title": "Structured errors",
       "mark": "yes",
-      "why": "Every observed error carried a stable machine-readable code, a message, a request ID, and the correct HTTP status."
+      "why": "Errors carry a stable machine-readable code, a message, a request ID, and the right HTTP status. All 9 deliberate errors in live tests returned a populated code."
     },
     {
       "id": "C2.4",
       "group": 2,
       "title": "Duplicate prevention",
       "mark": "yes",
-      "why": "An <code>Idempotency-Key</code> header works on every write, so a retried request does not create a duplicate. It is required for paid screening orders."
+      "why": "An <code>Idempotency-Key</code> works on every core write and keeps the stored response for 24 hours, so a retried request does not create a duplicate. It is required on screening orders."
     },
     {
       "id": "C2.5",
       "group": 2,
       "title": "Graceful handling under load",
       "mark": "partial",
-      "why": "The docs describe 429 responses, a <code>Retry-After</code> header, backoff guidance, and stated limits, but no rate-limit header appeared on any of 37 live responses."
+      "why": "The docs describe 429 replies with <code>Retry-After</code>, backoff guidance, and stated limits, but no rate-limit header appeared on any of 32 live responses."
     },
     {
       "id": "C2.6",
       "group": 2,
       "title": "Pagination for large collections",
       "mark": "yes",
-      "why": "Page-based paging with totals, a has-more flag, a fixed order, and documented caps. Paging and the cap were verified live."
+      "why": "Page-based paging with totals, a has-more flag, and a fixed sort order. A live two-page read matched the full set with no overlap."
     },
     {
       "id": "C2.7",
       "group": 2,
       "title": "Bulk or incremental export",
       "mark": "yes",
-      "why": "Reports return a full dataset in one call or in pages, with <code>updated_since</code> sync on properties, leads, showings, billing, and leasing lists."
+      "why": "Reports return a full dataset in one call or in pages of up to 5,000 rows, with <code>updated_since</code> sync on properties, leads, showings, and billing, confirmed live. Syndication comes only as a full snapshot."
     },
     {
       "id": "C2.8",
       "group": 2,
       "title": "Webhook security and delivery reliability",
       "mark": "yes",
-      "why": "Webhooks are signed (HMAC-SHA256), failed deliveries are retried up to five attempts, and consumers get guidance on duplicates. Webhooks were not live-tested."
+      "why": "Webhooks are signed (HMAC-SHA256) with verification code, failed deliveries get up to five attempts with a delivery log, and consumers get guidance on handling duplicates."
     },
     {
       "id": "C2.9",
       "group": 2,
       "title": "Concurrency and conflict control",
       "mark": "no",
-      "why": "The published documentation shows no ETag, record version, or other way to stop one system from overwriting another's changes."
+      "why": "The published documentation shows no ETag, version field, or other way to stop one system from overwriting another's changes, so the last write wins."
     },
     {
       "id": "C2.10",
       "group": 2,
       "title": "Versioning and backward compatibility",
       "mark": "partial",
-      "why": "There is a <code>/v1</code> version, a written breaking-change policy, 12 months of support after a new version, and a dated changelog. But the Terms of Service allow changes without prior notice."
+      "why": "There is a <code>v1</code> version in the path, a written breaking-change policy, at least 12 months of v1 support after a new version is announced, and a dated changelog. But the Terms let Leasey change the service at any time without prior notice."
     },
     {
       "id": "C2.11",
       "group": 2,
       "title": "Request traceability",
       "mark": "yes",
-      "why": "Every live response carried an <code>X-Request-Id</code>, and the docs say to quote it to support."
+      "why": "Every response carries a request ID in <code>X-Request-Id</code> that the docs say to quote to support, and it appeared on all 32 live responses."
     },
     {
       "id": "C2.12",
       "group": 2,
       "title": "Service availability and status transparency",
       "mark": "yes",
-      "why": "A public status page shows uptime and response times, with an incident history kept on GitHub (no incidents recorded). A contractual SLA comes only on the Custom plan."
+      "why": "A public status page checks the production and sandbox API every 5 minutes and shows uptime figures and an incident history on GitHub (none recorded). A contractual SLA comes only on the Custom plan."
     },
     {
       "id": "C3.1",
       "group": 3,
       "title": "Read-only credentials",
       "mark": "yes",
-      "why": "Read-only keys can only make GET calls, and any write gets a 403. Read-only keys were seen in the live account."
+      "why": "Keys can be Full or Read only, and a read-only key gets a 403 on any write. Read-only keys appeared in the live key list."
     },
     {
       "id": "C3.2",
       "group": 3,
       "title": "Scoped credentials",
       "mark": "yes",
-      "why": "Keys can be limited to specific areas such as properties, leads, showings, or reports, combined with read-only or full access."
+      "why": "Keys can be limited to areas such as properties, leads, showings, reports, or webhooks, combined with read-only or full access. MCP connections can be limited by data kind as well."
     },
     {
       "id": "C3.3",
       "group": 3,
       "title": "Multiple keys",
       "mark": "yes",
-      "why": "Admins can create several labeled keys, and the live account listed many distinct keys."
+      "why": "Admins create separate labeled keys for each integration, and 20 keys were listed for one company in live tests."
     },
     {
       "id": "C3.4",
       "group": 3,
       "title": "Rotation and revocation",
       "mark": "yes",
-      "why": "Keys can be created and revoked self-serve in the dashboard or by API, with optional expiry and a documented rotation procedure."
+      "why": "Admins create and revoke keys themselves in the dashboard or by API, with a rotation recipe, optional expiry, and immediate revocation. Revoked and expired keys showed in the live key list."
     },
     {
       "id": "C3.5",
       "group": 3,
       "title": "Test environment and isolation",
-      "mark": "partial",
-      "why": "A fully isolated sandbox with its own keys and Stripe test mode is included on every plan, but sandbox credentials come only through your Leasey contact."
+      "mark": "yes",
+      "why": "A separate sandbox has its own <code>lsy_test_</code> keys, its own data, and Stripe test mode; credentials come with the onboarding email, and more sandbox keys are self-serve. Craigslist still posts live from the sandbox, so the docs say to keep it off."
     },
     {
       "id": "C3.6",
       "group": 3,
       "title": "Delegated access",
-      "mark": "no",
-      "why": "The published documentation shows no OAuth or other delegated sign-in. Only API keys are documented, and there is no official MCP server."
+      "mark": "yes",
+      "why": "The official MCP connector uses OAuth sign-in with read and write scopes, and an admin chooses what to share and can disconnect any app immediately. Gemini Enterprise credentials are issued on request."
     },
     {
       "id": "C4.1",
       "group": 4,
       "title": "Complete self-serve reference",
       "mark": "yes",
-      "why": "A public guide covers authentication, environments, errors, and every endpoint, with a full request and a real response for each. It is not linked from the site's header or footer."
+      "why": "Public HTML docs and a 4,585-line Markdown guide give full requests and real responses for every endpoint, with authentication, errors, and tutorials."
     },
     {
       "id": "C4.2",
       "group": 4,
       "title": "Reliable machine-consumable integration path",
       "mark": "yes",
-      "why": "A public OpenAPI 3.0.3 file with 68 operations is kept in step with the guide. There is no official SDK or MCP server."
+      "why": "An OpenAPI 3.0.3 file covers 55 paths and 68 operations with typed schemas and examples. The official MCP server (37 tools) is a second path, and there is no official SDK."
     },
     {
       "id": "C4.3",
       "group": 4,
       "title": "AI-readable documentation",
       "mark": "yes",
-      "why": "An API-specific <code>llms.txt</code> and an <code>llms-full.txt</code> copy of the full guide are published for AI tools, plus a Markdown version of the guide."
+      "why": "An API-specific <code>llms.txt</code> index and <code>llms-full.txt</code>, the complete API guide as one plain-text file, are published for AI tools."
     },
     {
       "id": "C4.4",
       "group": 4,
       "title": "Kept current",
       "mark": "yes",
-      "why": "A dated changelog runs from version 1.0 (Aug 26, 2026) to 3.19 (Nov 9, 2026), and the OpenAPI version matches it. Deprecated fields are flagged."
+      "why": "A dated changelog runs from 1.0 (Aug 26, 2026) to 3.19 (Nov 9, 2026), and the OpenAPI version matches it. The track record is short."
     },
     {
       "id": "C5.1",
       "group": 5,
       "title": "Self-serve API key",
       "mark": "yes",
-      "why": "Company admins create production keys themselves in the dashboard or by API, with no approval step. Becoming a customer starts with a demo."
+      "why": "Company admins create keys themselves in the dashboard (Profile, then Developers) or by API, with no approval step. Only organization keys and legacy tokens are issued by Leasey."
     },
     {
       "id": "C5.2",
       "group": 5,
       "title": "Not commercially gated",
       "mark": "yes",
-      "why": "Every plan, starting with Starter at $299, includes the full API, webhooks, and sandbox at no extra cost and with no usage quota."
+      "why": "Every plan, starting with Starter at $299, includes the API, webhooks, and sandbox at no extra cost and with no usage quota, and the MCP page states no plan limit. The Custom plan's white-label reseller API and SLA were not treated as gating."
     }
   ],
   "runs": {
     "scores": [
-      95,
-      95,
-      95
+      97,
+      97,
+      97
     ],
-    "agreement": "26 of 28 checks unanimous; all 18 checklist rows unanimous",
+    "agreement": "27 of 28 checks unanimous; 17 of 18 checklist items unanimous",
     "disagreements": [
       {
-        "what": "C2.2 Consistent typing",
-        "runs": "partial / no / partial",
-        "resolved": "no",
-        "why": "Core lead and listing fields (identifiers, rent, and price) change type between endpoints, and the partial mark is only for non-core fields. The typed copies help but the text versions are still returned.",
-        "score_effect": "none"
+        "what": "Checklist item L2, activate or deactivate a listing",
+        "runs": "1.0 / 0.5 / 1.0",
+        "resolved": "1.0",
+        "why": "Leasey's own documentation defines activating and deactivating a listing as turning it on or off per marketplace, and that works by API. Run 2 held back half credit because the unit's own Active or Archived status has no API write, but that is closer to archiving the record than to activating the listing.",
+        "score_effect": "none (at 0.5, coverage would be 87.18%, still an A, and the score still 97)"
       },
       {
-        "what": "C3.5 Test environment and isolation",
-        "runs": "partial / partial / yes",
-        "resolved": "partial",
-        "why": "The sandbox is fully isolated, but credentials come only through the Leasey technical contact, which matches \"available only on request.\"",
+        "what": "C1.3 Lifecycle coverage",
+        "runs": "100% / 87.5% / 100%",
+        "resolved": "100%",
+        "why": "This difference follows directly from checklist item L2.",
         "score_effect": "none"
       }
     ],
-    "summary": "All three runs gave 95 (A) on their own, with identical checklist scores. The two disputed checks were settled against the evidence, and no alternate mark, alone or together, changes the score."
+    "summary": "All three runs scored 97 (A+), or 95 (A) before the MCP step, with the same gate letters and placement share. Run 2's half-credit reading of L2 would lower capability coverage to 87.18% and C1.3 to 87.5%, but the score would not change."
   },
-  "sensitivity": "If checklist rows 16 (activate or deactivate a listing) and 18 (confirm or complete a showing) were both scored 0.5 instead of 1.0, capability coverage would fall to 84.6%, just under the 85% an A needs, and the score would drop to 87 (B+); all three runs scored both rows at 1.0, and only one of them at 0.5 still leaves an A.",
+  "sensitivity": "No run marked these lower, but if C5.2 (not commercially gated) were partial or C1.4 (change notification) were no, a gate would cap the letter at B, giving 88 (B+), or 90 (A-) after the MCP step.",
   "strengths": [
     "API, webhooks, and sandbox included on every plan, with no usage cap",
-    "Create, update, and publish listings to marketplaces by API",
+    "Official MCP connector lets Claude or ChatGPT sign in with scoped access",
+    "Create, update, and publish listings to rental marketplaces by API",
     "Book, reschedule, confirm, or cancel showings, including from voice or chat agents",
-    "Pull and update leads, and move applicants through stages",
+    "Pull leads and move applications through stages and decisions",
     "Read-only and area-limited keys you create and revoke yourself",
-    "Clear error codes and a request ID on every response",
-    "Safe retries: an idempotency key works on every write",
+    "A separate sandbox with its own keys and data for safe testing",
+    "Clear error codes, a request ID on every response, and safe retries",
     "Full exports and incremental sync with <code>updated_since</code>",
-    "Signed, retried webhooks for listings, new leads, and application changes",
-    "Full guide, OpenAPI file, and <code>llms-full.txt</code> for AI coding tools"
+    "Full OpenAPI file and <code>llms-full.txt</code> for AI coding tools"
   ],
   "watch": [
     "The published documentation shows no way to set showing availability by API",
-    "The published documentation shows no team management beyond assigning members to units",
-    "The published documentation shows no endpoint for lead message threads",
+    "No webhook for showing changes, so you poll the showings report",
+    "The published documentation shows no endpoint for prospect text conversations",
+    "The published documentation shows no user list or team management endpoint",
     "The published documentation shows no lockbox or access-code features",
-    "No documented webhook for showing changes, so you poll the showings report",
-    "Some older fields send numbers as text, and money is a plain decimal",
-    "The published documentation shows no guard against two systems overwriting edits",
-    "Sandbox access goes through your Leasey contact, not self-serve",
-    "The published documentation shows no OAuth sign-in, so apps need a pasted key",
-    "The terms let Leasey change the service without prior notice"
+    "The published documentation shows no guard against two tools overwriting edits",
+    "Some ID and money fields change type between endpoints",
+    "Rate limits are documented, but no rate-limit header appeared in live tests",
+    "The Terms let Leasey change the service without prior notice",
+    "A young API: the changelog starts in August 2026"
   ],
-  "bottom": "Leasey.AI earns a 95 (A), close to the 96 ceiling for a vendor without an official MCP server. A property manager can build their own tools on it to put units on rental marketplaces, bring in leads, and let an AI agent book and manage showings. The API comes with every plan, keys can be made read-only or limited to certain areas and revoked without calling support, and the docs are complete enough for an AI coding tool to work from directly. The limits: the published documentation shows no way to set showing availability, manage users, sign in through OAuth, or stop two systems from overwriting the same record, and no webhook fires when a showing changes. Getting a sandbox also means going through your Leasey contact.",
-  "provider_fit": "Leasey.AI is an AI leasing platform that lists units, answers leads, schedules showings, screens applicants, and signs leases. It is a leasing front end, not a bank, PMS, or trust-accounting system, so you still need property management software (Leasey connects to Rent Manager, Buildium, DoorLoop, AppFolio, and Property Vista) as your system of record."
+  "bottom": "Leasey.AI earns a 97 (A+): a 95 (A) from the gates and placement, plus one step for its official MCP connector. Its API lets you build most of your leasing front end yourself: push units, publish them to rental marketplaces, pull leads back, and have an AI agent book and manage showings, all with safe retries, clear errors, and a separate sandbox. Its biggest strength is how complete and AI-ready it is, with a full OpenAPI file, a plain-text copy of the docs for AI tools, and an MCP connector that Claude or ChatGPT can sign in to with scoped, revocable access. The biggest limits: the published documentation shows no way to stop two tools from overwriting each other's edits, no webhook for showing changes, and no API control over availability windows, team members, messages, or lockboxes. The API is also young (first release August 2026), and the Terms allow changes without notice even though the API docs promise 12 months of notice before breaking changes.",
+  "provider_fit": "Leasey.AI is a leasing-automation platform for residential property managers, covering listing syndication, AI lead response, showing scheduling, screening, and lease e-signature. It is not a bank and its API documents no deposit, trust, or escrow workflow, so you still need your PMS or accounting system for leases, ledgers, and money."
 }

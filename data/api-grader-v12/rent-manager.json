@@ -1,0 +1,585 @@
+{
+  "name": "Rent Manager",
+  "slug": "rent-manager",
+  "report_file": "/Users/andrewswensen/Documents/Claude/Projects/API Grader Runs/RentManager-2026-12-07/2-grading/RentManager-API-Report-Card-2026-12-07.md",
+  "score": 74,
+  "grade": "C",
+  "pre_mcp": {
+    "score": 74,
+    "grade": "C"
+  },
+  "meta": {
+    "run": "Dec 7, 2026",
+    "method": "1.2",
+    "model": "Claude Opus 5.5 (high effort)",
+    "tier": "Baseline verified",
+    "packet": "RM-2026-12-06-F1",
+    "product_type": "Accounting/PMS"
+  },
+  "gate1": {
+    "allows": "C",
+    "c5_1": "yes",
+    "c5_2": "no",
+    "read": "Once your company has bought API access, your own Rent Manager administrator can create an API user, with no ticket to Rent Manager. But the Open API is a separate add-on included in no bundle, and the Quick Start says you buy it through a sales representative. That paid add-on holds the letter at C."
+  },
+  "gate2": {
+    "allows": "A",
+    "coverage_pct": 98.6,
+    "earned": 68.0,
+    "weight": 69,
+    "write_pct": 100.0,
+    "c1_4": "partial",
+    "critical_zero": false,
+    "read": "Almost everything you run in Rent Manager can be read and changed through the API: properties, units, leases, tenants, tenant ledgers, the general ledger, banks, owners, bills, reconciliations, and work orders, for 98.6% coverage. The one checklist gap is applying a security deposit against open charges. Push alerts cover tenants, owners, prospects, vendors, service issues, and applications only, so to watch leases and money you poll for recent changes."
+  },
+  "letter": "C",
+  "binding_gate": "gate1",
+  "placement": {
+    "c2": [
+      5.5,
+      12
+    ],
+    "c3": [
+      4.5,
+      6
+    ],
+    "c4": [
+      0.0,
+      4
+    ],
+    "share_pct": 45.5,
+    "math": "70 + round(9 x 0.454545) = 70 + round(4.09) = 74"
+  },
+  "mcp": {
+    "has": false,
+    "note": "Rent Manager's site describes a read-only connection to Claude marked \"coming soon\", and the official MCP Registry has no Rent Manager listing, so no official MCP server was available and the one-step bump did not apply."
+  },
+  "reads": {
+    "c2": "The API follows familiar REST patterns and lets you page and filter large lists, but it is rough in production. Error codes aren&rsquo;t reliable for automation, the published documentation shows no protection against double-posting a charge or payment on retry, webhook deliveries can&rsquo;t be verified, the rate-limit documentation doesn&rsquo;t match what the API sends, and there is no public status page.",
+    "c3": "You can give each app or AI agent its own Rent Manager user that is read-only, limited to chosen properties, banks, and locations, and switched off by you at any time. The published documentation shows no test environment, so you&rsquo;d build against your live database, and there is no operator sign-in-and-approve connection flow.",
+    "c4": "A developer or AI coding tool can&rsquo;t learn this API from public pages. The full reference, Overview, and Quick Start sit behind your customer login, and there is no machine-readable specification, SDK, or AI-readable documentation to work from."
+  },
+  "checklist": [
+    {
+      "item": "Properties",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Read, create, delete, and deactivate properties. Reading and paging confirmed in live tests."
+    },
+    {
+      "item": "Units",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented in the login-only reference."
+    },
+    {
+      "item": "Leases",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, update, delete, and renew leases."
+    },
+    {
+      "item": "Tenants",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented, and reading and filtering confirmed in live tests."
+    },
+    {
+      "item": "Lease ledgers and transactions",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Charges, credits, payments, tenant transactions, and open receivables. Charges read in live tests."
+    },
+    {
+      "item": "General ledger",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "GL accounts, journals, and journal reversal."
+    },
+    {
+      "item": "Bank accounts",
+      "kind": "object",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Banks, balances, cleared balances, and bank transactions."
+    },
+    {
+      "item": "Owners",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented in the login-only reference."
+    },
+    {
+      "item": "Bills",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Including paying bills."
+    },
+    {
+      "item": "Payments",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented in the login-only reference."
+    },
+    {
+      "item": "Applicants",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Applications, prospects, and screenings."
+    },
+    {
+      "item": "Work orders and tasks",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Service manager issues and tasks."
+    },
+    {
+      "item": "Reconciliation",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Bank reconciliations and reconciliations."
+    },
+    {
+      "item": "Vendors",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented in the login-only reference."
+    },
+    {
+      "item": "Recurring charges",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Including posting recurring charges."
+    },
+    {
+      "item": "Security deposits (hold, apply, refund)",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "partial",
+      "score": 0.5,
+      "note": "Add, hold, summarize, refund, and transfer are documented. The reference documents no way to apply a deposit to open charges."
+    },
+    {
+      "item": "Owner distributions or statements",
+      "kind": "object",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Pay owners, pay owners manually, calculate checks, and owner checks."
+    },
+    {
+      "item": "Files",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented in the login-only reference."
+    },
+    {
+      "item": "Communications",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Send email, outgoing texts, and history."
+    },
+    {
+      "item": "Custom fields",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented in the login-only reference."
+    },
+    {
+      "item": "Associations",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Association settings and homeowner statuses."
+    },
+    {
+      "item": "Inventory",
+      "kind": "object",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Documented in the login-only reference."
+    },
+    {
+      "item": "Read core records",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Confirmed in live tests, with paging and an updated-since filter."
+    },
+    {
+      "item": "Post ledger charges and payments",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Post charges and payments, single or batch."
+    },
+    {
+      "item": "Create and update leases",
+      "kind": "workflow",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create and update leases, and renew them."
+    },
+    {
+      "item": "Change lease status through move-out",
+      "kind": "lifecycle",
+      "class": "critical",
+      "weight": 3,
+      "state": "present",
+      "score": 1.0,
+      "note": "Move-out date, notice date, and move-out confirmation are writable."
+    },
+    {
+      "item": "Void or reverse a posted lease-ledger transaction",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Payment reversals, converting a charge to a credit, deleting charges, and reversing journals."
+    },
+    {
+      "item": "Record a returned or refunded payment",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Payment reversal fields and tenant payment reversals."
+    },
+    {
+      "item": "Void a bill",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Bill reversal date and bill reversal."
+    },
+    {
+      "item": "Finalize or undo a bank reconciliation",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Create, save for later, and delete reconciliations."
+    },
+    {
+      "item": "Deactivate or archive a property, unit, tenant, or owner",
+      "kind": "lifecycle",
+      "class": "important",
+      "weight": 2,
+      "state": "present",
+      "score": 1.0,
+      "note": "Properties can be set inactive, and the filter was honored in live tests."
+    },
+    {
+      "item": "Delete or archive optional records",
+      "kind": "lifecycle",
+      "class": "optional",
+      "weight": 1,
+      "state": "present",
+      "score": 1.0,
+      "note": "Delete file attachments, history notes, and custom field values."
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1.1",
+      "group": 1,
+      "title": "Object coverage",
+      "mark": "97.8%",
+      "why": "Objects earn 45 of 46 weighted points. Everything is covered except applying a security deposit to open charges."
+    },
+    {
+      "id": "C1.2",
+      "group": 1,
+      "title": "Write coverage",
+      "mark": "100%",
+      "why": "Posting charges and payments and creating, updating, and renewing leases are all documented."
+    },
+    {
+      "id": "C1.3",
+      "group": 1,
+      "title": "Lifecycle coverage",
+      "mark": "100%",
+      "why": "All seven lifecycle actions are documented, including move-out, ledger reversals, returned payments, voiding bills, and reconciliation."
+    },
+    {
+      "id": "C1.4",
+      "group": 1,
+      "title": "Change notification",
+      "mark": "partial",
+      "why": "Webhooks cover tenants, owners, prospects, vendors, service issues, and applications, about 27% of the critical and important object weight. Partial rests on polling with an updated-since filter, confirmed in live tests."
+    },
+    {
+      "id": "C2.1",
+      "group": 2,
+      "title": "Modern API conventions",
+      "mark": "yes",
+      "why": "Resource-oriented REST with JSON over HTTPS, documented and confirmed in live tests."
+    },
+    {
+      "id": "C2.2",
+      "group": 2,
+      "title": "Consistent typing",
+      "mark": "partial",
+      "why": "Field types are published and were consistent live, but money is a bare decimal number with no documented scale."
+    },
+    {
+      "id": "C2.3",
+      "group": 2,
+      "title": "Structured errors",
+      "mark": "partial",
+      "why": "An error model exists, but its code is a .NET exception code, three body shapes occur, and some client mistakes returned 404 or 500."
+    },
+    {
+      "id": "C2.4",
+      "group": 2,
+      "title": "Duplicate prevention",
+      "mark": "partial",
+      "why": "No idempotency key is documented. A 409 blocks some duplicate records, but not documented for charges or payments."
+    },
+    {
+      "id": "C2.5",
+      "group": 2,
+      "title": "Graceful handling under load",
+      "mark": "partial",
+      "why": "429 and rate-limit headers are documented, but the headers seen live don&rsquo;t match the documented names or window."
+    },
+    {
+      "id": "C2.6",
+      "group": 2,
+      "title": "Pagination for large collections",
+      "mark": "partial",
+      "why": "Paging with links and a total count worked live, but there is no written stable-ordering guarantee."
+    },
+    {
+      "id": "C2.7",
+      "group": 2,
+      "title": "Bulk or incremental export",
+      "mark": "partial",
+      "why": "Incremental sync works with an updated-since filter plus paging. There is no dedicated bulk or export job."
+    },
+    {
+      "id": "C2.8",
+      "group": 2,
+      "title": "Webhook security and delivery reliability",
+      "mark": "no",
+      "why": "Webhooks exist, but the published documentation shows no signature, verification, retry policy, or replay guidance."
+    },
+    {
+      "id": "C2.9",
+      "group": 2,
+      "title": "Concurrency and conflict control",
+      "mark": "partial",
+      "why": "Concurrency checks exist when enabled, but Rent Manager labels them partial support, and leases, charges, tenants, and owners have no concurrency key."
+    },
+    {
+      "id": "C2.10",
+      "group": 2,
+      "title": "Versioning and backward compatibility",
+      "mark": "partial",
+      "why": "Breaking changes are defined and deprecations are marked and dated, but there is no version a client can pin and no six-month notice."
+    },
+    {
+      "id": "C2.11",
+      "group": 2,
+      "title": "Request traceability",
+      "mark": "partial",
+      "why": "A request ID appeared on most responses in live tests but not all, and no documentation mentions it."
+    },
+    {
+      "id": "C2.12",
+      "group": 2,
+      "title": "Service availability and status transparency",
+      "mark": "no",
+      "why": "No public status page or SLA was found."
+    },
+    {
+      "id": "C3.1",
+      "group": 3,
+      "title": "Read-only credentials",
+      "mark": "yes",
+      "why": "An API user can be set to read-only, shown in the supplied screenshot of the user settings."
+    },
+    {
+      "id": "C3.2",
+      "group": 3,
+      "title": "Scoped credentials",
+      "mark": "yes",
+      "why": "An API user can be limited to properties, property groups, bank accounts, and locations, with privileges and roles. A privilege refusal was seen live."
+    },
+    {
+      "id": "C3.3",
+      "group": 3,
+      "title": "Multiple keys",
+      "mark": "yes",
+      "why": "Each integration can be its own API user, and the user list shows several."
+    },
+    {
+      "id": "C3.4",
+      "group": 3,
+      "title": "Rotation and revocation",
+      "mark": "yes",
+      "why": "An administrator can switch off a user or its API access, change the password, or invalidate a token immediately, all self-serve."
+    },
+    {
+      "id": "C3.5",
+      "group": 3,
+      "title": "Test environment and isolation",
+      "mark": "no",
+      "why": "No API sandbox or test mode is documented. The conference sandbox is a practice database, not an API test environment."
+    },
+    {
+      "id": "C3.6",
+      "group": 3,
+      "title": "Delegated access",
+      "mark": "partial",
+      "why": "Partner sign-in exists, but no OAuth flow, scopes, or operator-revocable grants are documented for operators."
+    },
+    {
+      "id": "C4.1",
+      "group": 4,
+      "title": "Complete self-serve reference",
+      "mark": "no",
+      "why": "There is no public endpoint reference. The public material is an older conventions PDF and marketing pages."
+    },
+    {
+      "id": "C4.2",
+      "group": 4,
+      "title": "Reliable machine-consumable integration path",
+      "mark": "no",
+      "why": "No public OpenAPI or Swagger file, no official SDK, and no official MCP server available yet."
+    },
+    {
+      "id": "C4.3",
+      "group": 4,
+      "title": "AI-readable documentation",
+      "mark": "no",
+      "why": "No llms.txt, llms-full.txt, or documentation-search MCP server."
+    },
+    {
+      "id": "C4.4",
+      "group": 4,
+      "title": "Kept current",
+      "mark": "no",
+      "why": "No public API changelog. The public API PDF is about 7.8 years old, and release recaps cover the product, not the API."
+    },
+    {
+      "id": "C5.1",
+      "group": 5,
+      "title": "Self-serve API key",
+      "mark": "yes",
+      "why": "Once entitled, your own administrator creates an API user, with no vendor ticket."
+    },
+    {
+      "id": "C5.2",
+      "group": 5,
+      "title": "Not commercially gated",
+      "mark": "no",
+      "why": "The Open API is a separate add-on included in no bundle, bought through a sales representative."
+    }
+  ],
+  "runs": {
+    "scores": [
+      74,
+      74,
+      74
+    ],
+    "agreement": "28 of 28 checks unanimous; 32 of 32 checklist items unanimous",
+    "disagreements": [],
+    "summary": "All three runs reached the same marks on every check and checklist item, and the same 74 (C). No single alternate mark in Categories 2 to 4 moves the score."
+  },
+  "sensitivity": "The only alternate that changes the letter is the MCP step: counting the \"coming soon\" connector would give 77 (C+), but no official MCP server is available today.",
+  "strengths": [
+    "Read and write nearly every Rent Manager record: 98.6% coverage",
+    "Leases, tenant ledgers, the general ledger, banks, and owners are all covered",
+    "Post charges and payments, and create, update, and renew leases",
+    "Read-only API users, confirmed in the user settings",
+    "Limit an API user to chosen properties, banks, and locations",
+    "A separate API user for each integration, switched off by you",
+    "Incremental sync with an updated-since filter, confirmed in live tests",
+    "Breaking changes defined, with dated deprecation markers"
+  ],
+  "watch": [
+    "API access is a paid add-on included in no bundle",
+    "The full API reference is behind your customer login",
+    "No public OpenAPI file, SDK, or AI-readable docs",
+    "No protection against double-posting a charge or payment on retry",
+    "Webhooks can&rsquo;t be verified, and they skip leases and money",
+    "No test environment: you build against your live database",
+    "Error codes aren&rsquo;t reliable for automation",
+    "Rate-limit headers don&rsquo;t match the documentation",
+    "No public status page or SLA",
+    "MCP connector is still \"coming soon\""
+  ],
+  "bottom": "If you run on Rent Manager and buy the API add-on, you can build tools that read and change nearly everything in your system, including leases, rent charges and payments, the general ledger, bank reconciliations, and owner payouts. Its biggest strength is that depth of coverage, plus API users you control yourself: read-only, limited to chosen properties, banks, and locations, and switched off at will. The biggest limitations are cost and polish. API access is a paid add-on, which holds the grade to a C, and the published documentation shows no test environment, no protection against duplicate postings on retry, and no signed webhooks. The full reference sits behind your customer login.",
+  "provider_fit": "Rent Manager is property management and accounting software and your system of record, not a bank: your bank still holds the money. You need the paid Open API add-on to build against it."
+}

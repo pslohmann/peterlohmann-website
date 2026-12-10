@@ -1,303 +1,367 @@
-# API Report Card: DoorLoop Property Management API (v1, with v2 OAuth)
+# API Report Card: DoorLoop property management software (DoorLoop API v1 + DoorLoop MCP connector)
+
+**Published score: 87 / 100 — B+** (86 / B from the checklist, lifted one step by DoorLoop's official MCP server)
 
 ## Run metadata
-- Methodology version: 1.1
-- Evaluating model: Claude Opus 5.5 (claude-opus-5-5)
-- Date run: 2026-10-16 (operator local); live tests 2026-10-17 02:47–02:48 UTC
-- Provisional evidence-packet version or ID: DL-2026-10-16-P1
-- Final evidence-packet version or ID: DL-2026-10-16-F2 (frozen; F1 plus the operator-access attempt on the gated MCP endpoint, recorded in the amendment log; no mark changed). Merged v1 OpenAPI, rebuilt from the definitions embedded in each reference page: sha256 `f91910413a2372ef3937cb0a0f44e3f2db508cea56885aed474c76663ac0f28f`. Merged v2 OpenAPI: sha256 `2d205e0d3e7f6c494f3092d4d4ac5de6812cbf4fffe0c7f6a2317eaef3710af4`
-- Evidence-discovery mode: tool-enabled discovery (clean run, with no prior runs or cached data used)
-- Evidence tier: **baseline verified**
-- Live-write method and safety: none. All writes were graded from documentation. No write, delete, payment, or notification was sent. Every live call was a GET.
-- Minimum live-test battery: complete for steps 1–5. Step 6 was not run (no sandbox and no write authorization). Step 7 is N-A because the API documents no idempotency mechanism. Step 8 is N-A because the API offers no webhooks.
-- Live tests performed: (1) authentication via `GET /users/me`; (2) paginated reads of `/properties`, pages 1 and 2, plus `/leases`; (3) filtered and incremental queries on `/tasks` (createdAt range), `/leases` (`filter_status`, `sort_by=updatedAt&sort_descending=true`) and `/lease-charges` (date range); (4) deliberate errors: no auth, bad token, unknown ID, malformed ID, `page_size` over the limit, bad enum value, unknown path; (5) inspection of rate-limit and trace headers on every response
-- Live tests not possible: step 6, create or update a core resource (no sandbox exists and no live-data write authorization was given)
-- Documentation-graded checks (baseline verified): C1.2, C1.3, C2.4. C2.9 was also graded from documentation, because conditional writes cannot be observed without a write.
-- Host note: the operator asked for testing "against api.doorloop.com". That host serves the ReadMe documentation. The published OpenAPI `servers` entry, and every doc example, name `https://app.doorloop.com/api` as the production API (v2: `https://app.doorloop.com/api/v2`). All live calls therefore went to `app.doorloop.com/api`. The API key was never sent to the documentation host. The key was referenced only as `$DOORLOOP_API_KEY` and was confirmed absent from every saved artifact.
+- Methodology version: 1.2
+- Grading model (fixed for this version): Claude Opus 5.5 (`claude-opus-5-5`), high effort. All three runs were launched at high effort. Run 3 said it seemed to be running at low effort, and Run 1 said its effort was not confirmed. All three runs reached the same score, so effort did not change the result.
+- Date run: 2026-12-08
+- Provisional evidence-packet version: DL-EVP-2026-12-08-P1
+- Final evidence-packet version: DL-EVP-2026-12-08-F1 (frozen 2026-12-08)
+- Evidence-discovery mode: supplied final packet. The grading runs did no discovery, opened no links and made no API calls.
+- Evidence tier: baseline verified
+- Credential: an account API key, used for read calls only by the tester during the evidence session. The key is not in the packet or in this report.
+- Minimum live-test battery: complete, steps 1–5 (packet §6.1).
+- Live tests performed (packet §6.3):
+  - T1: authenticate.
+  - T2a–h: read and page through properties, leases, units and tenants. A full page-by-page read of properties matched a single 1,000-row read exactly.
+  - T3a–j: filters and sorts: date range on lease payments, status on leases, active on units, created-from on notes, and sort by `updatedAt` descending on tasks.
+  - T4a–d and T4f: deliberate errors (404, 400, 401).
+  - T5a–c: request-id echo, conditional GET (304), and the accounts list.
+  - T6a–d: field types on live financial records.
+  - T7a–c: the MCP endpoint with the API key (401) and its public OAuth metadata.
+  - T4e, a call sent with no key, is a procedural deviation the packet discloses. All three runs disregarded it; it duplicates T4d.
+- Documentation-graded checks:
+  - The write-path checks: C1.2, C1.3, C2.4 and C2.9.
+  - Also C1.4, C2.10, C2.12, C3.1–C3.6, C4.1–C4.4, C5.1 and C5.2.
+  - C2.8 is N-A.
+- Checks applicable: 27 of 28. N-A: C2.8 (no webhooks or events). Unverified: none.
 
 ## Final evidence packet manifest
-API reference (ReadMe, v1.0 default version), each page also fetched as Markdown with embedded OpenAPI 3.1 (`<url>.md`):
-- https://api.doorloop.com/reference/introduction
-- https://api.doorloop.com/reference/authentication
-- https://api.doorloop.com/reference/pagination
-- https://api.doorloop.com/reference/sorting
-- https://api.doorloop.com/reference/rate-limiting
-- https://api.doorloop.com/reference/open-api-31
-- https://api.doorloop.com/reference/my-requests (placeholder page)
-- 96 endpoint pages under https://api.doorloop.com/reference/… (accounts, communications, expenses, files, lease-charges, lease-credits, lease-payments, lease-reversed-payments, leases, leases/full, leases/move-in, leases/move-out, leases/tenants, notes, owners, properties, property-groups, reports ×4, tasks, tasks/update, tenants, units, users, vendor-bills, vendor-credits, vendors). The full list is in links.txt.
-- https://api.doorloop.com/llms.txt
-- https://api.doorloop.com/llms-full.txt (HTTP 404)
-- https://api.doorloop.com/openapi/62bf5e83c9f2a70074e93684. This is the OpenAPI URL published on the open-api-31 page, and it returns HTTP 404.
-- https://api.doorloop.com/mcp (ReadMe-hosted docs MCP endpoint; returns HTTP 401 `www-authenticate: Bearer realm="mcp"` / "Authorization required", with `x-readme-*` CORS allow-headers) — **unverified: gated by vendor-issued ReadMe key; operator attempted access**
-- https://docs.readme.com/main/docs/mcp (ReadMe platform documentation, a non-DoorLoop source, used only to explain the access mechanism and the platform's standard toolset; it credits no DoorLoop capability)
-
-API reference, v2.0:
-- https://api.doorloop.com/v2.0/reference/introduction
-- https://api.doorloop.com/v2.0/reference/authentication
-- https://api.doorloop.com/v2.0/reference/rate-limiting
-- https://api.doorloop.com/v2.0/reference/open-api-31
-- https://api.doorloop.com/v2.0/llms.txt
-- 32 v2 endpoint pages (leases, lease-payments, lease-charges, lease-credits, portfolios, owners, properties, tasks, tenants, units, vendors)
-
-Vendor site, support, and status:
-- https://www.doorloop.com/llms.txt
-- https://www.doorloop.com/robots.txt
-- https://www.doorloop.com/sitemap.xml
-- https://www.doorloop.com/pricing
-- https://www.doorloop.com/partner (redirect target of /api)
-- https://www.doorloop.com/integrations
-- https://www.doorloop.com/features/accounting
-- https://www.doorloop.com/features/workflows
-- https://www.doorloop.com/legal/terms (client-rendered; little text retrievable)
-- https://status.doorloop.com
-- https://status.doorloop.com/api/v2/summary.json
-- https://status.doorloop.com/api/v2/incidents.json
-- Live-test observations against https://app.doorloop.com/api, 2026-10-17 UTC (request IDs recorded in the checks below)
+- **Documented sources:**
+  - S01–S12: the api.doorloop.com reference.
+    - llms.txt, Introduction, Authentication, Pagination, Sorting, Rate Limiting, and the Open API / SDKs page.
+    - The OpenAPI 3.1 definition embedded in each endpoint page.
+    - The 99-operation inventory, endpoint behaviors, keyword scans, and the rendered reference page.
+  - S13–S17 and S19–S21: help-center articles on the API, keys, Zapier, MCP, security, user roles and settings.
+  - S18: the MCP launch blog post.
+  - S22–S26: www.doorloop.com Integrations, Partner, Pricing, Terms of Service and API Terms.
+  - S27: the status page.
+  - S28: help-center search results.
+  - S29: product release notes.
+  - S31: MCP OAuth authorization-server metadata.
+  - S32: www.doorloop.com/llms.txt.
+  - S33–S34: registries and code hosts.
+- **Live-tested:** T1–T7c.
+- **Discovered (supplied):** none.
+- **Standard locations checked** (packet §3):
+  - **www.doorloop.com:**
+    - `/llms.txt` returns 200, but it is a marketing index only.
+    - `/sitemap.xml` returns 200.
+    - These all return 404: `/llms-full.txt`, `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/changelog`, `/release-notes`, `/.well-known/api-catalog`.
+  - **api.doorloop.com:**
+    - `/llms.txt` returns 200, but it indexes only 5 pages.
+    - Per-endpoint `.md` returns 200 for 127 of 129 pages.
+    - The documented spec URL `/openapi/62bf5e83c9f2a70074e93684` returns 404.
+    - These also return 404: `/llms-full.txt`, `/openapi.*`, `/swagger.json`, `/sitemap.xml`, `/changelog`, `/release-notes`.
+    - ReadMe's Changelog section is disabled.
+  - **support.doorloop.com:** `/llms.txt` returns 200 and lists one article. The sitemap has two URLs. Changelog and release notes return 404.
+  - **Status page:** status.doorloop.com returns 200.
+  - **MCP server:** `https://app.doorloop.com/mcp` requires its own OAuth sign-in. Its protected-resource metadata returns 200 (T7b). The MCP protocol version could not be determined.
 
 ## Evidence-amendment log
-Sources added during the single controlled verification pass:
-- C3.3, C3.4, C5.1: https://support.doorloop.com/en/articles/6457764-using-zapier-with-doorloop. Added to confirm how keys are created: Settings → Company → "Zapier & API Keys", an SMS identity check, acceptance of the API ToS, then a named key created with "Add Line Item".
-- C5.1: https://support.doorloop.com/en/articles/7902913-api-documentation-and-where-to-find-help. Added to check whether key access requires approval. It does not describe any approval step.
-- C2.12: https://status.doorloop.com/uptime/9m0pkby0z852.json. Added to confirm that uptime percentages are published for the "DoorLoop API" component.
-- C4.4, C2.10: https://support.doorloop.com/en/collections/3851236-doorloop-updates. Added to look for an API changelog. It holds product release notes only and has no API-specific entries.
-- Provider fit only (unscored): https://support.doorloop.com/en/articles/6088168-set-up-property-bank-accounts. Covers Stripe payouts and escrow handling.
-- C4.2 (operator-supplied gated-documentation attempt, 2026-10-17 ~03:10 UTC; methodology core rule 4 and step 9): the operator tried to grant access to https://api.doorloop.com/mcp.
-  - The DoorLoop API key sent as `Authorization: Bearer` was rejected with HTTP 401, `www-authenticate: Bearer realm="mcp"`, and the response advertised `x-readme-conversation-id`, `x-readme-user-id`, `x-readme-project-id` and other `x-readme-*` allow-headers.
-  - No OAuth discovery metadata is published: `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server` all return 404.
-  - The browser sign-in redirects to DoorLoop's login at `app.doorloop.com/auth/select-account`.
-  - Per https://docs.readme.com/main/docs/mcp ("Private projects… Custom login (JWT/SSO) — `x-readme-auth: Bearer rdme_xxx` (ReadMe API key)"), access requires a ReadMe project key that only DoorLoop can issue.
-  - ReadMe's documentation describes the platform's standard tools as `list-endpoints`, `get-endpoint`, `search-specs`, `list-specs`, `get-server-variables`, and `execute-request` ("Makes a live API call"), plus optional doc `search`/`fetch`. Which of these DoorLoop has enabled could not be observed.
-  - Result: **unverified: gated by vendor-issued ReadMe key; operator attempted access.** No credit is given. C4.2 stays partial on its OpenAPI, SDK, and spec-accuracy grounds, and the score is unchanged.
-  - The temporary `doorloop` entry was removed from the project `.mcp.json`.
-- Targeted first-party searches for webhooks, idempotency, sandbox, read-only keys, changelog, and versioning found no further API sources. C1.4, C2.4, C2.8, C2.9, C3.5, and C4.4 are unchanged.
+Sources added in the evidence session's controlled verification pass (packet §5):
+- S19, S20, S21: affect C3.1–C3.4 and C3.6.
+- S29: affects C2.10 and C4.4.
+- S28: records the help-center searches.
+
+All other targeted searches added nothing. They covered webhooks, sandbox, idempotency, concurrency, journal entries, reconciliation, applicants, owner statements, custom fields, recurring charges, deposits, merchant accounts, associations and inventory. Nothing was added at the grading stage.
+
+## Grading runs
+- **Evidence session:** 2026-12-08. The tester did discovery, verification and the live battery, then froze the packet.
+- **Runs 1–3:** all on 2026-12-08, run at the same time as three separate subagents. Each received only the methodology and the frozen packet, with no notes or hints, and graded once.
+- **Run results:** Runs 1, 2 and 3 each scored **87 (B+)**. Each had a pre-step score of 86 (B), a binding gate of gate 2, and a placement share of 13.0, 13.0 and 13.5 of 21 respectively.
+- **Check-level agreement:** 23 of 27 applicable checks were unanimous. The 4 that differed were C1.1, C1.3, C4.2 and C4.3. C1.1 and C1.3 are percentages that moved because of two coverage-map rows.
+
+| Check / item | Run 1 | Run 2 | Run 3 | Resolved | Basis |
+|---|---|---|---|---|---|
+| Coverage row 10, Payments | 0.5 | 1.0 | 1.0 | **1.0** | Lease payments have full create, read, update and delete (S09), and outgoing payments are covered by `/expenses` (S10). Bill payment has no endpoint, but that is a missing operation on bills, not a reason the Payments object lacks the operations its role needs. |
+| Coverage row 29, Void a bill | 0.5 | 1.0 | 1.0 | **1.0** | `DELETE /vendor-bills/{id}` exists (S09). The methodology (C2.1) treats DELETE to void a financial record as an acceptable convention. |
+| C1.1 Object coverage | 60.9% | 63.0% | 63.0% | **63.0%** | Follows from row 10. |
+| C1.3 Lifecycle coverage | 78.6% | 85.7% | 85.7% | **85.7%** | Follows from row 29. |
+| C4.2 Machine-consumable path | yes | partial | yes | **partial** | The single OpenAPI spec URL returns 404 (S07, §3), and OpenAPI exists only as per-page fragments. There is no official SDK (§2). The MCP server's documented writes (S17, S18) cover tasks, work orders, tenants, vendors, notes, draft leases, files and emails. They do not cover posting ledger charges or payments, or creating active leases, which are core Accounting/PMS writes. The `lease-transactions:write` and `accounting:write` scopes in S31/T7b show what the server can authorize, not which tools it offers, so they do not establish those writes. That fits "covers a limited subset" → partial. |
+| C4.3 AI-readable documentation | partial | yes | yes | **yes** | Per-endpoint Markdown is listed in the rule as a qualifying resource. It is served for 127 of 129 reference pages (the 2 that are missing are internal ReadMe pages), and each page embeds that operation's full OpenAPI definition (§3, S08). Together that represents the whole API. llms.txt being index-only (S01) does not reduce the mark, because one comprehensive resource is enough. |
+
+- **Unresolved disagreements:** none. Every alternate mark leaves the published score at 87 (B+), as shown by code:
+  - C4.2 = yes would raise the share to 13.5 of 21; the score stays 86, which becomes 87 after the MCP step.
+  - C4.3 = partial would make the pre-step score 85 (B); the MCP step still gives 87 (B+).
+  - Run 1's coverage map (67.39%) still allows a B at gate 2.
+- **Note on the packet:** Run 1 spotted an internal inconsistency, and I confirmed it. Packet §6.2 says error responses carried no RateLimit headers, but records T4a, T4b, T4c, T4d and T4f do show `RateLimit-Limit/Remaining/Reset`. This affects no mark, because C2.5 is already yes from ordinary reads.
+- **Sensitivity flagged by Run 3 (all runs agreed, so not a disagreement):**
+  - C5.2 was marked yes by all three runs.
+  - S16 says API access needs "an active merchant account".
+  - S25 says API access may be granted "as part of certain subscription plans, or by separate written approval".
+  - The pricing page (S24) shows API access on all three plans, and the API Terms (S26 §11) say the API carries no added charge. Neither condition is evidenced as a premium tier or paid add-on.
+  - If a future packet showed the merchant account is a paid requirement, C5.2 could become no. Gate 1 would then allow only a C, and the score would fall to C+ 77.
 
 ## API eligibility
 - Qualifying API: **yes**
-- API operator: DoorLoop Inc. The OpenAPI `info.contact` is "DoorLoop Inc.", the license is DoorLoop Terms, and the production server is `https://app.doorloop.com/api` (get-leases.md, embedded OpenAPI `info` and `servers`).
-- Access or credential issuer: DoorLoop. For v1, a company admin creates API keys in DoorLoop under Settings → "Zapier & API Keys" (reference/authentication; support article 6457764). For v2, DoorLoop's OAuth server at `https://app.doorloop.com/oauth` issues tokens after a DoorLoop owner or full-access user approves an app that DoorLoop has registered (v2.0/reference/authentication §1–3).
-- Eligibility basis: a documented first-party REST API exposes DoorLoop's own records (leases, tenants, ledgers, tasks, and more). Live `GET /users/me` returned 200 with a valid key (request ID `daebf246-2ff8-4e23-b741-ccbc3c7ae755`).
+- Interface label: none (a public REST API exists)
+- API operator: DoorLoop, Inc. [S25 Terms "DoorLoop's API" section; S08 `info`, which points to DoorLoop's terms and support contact] — Documented
+- Access or credential issuer: DoorLoop. Customers generate keys themselves inside their DoorLoop account under Settings → Company → Zapier & API Keys. [S03, S15, S16; S26 §6.B] — Documented
+- Eligibility basis: a documented REST API at `https://app.doorloop.com/api` with 99 operations over the customer's own DoorLoop data [S02, S09], authenticated with keys the customer creates [S03, S15], and confirmed working live [T1]. DoorLoop also runs an official OAuth-based MCP connector [S17, S18, S31, T7b].
 
 ## Context
-- Software category: Accounting/PMS platform
-- What the API is for and its core objects and workflows: the API gives programmatic read/write access to a DoorLoop company's property-management records. Core objects are properties, units, leases, tenants, lease ledger transactions (charges, credits, payments, returned payments), the chart of accounts and financial reports, owners, vendors and bills, and tasks or work orders. Core workflows are reading the portfolio, posting lease charges and payments, and creating leases and moving tenants in and out.
+- Product type: Accounting/PMS
+- **What the API is for:** reading and changing a property manager's DoorLoop records.
+- **Core objects:**
+  - Properties, units, leases and tenants.
+  - The lease ledger: charges, credits, payments and returned payments.
+  - The chart of accounts (including bank accounts).
+  - Owners, vendors, bills, vendor credits and expenses.
+  - Tasks and work orders, files, notes and communication logs.
+  - Four read-only reports: balance sheet, profit and loss, cash flow, and rent roll.
+- **Core workflows:** syncing records, posting charges and payments, creating full leases, and moving tenants in and out.
 
 ## Provider and property-management fit
-- What this product is: all-in-one residential property-management software covering accounting, leasing, rent collection, maintenance, and owner and tenant portals [www.doorloop.com/llms.txt, header paragraph]
-- Bank status: **not a bank**. First-party materials present DoorLoop as software. Online payments are processed through Stripe, and bank sync runs through Plaid [support article 6088168 "Business Verification – Powered by Stripe"; www.doorloop.com/features/accounting "Bank sync & reconciliation"]
-- Who provides any bank account or regulated banking service: the operator's own banks. Stripe handles payment processing and payouts. The accounting page mentions "Open a dedicated bank account and credit card," but the reviewed pages do not name a banking partner, so this point is unclear [features/accounting]
-- What the customer actually receives: a PMS ledger and accounting system that tracks the operator's own bank accounts as chart-of-accounts entries, plus rent collection through Stripe [support 6088168; reference/get-accounts `filter_type=ASSET_BANK`]
-- Property-management fit: **PM-specialized** [www.doorloop.com/llms.txt; www.doorloop.com/pricing]
-- Documented PM-specific workflows: full lease creation with deposits, recurring rent, and tenant move-in (reference/post-leases-full); move-in and move-out (post-leases-move-in, post-leases-move-out); returned tenant payments (post-lease-reversed-payments); rent roll (get-reports-rent-roll); owner records and owner-filtered P&L, balance sheet, and cash-flow reports (get-reports-*); work orders and tenant or owner requests (get-tasks `filter_type`)
-- Trust or fiduciary workflow support: **limited**. Leases expose `totalDepositsHeld`, and lease charges classify deposits (reference/get-lease-charges description in v2 llms.txt). In the product, escrow accounts exist, but online security-deposit payments land in the operating account and need a manual transfer (support 6088168). The API documents no trust-account reconciliation and no deposit-transfer workflow.
-- Operational role and dependencies: DoorLoop is the system of record for leases and the ledger. Payment processing depends on Stripe and bank feeds depend on Plaid. A custom build needs no other PMS, but any event-driven design needs its own polling scheduler.
+- **What this product is:** all-in-one property management software (accounting, leasing, rent collection, maintenance, tenant management) for residential managers and owner-operators. [S32; S24] — Documented
+- **Bank status:** not a bank. DoorLoop states it does not provide payment processing, money transmission or banking services. [S25, payment-processing clause]
+- **Who provides any bank account or regulated banking service:** unnamed third-party financial institutions and service providers, under the RapidRent Agreement and Financial Services Addendum. [S25]
+- **What the customer actually receives:** a software subscription with accounting ledgers. Payment settlement runs through "DoorLoop Merchant Accounts" provided by third parties. [S24, S25]
+- **Property-management fit:** PM-specialized. [S32, S24, S09]
+- **Documented PM-specific workflows:**
+  - Create a full lease, with deposits and recurring charges, in one call. [S10 `POST /leases/full`]
+  - Move tenants in and out. [S10]
+  - Post lease charges, credits and payments, and record returned payments. [S09, S10]
+  - Vendor bills. [S09]
+  - Work-order tasks. [S10]
+  - Rent roll, and profit and loss, balance sheet and cash flow filterable by owner. [S09]
+- **Trust or fiduciary workflow support: limited.**
+  - Accounts can be labeled TRUST_ACCOUNT, SECURITY_DEPOSIT or OWNER_DISTRIBUTION. [S10]
+  - Leases expose `totalDepositsHeld`. [S10, T6c]
+  - The published documentation shows no API for trust reconciliation, applying or refunding deposits, or owner distributions and statements. [S10, S11, §5]
+- **Operational role and dependencies:** DoorLoop is the operator's system of record. Money movement depends on third-party payment providers.
 
 ## Coverage classification (fixed before inspection)
-This uses the methodology's default Accounting/PMS classification without deviation. The "State" column was filled in after inspection.
+- Checklist: Accounting/PMS published list. No deviation was recorded. The table was frozen at 2026-12-08T15:54:54Z (packet §1).
+- Size, re-added by code: **32 items, total weight 69**. This matches the packet.
+  - Objects: 22 items, weight 46
+  - Workflows: 3 items, weight 9
+  - Lifecycle actions: 7 items, weight 14
+- One missing critical item = 3 / 69 = **4.35%** of capability coverage.
 
-| Object or workflow | Class | Weight | Present / read-only / absent |
-|---|---|---|---|
-| Properties | critical | 3 | read-only (GET list/get only) |
-| Units | critical | 3 | present, partial ops (GET + PUT; no create) |
-| Leases | critical | 3 | present, partial ops (GET, create via /leases/full, move-in/out; no update) |
-| Tenants | critical | 3 | present (full CRUD) |
-| Lease ledgers/transactions | critical | 3 | present (charges, credits, payments CRUD; returned payments) |
-| General ledger | critical | 3 | partial (chart of accounts CRUD + GL reports; no journal-entry read/write) |
-| Bank accounts | critical | 3 | present as `ASSET_BANK` accounts (CRUD via /accounts) |
-| Owners | important | 2 | present (CRUD) |
-| Bills | important | 2 | present (vendor-bills, vendor-credits CRUD) |
-| Payments | important | 2 | present (lease payments CRUD; expenses CRUD) |
-| Applicants | important | 2 | partial (prospects via tenants `PROSPECT_TENANT`; no applications/screening) |
-| Work orders/tasks | important | 2 | present (tasks CRUD + task updates; `WORK_ORDER` type) |
-| Reconciliation | important | 2 | absent |
-| Files | optional | 1 | present (CRUD + download) |
-| Communications | optional | 1 | present (communication-log CRUD) |
-| Custom fields | optional | 1 | absent |
-| Associations (HOA) | optional | 1 | absent (property class only RESIDENTIAL/COMMERCIAL) |
-| Inventory | optional | 1 | absent |
-| Workflow: read core records | critical | 3 | present (live-verified) |
-| Workflow: post ledger charges and payments | critical | 3 | present (POST /lease-charges, /lease-payments) — documentation-graded |
-| Workflow: create and update leases | critical | 3 | partial (create yes; no lease update endpoint) — documentation-graded |
+| # | Item | Kind | Class | Weight | State | Score | Basis |
+|---|---|---|---|---|---|---|---|
+| 1 | Properties | object | critical | 3 | partial (read-only) | 0.5 | GET only; `active` is read-only [S09, S10] |
+| 2 | Units | object | critical | 3 | partial | 0.5 | GET and PUT, including deactivation; no create [S09, S10] |
+| 3 | Leases | object | critical | 3 | partial | 0.5 | Read, create (`/leases/full`), move-in and move-out; no update or delete [S09, S10] |
+| 4 | Tenants | object | critical | 3 | present | 1.0 | GET, POST, PUT, DELETE [S09, S10] |
+| 5 | Lease ledgers/transactions | object | critical | 3 | present | 1.0 | Charges, credits and payments: full create/read/update/delete; plus returned payments [S09; T6a, T6b] |
+| 6 | General ledger | object | critical | 3 | partial | 0.5 | Chart-of-accounts CRUD and GL reports; no journal-entry or GL-transaction endpoint [S09, S10, S11] |
+| 7 | Bank accounts | object | critical | 3 | present | 1.0 | `/accounts` CRUD with bank types (`ASSET_BANK`) [S10; T5c] |
+| 8 | Owners | object | important | 2 | present | 1.0 | CRUD and PATCH [S09] |
+| 9 | Bills | object | important | 2 | present | 1.0 | `/vendor-bills` CRUD [S09] |
+| 10 | Payments | object | important | 2 | present | 1.0 | Lease-payments CRUD; expenses for outgoing payments; no bill-payment endpoint [S09, S10] (resolved; Run 1: 0.5) |
+| 11 | Applicants | object | important | 2 | absent | 0.0 | No applicant or rental-application endpoint [S10, §5] |
+| 12 | Work orders/tasks | object | important | 2 | present | 1.0 | Tasks CRUD, PATCH, task updates, `workOrder` [S09, S10] |
+| 13 | Reconciliation | object | important | 2 | absent | 0.0 | [S11, §5] |
+| 14 | Vendors | object | important | 2 | present | 1.0 | CRUD and PATCH [S09] |
+| 15 | Recurring charges | object | important | 2 | partial | 0.5 | Set only inside `POST /leases/full`; readable only as lease totals [S10] |
+| 16 | Security deposits (hold, apply, refund) | object | important | 2 | partial | 0.5 | Held at lease creation; `totalDepositsHeld` readable; no apply or refund [S10, §5] |
+| 17 | Owner distributions or statements | object | important | 2 | absent | 0.0 | No endpoint [S10, S11] |
+| 18 | Files | object | optional | 1 | present | 1.0 | Upload, list, get, replace, delete, download [S09] |
+| 19 | Communications | object | optional | 1 | present | 1.0 | Communication-log CRUD [S09] |
+| 20 | Custom fields | object | optional | 1 | absent | 0.0 | [S11, §5] |
+| 21 | Associations | object | optional | 1 | absent | 0.0 | [S11] |
+| 22 | Inventory | object | optional | 1 | absent | 0.0 | [S11] |
+| 23 | Read core records | workflow | critical | 3 | present | 1.0 | [S09; T2, T3] |
+| 24 | Post ledger charges and payments | workflow | critical | 3 | present | 1.0 | POST `/lease-charges`, `/lease-credits`, `/lease-payments` [S09] |
+| 25 | Create and update leases | workflow | critical | 3 | partial | 0.5 | Create only; no lease update [S09, S10] |
+| 26 | Change lease status through move-out | lifecycle | critical | 3 | present | 1.0 | `POST /leases/move-out` [S10] |
+| 27 | Void or reverse a posted lease-ledger transaction | lifecycle | important | 2 | present | 1.0 | DELETE on charges, credits and payments; returned payments [S09, S10] |
+| 28 | Record a returned or refunded payment | lifecycle | important | 2 | present | 1.0 | `POST /lease-reversed-payments` [S10] |
+| 29 | Void a bill | lifecycle | important | 2 | present | 1.0 | `DELETE /vendor-bills/{id}` [S09] (resolved; Run 1: 0.5) |
+| 30 | Finalize or undo a bank reconciliation | lifecycle | important | 2 | absent | 0.0 | [S11] |
+| 31 | Deactivate or archive a property, unit, tenant or owner | lifecycle | important | 2 | present | 1.0 | Unit `active=false` via PUT; owner `active` via PATCH; tenant DELETE [S10] |
+| 32 | Delete or archive optional records | lifecycle | optional | 1 | present | 1.0 | DELETE on files, notes and communications [S09] |
 
 ## Functional coverage map
-- Core objects:
-  - Properties (C3): read-only
-  - Units (C3): read + update
-  - Leases (C3): read + create + move-in/out
-  - Tenants (C3): full
-  - Lease transactions (C3): full
-  - General ledger (C3): chart of accounts plus reports, with no journal entries
-  - Bank accounts (C3): full, as GL accounts
-  - Owners (I2): full
-  - Bills (I2): full
-  - Payments (I2): full for lease payments; no vendor-bill payment endpoint
-  - Applicants (I2): prospects only
-  - Tasks/work orders (I2): full
-  - Reconciliation (I2): absent
-  - Files (O1): full
-  - Communications (O1): full
-  - Custom fields (O1): absent
-  - Associations (O1): absent
-  - Inventory (O1): absent
-- Primary operational workflows: read the portfolio and ledgers; create a complete lease in one transaction (`POST /leases/full`); post charges, credits, and payments; record returned payments; create and update tenants, owners, and vendors; create and update tasks and work orders and post task updates; manage bills, expenses, files, notes, and communication logs; pull rent roll, P&L, balance sheet, and cash flow
-- Principal lifecycle changes:
-  - Tenant move-in (C3): present
-  - Tenant move-out (C3): present
-  - Lease renewal or term change (C3): absent, since no lease update endpoint exists
-  - Return or reverse a payment (C3): present
-  - Void or delete a charge, credit, or payment (C3): present (DELETE)
-  - Task or work-order status to completion (I2): present (PUT task `status`)
-  - Void or delete a bill (I2): present
-  - Deactivate or archive owners, vendors, units, and tenants (I2): present (`active` flag, DELETE)
-  - Reconcile or close a period (I2): absent
-  - Approve or reject an application (I2): absent
+- **Core objects:**
+  - Present: tenants, lease ledgers, bank accounts, owners, bills, payments, work orders/tasks, vendors, files, communications.
+  - Partial: properties (read-only), units, leases, general ledger, recurring charges, security deposits.
+  - Absent: applicants, reconciliation, owner distributions or statements, custom fields, associations, inventory.
+- **Primary workflows:**
+  - Present: read core records; post charges and payments.
+  - Partial: create and update leases (create only).
+- **Lifecycle actions:**
+  - Present: move-out, void or reverse ledger transactions, returned payments, void a bill, deactivate records, delete optional records.
+  - Absent: bank reconciliation.
 
-## Category 1: Functional Coverage and Usefulness: 7.5/15
-- **C1.1 Object coverage: partial. Weighted coverage = 26/38 = 68%.**
-  - Critical objects: properties 0.5, units 0.5, leases 0.5, tenants 1, lease transactions 1, GL 0.5, bank accounts 1, which gives 15/21.
-  - Important objects: owners 1, bills 1, payments 1, applicants 0.5, tasks 1, reconciliation 0, which gives 9/12.
-  - Optional objects: files 1, communications 1, custom fields 0, associations 0, inventory 0, which gives 2/5.
-  - No critical object is absent.
-  - Citations: reference/get-properties and get-property (no POST/PUT exists in the spec); reference/put-unit; post-leases-full, post-leases-move-in, post-leases-move-out; get/post/put/delete-tenant; lease-charge, lease-credit, and lease-payment CRUD pages; get-accounts `filter_type` enum including `ASSET_BANK`; get-tenants `filter_type` enum `PROSPECT_TENANT`; get-tasks `filter_type` `WORK_ORDER`.
-  - Live reads of `/properties` (total 76) and `/leases` (total 213) succeeded.
-- **C1.2 Core operational actions: partial. Weighted coverage = 24.5/38 = 64%.**
-  - Critical (13.5/21): properties 0, units 0.5, leases 0.5, tenants 1, lease transactions 1, GL 0.5, bank accounts 1.
-  - Important (9/12): owners 1, bills 1, payments 1, applicants 0.5, tasks 1, reconciliation 0.
-  - Optional (2/5): files 1, communications 1, others 0.
-  - Charges and payments can be posted, and leases can be created, so no critical write workflow is absent.
-  - Citations: post-lease-charge, post-lease-payment, post-leases-full, post-tenant, put-tenant, post-owner, put-owner, post-task, put-task, post-vendor-bill, post-account.
-  - Documentation-graded. No write was observed.
-- **C1.3 Delete or lifecycle actions: partial. Weighted coverage = 18/25 = 72%.**
-  - Critical (12/15): move-in 1, move-out 1, lease renewal or term change 0, return payment 1, void/delete charge, credit, or payment 1.
-  - Important (6/10): task completion 1, delete bill 1, deactivate or delete records 1, reconcile 0, application decision 0.
-  - Lease renewal is a critical lifecycle action and it is absent, because no `PUT /leases/{id}` exists.
-  - Citations: post-leases-move-in, post-leases-move-out, post-lease-reversed-payments ("marks an existing Lease Payment as returned"), delete-lease-charge, delete-lease-credits-leasecreditid, delete-lease-payment, put-task (`status` enum incl. `COMPLETED`), delete-vendor-bill, delete-tenant.
-  - Documentation-graded.
-- **C1.4 Change notification: partial.**
-  - No webhooks or events are documented. ReadMe project config shows `"webhooks":[]`, and no webhook page exists in v1 or v2.
-  - Change detection is possible by polling. Every list endpoint accepts `sort_by` on any field plus `sort_descending` (reference/sorting), and many lists have date or createdAt filters (get-tasks, get-owners, get-vendors, get-files, get-notes, lease-transaction `filter_date_*`).
-  - Live test: `GET /leases?sort_by=updatedAt&sort_descending=true` returned the newest-modified leases first (all `updatedAt` 2026-10-16T22:14:56Z; request ID `8ee1540a-5276-4066-a9ab-e7f74399131c`). `filter_createdAt_from/to` on `/tasks` was honored (total 1314 → 201, all createdAt ≥ 2026-09-01; request ID `29156237-c408-4198-a5db-f95c1579e3cf`).
-  - Limitation: there is no updated-since filter, and deletions cannot be detected by polling.
-  - DoorLoop's Zapier triggers belong to Zapier's interface and are not credited.
-- Score math: earned 2.0 of 4 applicable checks; unrounded fraction = 0.5000; category points = 7.500/15 (displayed 7.5); verification coverage = 4/4 = 100%
-- What this means for you: you can read nearly everything and do the day-to-day ledger work: create leases, move tenants in and out, post charges and payments, record bounced payments, and manage tasks, owners, vendors, and bills. You cannot create properties or units, edit or renew an existing lease, read journal entries, reconcile, or handle rental applications through the API. Nothing pushes changes to you, so your tools must poll on a schedule.
+## Category 1: Functional Coverage and Usefulness (gate 2)
+- **C1.1 Object coverage: 63.0%** (29.0 / 46) [Documented S09, S10, S11; Live-tested T2, T5c, T6]
+- **C1.2 Write coverage: 75.0%** (4.5 / 6, rows 24–25) [Documented S09, S10]
+- **C1.3 Lifecycle coverage: 85.7%** (12.0 / 14) [Documented S09, S10]
+- **C1.4 Change notification: partial** [Documented S05, S09, S11, §5; Live-tested T3d, T3f, T3g]
+  - There are no webhooks or events.
+  - Efficient polling is possible:
+    - Every list can be sorted by any field, and sorting by `updatedAt` descending was observed working.
+    - Date, created-at, move-in/move-out and status filters are documented and were observed being honored.
+  - There is no updated-since filter, and deletions can't be detected this way.
 
-## Category 2: API Design, Reliability, and Operability: 5.5/10
-- **C2.1 Modern API conventions: yes.** Resource-oriented REST with GET/POST/PUT/DELETE, JSON in and JSON out (reference/introduction: "organized around REST… predictable resource-oriented URLs… standard HTTP response codes, authentication, and verbs"). Confirmed live with JSON responses on `/users/me`, `/properties`, and `/leases`. One limitation: v1 `PUT` replaces the whole record and does not patch it (reference/put-unit).
+Gate 2 math:
+- Capability coverage = 48.5 / 69 = **70.29%**
+- Write coverage = 75.0%
+- C1.4 = partial
+- Critical item scored 0: none
+- Unverified weight: 0%
+- **Gate 2 allows: B**
+- Verification coverage = 4/4 = 100%
+
+**What this means for you:** you can read nearly everything and run the core money and leasing jobs. That includes posting charges, credits and payments, recording returned payments, creating a full lease, and moving tenants in and out.
+
+The published documentation shows no API way to:
+- create properties or units, or edit an existing lease
+- post journal entries or reconcile a bank account
+- handle rental applicants
+- apply or refund deposits
+- produce owner statements or distributions
+
+There are no instant change alerts, so your tools have to check for changes on a schedule.
+
+## Category 2: API Design, Reliability, and Operability (placement)
+- **C2.1 Modern conventions: yes.** Resource-oriented REST with JSON, standard verbs and standard status codes. [Documented S02, S08, S09; Live-tested T1–T4]
 - **C2.2 Consistent typing: partial.**
-  - Live values were consistently typed in every response sampled: booleans were booleans, money fields were numbers, and timestamps were ISO strings.
-  - The published schemas disagree with live payloads in several places:
-    - Lease `rolloverToAtWill` is `type: string` in the spec but a boolean live.
-    - The spec has `totalBalancedue`, `TotalRecurringCharges`, and `evictonPending`, while live responses return `totalBalanceDue` and `totalRecurringCharges`, and the filter is spelled `filter_evictionPending`.
-    - Task and note `createdAt`/`updatedAt` are `type: number` in the spec but ISO strings live.
-  - Citations: OpenAPI `components.schemas.Lease`, `task`, and `note` in the merged packet spec; live `/leases` and `/tasks` responses on 2026-10-17.
-  - This is limited to a few fields, but it touches core objects.
-- **C2.3 Structured errors: partial.**
-  - HTTP status codes were correct (401, 404, 400) and messages were usable, but the error shapes vary and there is no stable machine-readable code field.
-  - Observed shapes:
-    - 401: `{"name":"401 Unauthorized","message":"Your session has expired. Please log in again. (E250)","statusCode":401,"httpErrorCode":401}`. The code E250 appears only inside the message text, and an API-key caller is told their "session has expired" (request ID `70aa337c-21d4-4989-9543-8f276c829bce`).
-    - 404 on a resource: `{"name":"GET /api/leases/:id","message":"Not found",…}` (request ID `7a9d7c45-60a7-412c-9aee-05d9a77ad284`).
-    - 400 validation: `{"errors":{"page_size":"page_size must not be greater than 1000"},"message":"Validation Failed"}` (request ID `4d26b74a-3213-4628-9486-146251838a62`).
-    - 400 on an invalid enum value returned a misleading `"filter_status":"This field is required"` (request ID `d3ef9434-d30c-420c-9ffa-e231eaf66be9`).
-    - 404 on an unknown path returned `{"error":"Not found"}` (request ID `2782bb96-d0ca-4ac5-81b0-de1c2b9c2c3f`).
-  - The spec defines no error schema: error responses are bare descriptions such as `"400": {"description": "Bad Request"}`.
-  - v2 documents OAuth error codes (`invalid_token`, `insufficient_scope`), but only for authentication (v2.0/reference/authentication §Errors).
-- **C2.4 Duplicate prevention: no (documentation-graded).**
-  - The packet contains no idempotency key, request de-duplication, or natural-key protection for consequential writes such as `POST /lease-payments`, `POST /lease-charges`, `POST /vendor-bills`, or `POST /expenses`. The merged spec has zero occurrences of "idempot".
-  - `POST /leases/full` is transactional and de-duplicates *inline new tenants* by email (post-leases-full description), but a retried lease creation is not protected.
-  - Live step 7 is N-A because no idempotency is claimed.
+  - Identifiers, booleans and dates keep one type everywhere. [Documented S08; Live-tested T6a–d]
+  - Money fields are plain JSON `number`, with no documented unit, scale or precision. [S08 "Money and types"]
+  - Live samples were all whole numbers, but the check requires one precise, documented money format.
+- **C2.3 Structured errors: partial.** Evidence parity applied.
+  - Correct HTTP statuses and a usable message were seen on every error. [Live-tested T4a–d, T4f]
+  - The machine-readable code is documented as "set on some errors only" [S08 `Error` schema], and none of the observed errors carried one.
+  - Error shapes vary: 404 and 401 bodies carry `name`, `statusCode` and `httpErrorCode`; 400 bodies carry only `errors` and `message`.
+- **C2.4 Duplicate prevention: no.** No idempotency key or equivalent is documented for any write. [Documented S08, S11, §5] A retried payment or charge POST could create a duplicate.
 - **C2.5 Graceful handling under load: yes.**
-  - reference/rate-limiting documents 429 with "Wait the number of seconds in the `Retry-After` response header", gives an explicit edge backoff rule ("exponentially with jitter, starting at no less than 30 seconds"), and states limits of 50/min and 500/hour per credential and 10 rps per IP.
-  - Live: every authenticated response carried `ratelimit-limit: 500`, `ratelimit-remaining`, and `ratelimit-reset`.
-  - Observed oddity: `ratelimit-remaining` stayed at 499 across about 20 calls, and `ratelimit-reset` varied between 611 and 1635 seconds. Treat the remaining-count header as approximate. A 429 was not deliberately triggered, to avoid loading production.
-- **C2.6 Pagination for large collections: partial.**
-  - Documented offset pagination (`page_number`, `page_size` default 50, max 1000) with a `total` count (reference/pagination), plus a user-selectable `sort_by` (reference/sorting).
-  - Live: `/properties` page 1 and page 2 with `sort_by=createdAt` returned distinct records with `total: 76` on both (request IDs `bc550e10-…`, `c0c697c4-…`). `page_size=5000` was rejected with a clear 400.
-  - Limitation: no stable-ordering guarantee is documented ("default varies by resource"), and offset paging over changing data can skip or repeat rows.
-- **C2.7 Bulk or incremental export: partial.** Full datasets can be pulled at up to 1000 rows per page, with filters and `sort_by=updatedAt` (live-verified above). There is no async export job, bulk endpoint, or documented updated-since sync. The report endpoints (rent roll, P&L, balance sheet, cash flow) are summaries, not data exports.
-- **C2.8 Webhook security and delivery reliability: N-A.** No webhooks are offered. Their absence is already penalized in C1.4.
-- **C2.9 Concurrency and conflict control: no (documentation-graded).**
-  - No ETag/If-Match, version field, or 409 semantics are documented. The spec has zero occurrences of "ETag", "If-Match", or "409".
-  - `PUT` is full replacement, and put-unit warns that omitted properties are cleared, so lost updates are a real risk.
-  - Live GETs return a weak `etag` header, but no documentation says it is honored on writes.
-- **C2.10 Versioning and backward compatibility: partial.**
-  - The docs have v1.0 and v2.0 versions, and v2 has an explicit path version, `https://app.doorloop.com/api/v2` (v2.0/reference/authentication table).
-  - v1 has no version identifier in its path (`/api`).
-  - The v2 guide states "Paths and payloads stay the same" as v1.
-  - No backward-compatibility policy (breaking vs. non-breaking) and no deprecation windows were found in the docs or support center.
-- **C2.11 Request traceability: partial.**
-  - Every live response, including 401s, carried a unique `x-global-id` UUID, and authenticated responses also carried `x-documentation-url: https://api.doorloop.com/logs/<uuid>` (for example, `daebf246-2ff8-4e23-b741-ccbc3c7ae755`).
-  - Neither header is documented. The rate-limiting support guidance asks for IPs and a UTC time range, not a request ID. The "My Requests" page is an unfilled placeholder (reference/my-requests).
-- **C2.12 Service availability and status transparency: yes.**
-  - status.doorloop.com is a public status page with a dedicated "DoorLoop API" component, subscribable incident updates, and incident history (incidents.json, which includes "Service Disruption" on 2026-07-24).
-  - Monthly uptime percentages are published for the API component (status.doorloop.com/uptime/9m0pkby0z852.json, `months[].uptime_percentage`).
-  - No public SLA was found, but uptime data satisfies the check.
-- Score math: earned 6.0 of 11 applicable checks (C2.8 N-A); unrounded fraction = 0.54545; category points = 5.4545/10 (displayed 5.5); verification coverage = 11/11 = 100%
-- What this means for you: the API is plain REST and easy to call. Rate limits are documented, and a status page shows API uptime. Production automations still need defensive code:
-  - Error formats vary.
-  - Retries can create duplicate payments or charges.
-  - Updates overwrite whole records with no conflict protection.
-  - There's no bulk export.
-  - The spec's field names and types are not fully trustworthy.
+  - Documented: a 429 with `Retry-After`, 50 requests a minute and 500 an hour, and backoff guidance. [S06, S08]
+  - Observed: `RateLimit-Limit/Remaining/Reset` headers on ordinary reads. [Live-tested T1–T3]
+  - No 429 was provoked.
+- **C2.6 Pagination: yes.**
+  - Documented: `page_number`/`page_size` with `total`, and a stable order with an id tie-break. Leases need `sort_by`, which is documented. [S04, S08]
+  - Live: a full page-by-page read matched a single-page read exactly [T2g/T2h], and `page_size` over 1,000 was rejected [T4c].
+- **C2.7 Bulk or incremental export: partial.** Lists return up to 1,000 rows a page, with sort-by-`updatedAt` and date filters. [S04, S05, S09; Live-tested T2h, T3] There is no dedicated bulk or export job and no updated-since filter.
+- **C2.8 Webhook security: N-A.** No webhooks or events are offered [S11, §5]. This absence already counts against C1.4.
+- **C2.9 Concurrency control: no.**
+  - PUT replaces the whole record. [S08 "Updates"]
+  - There is no If-Match, ETag-on-write or version field, and no 409/412 handling. [S08, S11, §5]
+  - The weak ETags seen on GET are read caching only. [T5b]
+- **C2.10 Versioning: partial.**
+  - Present: the version is in the path (`/api` = v1, `/api/v2` = v2), and breaking versus non-breaking changes are defined. [S08]
+  - Missing:
+    - The notice period is only 90 days, under the 6-month minimum.
+    - The changelog that is supposed to announce changes does not exist. [§3, S29]
+    - The API Terms allow changes "without notice of any kind". [S26 §4.C, §12(j)]
+- **C2.11 Request traceability: yes.** `X-Global-Id` is documented for support use [S08]. It was seen on every observed response, including errors, and a client-sent id was echoed back. [Live-tested T4, T5a, T5b]
+- **C2.12 Status transparency: yes.** A public status page with a "DoorLoop API" component, 90-day uptime of 99.99%, incident history and feeds. [Documented S27] There is no SLA, but the uptime data meets the check.
 
-## Category 3: Access Control and Safe Automation: 5.0/5
-- **C3.1 Read-only credentials: yes.** v2 OAuth tokens carry only the approved `<resource>:<action>` scopes, and `read` means "List and get" (v2.0/reference/authentication §Scopes). Each endpoint declares its scope (for example, `GET /leases` requires `leases:read` in the v2 OpenAPI `security`). A `*:read`-only token is therefore read-only. Limitation: v2 apps must be registered by contacting DoorLoop (§1). v1 keys inherit the creating user's role, and no read-only v1 role is documented.
-- **C3.2 Scoped credentials: yes.** v2 offers fine-grained resource and action scopes (`owners:read`, `tasks:create`, `tenants:update`, …; v2 OpenAPI `components.securitySchemes.OAuth2.flows.authorizationCode.scopes`). v1 has role-based restriction only ("Each API token is assigned an access role…", reference/authentication, 405 callout).
-- **C3.3 Multiple keys: yes.** Keys are named and created per line item ("enter a name for this key in the Key Name field… click Add Line Item… This will create and save a new api key", support article 6457764). The docs also say "view and manage your API keys" (reference/authentication). Live responses carry an `x-api-key-id` header that identifies the individual key.
-- **C3.4 Rotation and revocation: yes.**
-  - v2 revocation is self-serve: the user can disconnect the app in DoorLoop and "All of its tokens stop working right away", and apps can revoke a token at `/oauth/token/revocation`. Refresh tokens rotate on every use (v2.0/reference/authentication §5, §Disconnecting).
-  - For v1, keys are managed self-serve in settings (reference/authentication). An explicit v1 delete or rotate step is not spelled out.
-- **C3.5 Test and production isolation: N-A.** No sandbox or test environment is documented in v1, v2, or the support center, and the spec lists only the "Production" server.
-- Score math: earned 4.0 of 4 applicable checks (C3.5 N-A); unrounded fraction = 1.0; category points = 5.000/5 (displayed 5.0); verification coverage = 4/4 = 100%
-- What this means for you: with the newer OAuth (v2) path you can give an app or AI agent narrow, read-only, or per-resource access and cut it off instantly. The catch is practical:
-  - v2 apps must be registered with DoorLoop and currently cover fewer endpoints.
-  - The everyday v1 key you create yourself can do whatever its user can do.
-  - There is no sandbox, so every test touches live data.
+Checks earned: **7.0 of 11** applicable. Verification coverage = 11/11 = 100%.
 
-## Category 4: Documentation and AI-Agent Readiness: 3.1/5
-- **C4.1 Complete self-serve reference: partial.** The reference is public, with an auth guide, pagination, sorting, rate limits, and per-endpoint parameters and schemas (api.doorloop.com/reference/*). Only 20 of 96 v1 operations include a worked response example (merged OpenAPI, `responses.200.content.*.example(s)`), and error bodies are undocumented. Field names and types also disagree with live data (see C2.2), so some flows still need trial and error.
-- **C4.2 Reliable machine-consumable integration path: partial.**
-  - OpenAPI 3.1 definitions are embedded in every reference page's Markdown (96 operations, 43 schemas once merged).
-  - The single spec URL the docs publish, https://api.doorloop.com/openapi/62bf5e83c9f2a70074e93684, returned HTTP 404, so the spec must be assembled from individual pages.
-  - The schemas need manual correction (C2.2).
-  - No official SDK exists. The open-api-31 page suggests generating your own.
-  - MCP: https://api.doorloop.com/mcp is a ReadMe-hosted docs MCP server. Its tools are **unverified: gated by vendor-issued ReadMe key; operator attempted access** (amendment log). ReadMe's platform toolset is centered on endpoint and spec lookup, with an `execute-request` passthrough. The tools DoorLoop has enabled could not be observed, so the server earns no credit.
-- **C4.3 AI-readable documentation: yes.** Every reference page is available as clean per-endpoint Markdown with the full OpenAPI fragment (`<page>.md`; all 103 v1 and 39 v2 pages retrieved), and each page's front matter declares `agentTools.projectIndex`. Limitation: the v1 `llms.txt` indexes only 2 pages, and `llms-full.txt` returns 404.
-- **C4.4 Kept current: partial.**
-  - Reference pages carry recent `updatedAt` stamps (for example, authentication 2026-09-24 and v2 authentication 2026-10-01), and v2 rolled out with a migration note.
-  - The ReadMe changelog module is disabled ("No Changelogs" / `changelog visibility: disabled`).
-  - The support "DoorLoop Updates" collection covers product releases, not API changes.
-  - Docs-vs-live drift (C2.2) shows the reference is not reliably updated when the API changes.
-- Score math: earned 2.5 of 4 applicable checks; unrounded fraction = 0.625; category points = 3.125/5 (displayed 3.1); verification coverage = 4/4 = 100%
-- What this means for you: AI coding tools can read DoorLoop's docs page by page in Markdown, which helps. But the downloadable spec link is broken, there are no SDKs, examples are sparse, and there is no API changelog. Expect to correct some field names and types by hand, and to find changes by testing rather than reading release notes.
+**What this means for you:** reading and paging through data is predictable, and limits and request ids are visible. The risks are on the write side. The published documentation shows:
+- nothing to stop a retried payment from posting twice
+- nothing to stop two tools from silently overwriting each other's changes
+- error codes that aren't reliably machine-readable
 
-## Category 5: Accessibility and Cost: 15.0/15
-- **C5.1 Self-serve API key: yes.** A company user creates keys in Settings → Company → "Zapier & API Keys" after an SMS identity code and acceptance of the API Terms. There is no sales call or approval step (support article 6457764; reference/authentication). The operator for this run provisioned their own key, and it worked live. Note: the www.doorloop.com/partner page says DoorLoop is "selective about who gets access", and v2 OAuth apps must be registered by contacting DoorLoop. These describe partner and third-party app access, not an operator's own key (see disagreements).
-- **C5.3 Not commercially gated: yes.** The base plan, "DoorLoop One", lists "Unlimited users, unlimited document storage and full API access", and the pricing FAQ states that "Everything that used to sit behind Premium, including… the API… is in DoorLoop One" (www.doorloop.com/pricing). The FAQ also says "Existing plans and prices stay as they are", so legacy Starter or Pro customers may still lack access, as the support article 6457764 Zapier note indicates.
-- Score math: earned 2.0 of 2 applicable checks; unrounded fraction = 1.0; category points = 15.000/15 (displayed 15.0); verification coverage = 2/2 = 100%
-- What this means for you: on any current plan, you can generate your own API key in settings today, with no sales call or upgrade. If you are on a legacy Starter or Pro plan, confirm that your plan includes the API.
+## Category 3: Access Control and Safe Automation (placement)
+- **C3.1 Read-only credentials: no.** Only the account owner and Full Access users can create keys, and key creation asks only for a name. [Documented S15, S16, S20] No read-only key option is documented. The MCP server's read scopes are credited under C3.6, where the MCP rule assigns them.
+- **C3.2 Scoped credentials: partial.** Each token "is assigned an access role" that limits it to some endpoints. [Documented S03] This is role-based only, and the help center shows no way to choose a narrower role for a key. [S15, S20]
+- **C3.3 Multiple keys: yes.** Multiple named keys, one per tool. [Documented S15, S16]
+- **C3.4 Rotation and revocation: yes.** Self-serve "Revoke key" takes effect immediately, and you can create replacement keys. [Documented S15, S19]
+- **C3.5 Test environment: no.** No sandbox, test mode or test account. Only a Production server is listed. [Documented S08, S11, §5]
+- **C3.6 Delegated access: yes.**
+  - The hosted official MCP server uses OAuth 2.0 (authorization code with PKCE) with 22 read/write scopes. The operator signs in and approves permissions instead of pasting a key. [Documented S17, S31; Live-tested T7a, T7b]
+  - The grant lasts 30 days and can be disconnected. [S17]
+  - Caveat: no DoorLoop-side revocation endpoint is advertised. [S31]
 
-## Total
-- Raw: 36.08 / 50 (7.5000 + 5.4545 + 5.0000 + 3.1250 + 15.0000 = 36.0795)
-- Normalized before rounding: 72.16 / 100
-- Published numeric score: **72 / 100**
-- Letter grade: **C-**
-- Evidence tier: baseline verified. Write checks C1.2, C1.3, and C2.4 were documentation-graded, plus C2.9.
-- Overall verification coverage: 25/25 applicable checks = 100%. Gate passed: no category is Unable to verify, coverage is at least 80%, and steps 1–5 are complete.
-- Partial-result flag: **yes**.
-  - The DoorLoop MCP server (https://api.doorloop.com/mcp) is unverified: gated by vendor-issued ReadMe key; operator attempted access. Only DoorLoop can issue the needed `x-readme-auth` ReadMe key. If DoorLoop supplies one and the enabled tools prove to cover core operations, C4.2 could move from partial to yes: +0.625 raw, +1.25 normalized, 73/C.
-  - Write-path checks would move to observed evidence with a sandbox or operator-authorized controlled-live fixtures.
-- Unresolved evaluator disagreements:
-  - C5.1 (yes vs. partial). The partner page's "selective" language could be read as approval sometimes being required. Effect: −3.75 raw, −7.5 normalized, giving 65/D.
-  - C2.2 (partial vs. no). The spec-vs-live type mismatches touch core lease and task fields. Effect: −0.45 raw, −0.9 normalized, giving 71/C-.
-  - C4.3 (yes vs. partial). The llms.txt index lists only 2 pages. Effect: −0.625 raw, −1.25 normalized, giving 71/C-.
-  - C3.1/C3.2 (yes vs. partial). Scoped and read-only credentials require DoorLoop-registered v2 apps. Effect: −1.25 raw each, −2.5 normalized each.
+Checks earned: **3.5 of 6**. Verification coverage = 6/6 = 100%.
+
+**What this means for you:** you can give each tool its own key and kill it instantly. You can also connect Claude or ChatGPT through DoorLoop's own sign-in without sharing a key.
+
+The published documentation shows no way to make a read-only key, and there's no sandbox. Every key effectively carries a Full Access user's power over live data, and you test against live data.
+
+## Category 4: Documentation and AI-Agent Readiness (placement)
+- **C4.1 Complete self-serve reference: partial.** [Documented S03–S09, S12]
+  - Present: all 99 operations are documented with authentication and parameters, plus auto-generated code snippets and a "Try It!" console.
+  - Missing:
+    - Only 9 of 52 write operations have a request example, and 6 have a success-response example.
+    - One page is mislabeled ("Delete a Lease Credit" on the lease-charge delete). [S10]
+    - The help center suggests using browser developer tools to find unlisted endpoints. [S14]
+- **C4.2 Machine-consumable path: partial.** (Resolved; see Grading runs.)
+  - The single OpenAPI spec URL returns 404 [S07, §3], and OpenAPI exists only as per-page fragments [S08].
+  - There is no official SDK. [§2]
+  - The official MCP server can write, but its documented writes do not include posting ledger charges and payments or creating active leases. [S17, S18]
+- **C4.3 AI-readable documentation: yes.** Per-endpoint Markdown, with each operation's full definition, is served for 127 of 129 reference pages, with a "Copy Page" button and an AI-agent index pointer. [Documented §3, S08, S12] Limitation: `llms.txt` lists only 5 pages. [S01]
+- **C4.4 Kept current: partial.** There is no API changelog, and ReadMe's Changelog section is disabled. [§3] The only currency signals:
+  - Reference page dates (2025-09 through 2026-12-01). [S09]
+  - Help articles on the key-expiry change. [S14, S15]
+  - Product release notes, which contain no API entries. [S29]
+- **AI agent path:**
+  - Official MCP (read-write), hosted at `https://app.doorloop.com/mcp` with OAuth. [S17, S18, S31, T7b]
+  - Per-page OpenAPI 3.1 fragments; the single spec URL returns 404.
+  - No SDK.
+  - MCP standard version checked: not determinable, because the server requires an OAuth sign-in and no first-party page states it. [§3]
+
+Checks earned: **2.5 of 4**. Verification coverage = 4/4 = 100%.
+
+**What this means for you:** an AI coding tool can read every endpoint as Markdown, and an AI assistant can work in DoorLoop through the official connector. The weak spots:
+- the one-file spec download is broken
+- there are no SDKs
+- write examples are thin
+- API changes aren't announced anywhere
+
+## Category 5: Accessibility and Cost (gate 1)
+- **C5.1 Self-serve API key: yes.**
+  - The owner or a Full Access user creates keys under Settings → Company → Zapier & API Keys, after a 6-digit phone code and accepting the API Terms. There is no ticket, sales call or approval step. [Documented S15, S16]
+  - The partner page's "apply" process [S23] is for software partners, not operators.
+- **C5.2 Not commercially gated: yes.**
+  - "API access and Zapier" is checked on all three plans, and DoorLoop One includes "full API access". [Documented S24]
+  - The API is provided at no additional charge. [S26 §11]
+  - The MCP article states no plan restriction. [S17]
+  - Not counted as gating:
+    - S16's "active merchant account" condition, because no cost or tier is evidenced.
+    - Business verification for AI connections, which is identity verification.
+  - See the sensitivity note under Grading runs.
+
+Gate 1 allows: **A** (both checks yes). Verification coverage = 2/2 = 100%.
+
+**What this means for you:** on any current DoorLoop plan, with an active merchant account, you can create a key yourself today at no extra charge. Keys expire every 90 days, so plan to replace them.
+
+## Grade
+- **Gate 1, open access:** allows A (C5.1 yes, C5.2 yes)
+- **Gate 2, documented capability:** allows B
+  - Capability coverage 70.29%: at least 60% but under 85%.
+  - Write coverage 75.0%; C1.4 partial; no critical item at 0.
+- **Letter from the gates:** B. Binding gate: **gate 2**.
+- **Placement share:** 13.0 of 21 Category 2–4 checks = **61.90%** (Category 2: 7.0/11; Category 3: 3.5/6; Category 4: 2.5/4)
+- **Score math** (computed in code): 80 + round(9 × 0.619048) = 80 + round(5.571) = **86 (B)**
+- **Official MCP server (one-step bump):** yes. A DoorLoop-hosted connector at `https://app.doorloop.com/mcp` that reads and writes account data. [S17, S18, S31, T7b] After the step: **87 (B+)**.
+- **Published numeric score: 87 / 100**
+- **Letter grade: B+**
+- **Evidence tier:** baseline verified
+- **Overall verification coverage:** 27/27 = 100%. The gate passes: no group is Unable to verify, unverified checklist weight is 0%, and overall coverage is at least 80%.
+- **Partial-result flag:** no
+- **Unresolved evaluator disagreements:** none. All three runs scored 87 (B+). The four check-level differences were resolved against the evidence, and no alternate mark changes the published score.
+
+## Good for / Not built for
+- **Good for:**
+  - syncing properties, units, leases, tenants, owners, vendors and rent ledgers into your own tools
+  - posting charges, credits and payments, and recording returned payments
+  - creating full leases and running move-ins and move-outs
+  - managing bills, work orders, files and notes
+  - letting an AI assistant work in DoorLoop under your own sign-in through the official connector
+- **Not built for**, per the published documentation:
+  - creating properties or units, or editing leases
+  - journal entries or bank reconciliation
+  - rental applicants
+  - deposit refunds and owner statements or distributions
+  - webhooks
+  - a sandbox
+  - read-only keys
 
 ## Bottom line for a property manager
-You can generate a DoorLoop API key yourself on any current plan and build working tools today: rent-roll and delinquency dashboards, lease and tenant syncs, posting charges and payments, recording returned payments, and creating or updating work orders. All of it runs on plain, documented REST with published rate limits and a status page. The biggest strength is easy, ungated access plus scoped OAuth (v2) for safely connecting apps or AI agents. The biggest limitations are that DoorLoop never pushes changes to you, and that the API has gaps an operator will notice:
-- No webhooks.
-- No property or unit creation.
-- No lease edits or renewals.
-- No reconciliation or journal entries.
-- No protection against duplicate payments when a request is retried.
+DoorLoop's API comes free with every plan, you set it up yourself, and it covers the daily core of running rentals: leases, tenants, rent ledgers, bills, owners, vendors and work orders. Its biggest strength is the leasing ledger. You can create a full lease, post and reverse charges and payments, record bounced payments, and move tenants out, all with predictable paging and visible limits.
 
-DoorLoop is property-management software, not a bank. Payments run through Stripe and bank feeds through Plaid. The API does not document trust or escrow reconciliation workflows, so trust-accounting compliance still rests on your own bank accounts and processes.
+Its biggest limitation is the accounting back office. The published documentation shows no way to:
+- post journal entries or reconcile bank accounts
+- refund deposits or produce owner statements or distributions
+- get webhooks
+- prevent duplicate posts when a request is retried
+- make a read-only key or test in a sandbox
+
+DoorLoop is property management software, not a bank. Payment processing comes from third-party institutions under its RapidRent and merchant-account terms. Trust-accounting work like reconciliation and owner distributions still happens inside the DoorLoop app, not through the API. The official MCP connector, which lets an AI assistant work in your account under your own login and permissions, is what lifts the grade from B to B+.

@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" media="print" onload="this.media='all'" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
 <link rel="stylesheet" href="/styles.css?v=32" />
-<link rel="stylesheet" href="/api-grader/report.css?v=25" />
+<link rel="stylesheet" href="/api-grader/report.css?v=33" />
 <style>
   .grade{ display:inline-flex; align-items:center; justify-content:center; min-width:44px;
           padding:5px 10px; border-radius:8px; font-weight:800; font-size:14px;
@@ -91,7 +91,7 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
 
 <div class="pre-bar">
   <div class="wrap">
-    <p><span class="pre-tag">Regrading in progress</span>These are <b>preview scores</b>, not final grades. Every platform is being <a class="pre-jump" href="/api-grader/#what-gets-graded"><b>regraded under methodology v1.2</b></a> for the December update. <a href="#correct">Found a factual error?</a></p>
+    <p>These are <b>final scores</b>, <a class="pre-jump" href="/api-grader/#what-gets-graded"><b>regraded under methodology v1.2</b></a><a class="kept-star" href="/api-grader/#kept-grades" aria-label="Footnote: four grades were kept from methodology v1.1" style="text-decoration:none;font-weight:700;">*</a>. The next regrade is planned for summer 2027. <a href="#correct">Found a factual error?</a></p>
   </div>
 </div>
 
@@ -100,7 +100,7 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
   <section class="band tight">
     <div class="wrap">
       <a class="rc-back" href="/api-grader/#results">&larr; All platforms</a>
-      <p class="rc-eyebrow">API Report Card &middot; PM Software &middot; Methodology v1.1</p>
+      <p class="rc-eyebrow">API Report Card &middot; PM Software &middot; Methodology v1.2</p>
       <h1 class="rc-title">Rentec Direct</h1>
 
       <div class="rc-slab">
@@ -113,11 +113,11 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
           <div class="raw">Not yet graded</div>
         </div>
         <div class="rc-meta">
-          <div><div class="k">Preliminary grade</div><div class="v">&ndash;</div></div>
+          <div><div class="k">Grade</div><div class="v">&ndash;</div></div>
           <div><div class="k">Date run</div><div class="v">&ndash;</div></div>
           <div><div class="k">Evidence tier</div><div class="v">&ndash;</div></div>
-          <div><div class="k">Methodology</div><div class="v">v1.1</div></div>
-          <div><div class="k">Checks</div><div class="v">27 when run</div></div>
+          <div><div class="k">Methodology</div><div class="v">v1.2</div></div>
+          <div><div class="k">Checks</div><div class="v">28</div></div>
           <div><div class="k">Category</div><div class="v">PM Software</div></div>
         </div>
       </div>
@@ -132,36 +132,8 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
   <section class="band tight wash">
     <div class="wrap">
       <h2 class="h-lead">What Rentec Direct will be graded on.</h2>
-      <p class="sub" style="margin:10px 0 22px;">The same five categories, the same 27 checks, the same weighting as every platform on the board. Nothing is tuned per vendor.</p>
-      <div class="rc-where">
-        <div class="rc-cats">
-          <div class="rc-cat is-pending"><div class="rc-cat-top"><div><div class="n">Category 1</div><h3>Functional Coverage</h3></div><div class="p"><span class="pend-pts">&ndash;</span><i> / 15</i></div></div><div class="rc-bar"><span style="width:0"></span></div></div>
-        <div class="rc-cat is-pending"><div class="rc-cat-top"><div><div class="n">Category 2</div><h3>Design &amp; Reliability</h3></div><div class="p"><span class="pend-pts">&ndash;</span><i> / 10</i></div></div><div class="rc-bar"><span style="width:0"></span></div></div>
-        <div class="rc-cat is-pending"><div class="rc-cat-top"><div><div class="n">Category 3</div><h3>Access Control</h3></div><div class="p"><span class="pend-pts">&ndash;</span><i> / 5</i></div></div><div class="rc-bar"><span style="width:0"></span></div></div>
-        <div class="rc-cat is-pending"><div class="rc-cat-top"><div><div class="n">Category 4</div><h3>Docs &amp; AI-Ready</h3></div><div class="p"><span class="pend-pts">&ndash;</span><i> / 5</i></div></div><div class="rc-bar"><span style="width:0"></span></div></div>
-        <div class="rc-cat is-pending"><div class="rc-cat-top"><div><div class="n">Category 5</div><h3>Access &amp; Cost</h3></div><div class="p"><span class="pend-pts">&ndash;</span><i> / 15</i></div></div><div class="rc-bar"><span style="width:0"></span></div></div>
-        </div>
-        <div class="rc-rule" aria-hidden="true"></div>
-        <div class="rc-scale">
-          <h3>Letter grades are absolute, never curved.</h3>
-          <p>The same numeric bands apply to every platform. Nothing here is scored relative to the rest of the board.</p>
-          <div class="rc-bands" aria-label="Letter grade bands">
-        <div class="rc-band b-a"><span class="g">A+</span><span class="r">97-100</span></div>
-        <div class="rc-band b-a"><span class="g">A</span><span class="r">93-96</span></div>
-        <div class="rc-band b-a"><span class="g">A&minus;</span><span class="r">90-92</span></div>
-        <div class="rc-band b-b"><span class="g">B+</span><span class="r">87-89</span></div>
-        <div class="rc-band b-b"><span class="g">B</span><span class="r">83-86</span></div>
-        <div class="rc-band b-b"><span class="g">B&minus;</span><span class="r">80-82</span></div>
-        <div class="rc-band b-c"><span class="g">C+</span><span class="r">77-79</span></div>
-        <div class="rc-band b-c"><span class="g">C</span><span class="r">73-76</span></div>
-        <div class="rc-band b-c"><span class="g">C&minus;</span><span class="r">70-72</span></div>
-        <div class="rc-band b-d"><span class="g">D+</span><span class="r">67-69</span></div>
-        <div class="rc-band b-d"><span class="g">D</span><span class="r">63-66</span></div>
-        <div class="rc-band b-d"><span class="g">D&minus;</span><span class="r">60-62</span></div>
-        <div class="rc-band b-f f"><span class="g">F</span><span class="r">below 60</span></div>
-        </div>
-        </div>
-      </div>
+      <p class="sub" style="margin:10px 0 0;max-width:70ch;">The same grading file as every platform on the board, methodology v1.2. Two gates set the letter: open access (can you get a key, and does API access cost extra) and documented coverage (how much of the work a platform like this one does is available through the API). Twenty-two design, access-control, and documentation checks set the score inside that letter, and an official MCP server adds one step. Nothing is tuned per vendor, and grades are never curved against the rest of the board.</p>
+      <p class="sub" style="margin:14px 0 0;"><a href="/api-grader/#what-gets-graded">How v1.2 grades</a> &middot; <a href="/files/methodology-v1.2.md" download>Download the methodology (v1.2)</a></p>
     </div>
   </section>
 

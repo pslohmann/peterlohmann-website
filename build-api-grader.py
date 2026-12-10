@@ -11,9 +11,16 @@ WHY THIS EXISTS
     truth: edit DATA below, run `python3 build-api-grader.py`, and both are
     rewritten from the same numbers.
 
-TO ADD A NEW GRADED COMPANY
+TO PUBLISH A PLATFORM REGRADED UNDER METHODOLOGY v1.2 (the current method)
+    Drop its JSON in data/api-grader-v12/<slug>.json (format: SCHEMA.md in that
+    folder) and re-run this script. It checks the v1.2 math (check_math_v12),
+    copies the report Markdown to api-grader/reports/<slug>.md, and rebuilds the
+    table row, the platform page (build_v12_page), the share card and the SEO.
+    The platform's old v1.1 RESULTS entry, if any, stays below as history.
+
+TO ADD A v1.1 GRADED COMPANY (older method, kept for platforms not yet regraded)
     Find it in CATEGORIES (the name must match exactly), then add an entry to
-    RESULTS keyed by that same name. Re-run this script. That is the whole job.
+    RESULTS keyed by that same name. Re-run this script.
 
     Each RESULTS entry needs:
       score / grade   the published 0-100 number and its letter
@@ -56,16 +63,25 @@ CAT_LABELS = [
 CATEGORIES = [
     ("pm-software",  "PM Software",
         ["AppFolio", "Buildium", "Rentvine", "Propertyware", "Rent Manager",
-         "DoorLoop", "Revela", "Rentec Direct", "Yardi Breeze", "Magic Door"]),
+         "DoorLoop", "Revela", "Rentec Direct", "Yardi Breeze", "Magic Door",
+         "TurboTenant"]),
+    # Split into "Showings & Leasing" and "Applications & Tenant Screening" on Dec 8,
+    # then recombined the same day (Peter didn't like the split). Removed Dec 8:
+    # KeyPleaz, RenterVibe, Rentler, Rentable, ShowingHero, CodeBox, LetHub,
+    # TransUnion SmartMove, AmRent, PetScreening, OurPetPolicy, Zillow, and
+    # Apartments.com (Andrew and Peter).
     ("listings",     "Listings, Applications &amp; Tenant Screening",
         ["Boom", "ShowMojo", "Tenant Turner", "RentEngine", "Rently",
-         "Showdigs", "RentSpree", "Rent Butter", "AmRent", "Leasey.AI"]),
+         "Showdigs", "RentSpree", "Rent Butter", "Leasey.AI", "Nolan",
+         "Findigs"]),
     ("workflow",     "Workflow &amp; CRM",
-        ["LeadSimple", "Aptly", "Process Street", "Follow Up Boss", "Monday.com"]),
+        ["LeadSimple", "Aptly", "Process Street", "Follow Up Boss", "Monday.com", "Justa CRM",
+         "BrickwiseAI"]),
     ("maintenance",  "Maintenance",
-        ["Property Meld", "Vendoroo", "Mason", "Latchel", "FixGrid"]),
+        ["Property Meld", "Vendoroo", "Mason", "Latchel", "FixGrid", "Lula"]),
     ("banks",        "Banks",
-        ["Column", "Columbia Bank"]),
+        ["Column", "Columbia Bank", "Enterprise Bank", "Live Oak Bank", "Baselane"]),
+    # Removed Dec 9 (Andrew): microPM, LDGR Systems, and Rentive (no-API rows).
     ("accounting",   "Corporate Accounting",
         ["Xero", "QuickBooks Online"]),
     ("phone",        "Phone",
@@ -74,13 +90,77 @@ CATEGORIES = [
 
 # Platforms with no API to grade at all. The row says so across the score columns
 # rather than showing dashes, which would imply "not graded yet".
-NO_API = set()          # e.g. {"Some Bank"} for a platform with no API to grade at all
+# Preview only (Peter, Dec 2026: "mark them as No API/MCP with a grade of N/A and put
+# them at the bottom of each list ... not to release it yet"). From the Dec 7 CRM audit
+# (API Report Card Review/no-api-audit-2026-12-07.md, group A, approved by Andrew).
+NO_API = {
+    "TurboTenant",
+    "Findigs",
+    "BrickwiseAI",
+    "Lula",
+    "Enterprise Bank", "Live Oak Bank", "Baselane",
+}
+# No-API rows are alphabetical within their category, except these, which go first
+# (Andrew, 2026-12-09: Enterprise Bank to the top of the banks' no-API rows).
+NO_API_FIRST = {"Enterprise Bank"}
+
+# Honored grades (Andrew, 2026-12-10). Platforms whose grade dropped under methodology
+# v1.2 keep the grade the live site showed under v1.1, as a show of good faith: vendors
+# weren't told in advance that the new methodology could lower a grade. The board, the
+# grade box, the share card, and the SEO data show the honored grade. Everything else on
+# the page (gates, checks, checklist, runs, the report) stays the v1.2 grading, and a note
+# at the bottom of the company page (and only there) explains it. Keys must match
+# CATEGORIES exactly. Values: the live v1.1 score and letter as of Dec 9, 2026.
+HONORED = {
+    "LeadSimple":  (87, "B+"),
+    "Buildium":    (78, "C+"),
+    "RingCentral": (93, "A"),
+    "SimpleVOIP":  (67, "D+"),
+}
+# Summary paragraphs that state the v1.2 score, reworded for the honored page so the
+# top of the page doesn't contradict the grade box.
+HONORED_BOTTOM = {
+    "RingCentral": (
+        "RingCentral's API lets you build almost anything you would want on top of your "
+        "phone system: automated texts, call and voicemail logging into your PMS or CRM, "
+        "contact sync, opt-out tracking, and user and number administration. Its biggest "
+        "strength is safe access control, with read-only or narrowly scoped keys you create "
+        "and revoke yourself. Its biggest limitations are reliability details: the published "
+        "documentation shows no way to stop a retried request from sending the same text twice "
+        "and no overwrite protection, webhooks are unsigned with no documented retries, and IDs "
+        "switch between numbers and text. Under methodology v1.2 the gates hold it at a B before "
+        "the MCP step because the test sandbox and high-volume texting cost extra and some admin "
+        "permissions need RingCentral's approval, not because the API is hard to reach."),
+}
+
+
+def kept_footnote_html():
+    """The footnote at the very bottom of the main page that the top bar's asterisk
+    points to (Andrew, 2026-12-10)."""
+    names = sorted(HONORED, key=str.lower)
+    words = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
+    lst = (names[0] if len(names) == 1 else
+           ", ".join(names[:-1]) + (", and " if len(names) > 2 else " and ") + names[-1])
+    verb = "grade was" if len(names) == 1 else "grades were"
+    return (f'<p class="sub" id="kept-grades" style="margin:0;font-size:14px;">'
+            f'*{words.get(len(names), str(len(names)))} {verb} kept from methodology v1.1: '
+            f'{lst}.</p>')
+
+
+def honored_note(co, d):
+    """The note at the bottom of an honored platform's page."""
+    hs, hg = HONORED[co]
+    return (f'<strong>A note on this grade:</strong> Under methodology v1.2, {co}&rsquo;s API '
+            f'scored {d["score"]} ({d["grade"]}), lower than the {hs} ({hg}) it earned under '
+            f'methodology v1.1. For companies whose grade dropped with the new methodology, I kept '
+            f'their original grade as a show of good faith, and to thank them for taking part in '
+            f'good faith. The checks and details on this page show the v1.2 grading.')
 
 # Platforms we cannot grade until an operator who uses one runs the file against
 # their own account. Distinct from "scoring in progress", which means the run is
 # under way: these are waiting on a customer, and saying so is how we get one.
 LOOKING = {"Revela", "Rentec Direct", "Yardi Breeze",
-           "RentSpree", "Rent Butter", "AmRent", "8x8", "Columbia Bank"}
+           "RentSpree", "Rent Butter", "Columbia Bank"}
 
 GUIDE_URL = "/api-grader-guide"
 
@@ -95,29 +175,6 @@ PILL_LABELS = {
 # THE RESULTS. Only companies that have actually been graded appear here.
 # ---------------------------------------------------------------------------
 RESULTS = {
-
-# Leasey.AI (Andrew, 2026-11-18): the ONE platform shown with its methodology v1.2 grade while the
-# rest of the board is back on v1.1. Its v1.2 results are converted onto the v1.1 columns for display
-# only: coverage 89.7% of 15, design 9.0/12 checks of 10, access control
-# 4.5/6 of 5, docs 4.0/4 of 5, and Gate 1 (free, self-serve key) = full 15. The
-# score and letter are its real v1.2 grade, so the points do not add up to it the way other rows do;
-# a note under the table says so. Its page, report and share card are the v1.2 ones (KEEP_AS_IS).
-"Leasey.AI": {
-  "v12": True,
-  "score": 95, "grade": "A",
-  "meta": {"run": "Nov 17, 2026", "method": "1.2", "model": "Claude Opus 5.5 (high effort)", "tier": "Baseline verified", "raw": "v1.2"},
-  "note": "Graded under methodology v1.2. Category points are converted onto the v1.1 columns for display.",
-  "cats": [
-    (13.5, 15, "v1.2: capability coverage 89.7% of the listings and showings checklist."),
-    (7.5, 10, "v1.2: 9.0 of 12 design and reliability checks."),
-    (3.8, 5, "v1.2: 4.5 of 6 access control checks."),
-    (5.0, 5, "v1.2: 4.0 of 4 documentation checks."),
-    (15.0, 15, "v1.2: Gate 1 allows an A (API included on every plan, self-serve keys)."),
-  ],
-  "strengths": ["API, webhooks, and sandbox included on every plan, with no usage cap", "Create, update, and publish listings to marketplaces by API", "Book, reschedule, confirm, or cancel showings, including from voice or chat agents", "Pull and update leads, and move applicants through stages", "Read-only and area-limited keys you create and revoke yourself", "Clear error codes and a request ID on every response", "Safe retries: an idempotency key works on every write", "Full exports and incremental sync with <code>updated_since</code>", "Signed, retried webhooks for listings, new leads, and application changes", "Full guide, OpenAPI file, and <code>llms-full.txt</code> for AI coding tools"],
-  "watch": ["The published documentation shows no way to set showing availability by API", "The published documentation shows no team management beyond assigning members to units", "The published documentation shows no endpoint for lead message threads", "The published documentation shows no lockbox or access-code features", "No documented webhook for showing changes, so you poll the showings report", "Some older fields send numbers as text, and money is a plain decimal", "The published documentation shows no guard against two systems overwriting edits", "Sandbox access goes through your Leasey contact, not self-serve", "The published documentation shows no OAuth sign-in, so apps need a pasted key", "The terms let Leasey change the service without prior notice"],
-  "bottom": "Leasey.AI earns a 95 (A), close to the 96 ceiling for a vendor without an official MCP server. A property manager can build their own tools on it to put units on rental marketplaces, bring in leads, and let an AI agent book and manage showings. The API comes with every plan, keys can be made read-only or limited to certain areas and revoked without calling support, and the docs are complete enough for an AI coding tool to work from directly. The limits: the published documentation shows no way to set showing availability, manage users, sign in through OAuth, or stop two systems from overwriting the same record, and no webhook fires when a showing changes. Getting a sandbox also means going through your Leasey contact.",
-},
 
 "AppFolio": {
   "score": 48, "grade": "F",
@@ -3081,6 +3138,74 @@ RESULTS = {
 
 
 # ---------------------------------------------------------------------------
+# METHODOLOGY v1.2 PLATFORMS (added 2026-11-17)
+#
+# A platform regraded under v1.2 has one JSON file in data/api-grader-v12/
+# (format: data/api-grader-v12/SCHEMA.md). If the file exists, the platform is
+# shown from it: its row on /api-grader/, its own page, its share card and its
+# SEO. Its old v1.1 entry in RESULTS above stays as history and is not shown.
+# To publish the next regraded platform, drop its JSON in that folder and rerun
+# this script (it also copies the report Markdown, see publish_v12_reports()).
+# ---------------------------------------------------------------------------
+V12_DIR = HERE / "data" / "api-grader-v12"
+
+
+def load_v12():
+    """Every data/api-grader-v12/*.json, keyed by platform name."""
+    out = {}
+    names = {co for _, _, cos in CATEGORIES for co in cos}
+    for p in sorted(V12_DIR.glob("*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError as e:
+            raise SystemExit(f"{p.name}: not valid JSON ({e})")
+        for k in ("name", "slug", "score", "grade", "pre_mcp", "meta", "gate1", "gate2",
+                  "letter", "binding_gate", "placement", "mcp", "reads", "checklist",
+                  "checks", "runs", "strengths", "watch", "bottom"):
+            if k not in d:
+                raise SystemExit(f"{p.name}: missing the field \"{k}\" (see SCHEMA.md)")
+        if d["name"] not in names:
+            raise SystemExit(f"{p.name}: \"{d['name']}\" is not a company in CATEGORIES "
+                             f"(the name must match exactly)")
+        if d["slug"] != slug(d["name"]) or p.stem != d["slug"]:
+            raise SystemExit(f"{p.name}: slug should be \"{slug(d['name'])}\" and the file "
+                             f"should be named {slug(d['name'])}.json")
+        out[d["name"]] = d
+    return out
+
+
+FINAL_V12 = True
+
+# Withheld with no provisional number at all (too much unverified to compute one).
+# Shown as a placeholder row with the "Grade withheld" tag and this reason.
+WITHHELD_NO_GRADE = {}   # Rent Manager now shows its provisional 77 C+ (Andrew, 2026-11-30)
+
+
+def shown_results():
+    """What the board actually shows: the v1.1 RESULTS entries, with every platform
+    that has a v1.2 file replaced by (or, if new, added from) that file. Each v1.2
+    entry carries the whole JSON under "v12"."""
+    # Finalized v1.2 board (Andrew, 2026-11-30): v1.1 grades are no longer shown.
+    # A platform without a v1.2 grade is a placeholder row until its run lands.
+    shown = {} if FINAL_V12 else {co: r for co, r in RESULTS.items() if co not in V12}
+    for co, d in V12.items():
+        sc, gr = HONORED.get(co, (d["score"], d["grade"]))
+        shown[co] = {"score": sc, "grade": gr, "meta": d["meta"],
+                     "strengths": d["strengths"], "watch": d["watch"],
+                     "bottom": HONORED_BOTTOM.get(co, d["bottom"]), "v12": d,
+                     "honored": co in HONORED}
+    return shown
+
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+V12 = load_v12()
+SHOWN = shown_results()
+
+
+# ---------------------------------------------------------------------------
 # Rendering
 # ---------------------------------------------------------------------------
 
@@ -3102,12 +3227,197 @@ def tier(points, maximum):
 def grade_class(g):
     return "grade-" + g[0].lower() if g else "grade-none"
 
-def slug(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-
 def fmt_pts(v):
     """15.0 -> 15, 7.5 -> 7.5. Keeps the table from reading like a spreadsheet."""
     return str(int(v)) if float(v) == int(v) else str(v)
+
+
+# ---- The five result columns ------------------------------------------------
+# Same order as "What gets graded" on /api-grader/ (Andrew, 2026-11-17):
+#   1 Gates (coverage + cost)  2 Design & Reliability  3 Access Control
+#   4 Docs & AI-Ready          5 Official MCP
+# v1.2 platforms show gate results and checks earned; v1.1 platforms show their
+# old points. Every cell names its own unit, so points and checks never mix.
+TABLE_COLS = [
+    ("Base grade", "lower of access and coverage"),
+    ("Design &amp; Reliability", ""),
+    ("Access Control", ""),
+    ("Docs &amp; AI-Ready", ""),
+    ("Official MCP", ""),
+]
+# The "?" on the Base grade header (Andrew, 2026-11-17): a short plain-English
+# explanation of the v1.2 ladder. Same tooltip mechanics as the Score header's "i".
+BASE_TIP = ('<button class="info info-q info-left" type="button" '
+            'aria-label="How the base grade works. Methodology v1.2: two gates set the base '
+            'grade, and the lower one wins. Access and coverage each allow a highest letter. '
+            'The other three columns set the score inside that letter, and an official MCP '
+            'server adds one step.">'
+            '<span aria-hidden="true">?</span>'
+            # Real HTML (not a data-tip string) so it can carry bold labels and line
+            # breaks; shown on hover or focus by report.css (.tip-pop).
+            '<span class="tip-pop" aria-hidden="true">'
+            '<span class="tp-l"><b>Methodology v1.2:</b> two gates set the base grade, and the '
+            'lower one wins.</span>'
+            '<span class="tp-l"><b>Access:</b> free with a self-serve key allows an A, partly '
+            'paid a B, a paid add-on or sales call a C.</span>'
+            '<span class="tp-l"><b>Coverage:</b> how much of the product type&#x27;s checklist '
+            'the API documents. 85% or more for an A (an A also needs change alerts, like '
+            'webhooks or a changed-since filter, plus most write actions), 60% a B, 35% a C, '
+            'below that a D.</span>'
+            '<span class="tp-l">The other three columns then set the score inside that letter, '
+            'and an official MCP server adds one step.</span>'
+            '<span class="tp-l tp-muted">Rows not yet regraded show their v1.1 points instead. '
+            'Full diagram under See the grading ladder, below.</span>'
+            '</span></button>')
+V12_GROUP_KEYS = [("c2", "Design &amp; Reliability"), ("c3", "Access Control"),
+                  ("c4", "Docs &amp; AI-Ready")]
+# v1.1 RESULTS "cats" order: 0 Functional Coverage, 1 Design, 2 Access Control,
+# 3 Docs, 4 Access & Cost.
+
+
+def letter_tier(g):
+    """Colour for a letter from the gates: A and B blue, C orange, D red."""
+    return {"A": "hi", "B": "hi", "C": "mid"}.get((g or "D")[0], "lo")
+
+
+def fmt_pct(v):
+    """83.3 -> "83.3%", 100.0 -> "100%". One rule for every coverage figure."""
+    v = round(float(v), 1)
+    return (f"{v:.0f}%" if v == int(v) else f"{v:.1f}%")
+
+
+def mark_pct(mark):
+    """C1.1-C1.3 marks arrive as "87.0%", "100%" or "81.8%". Parse and reformat so
+    every page shows them the same way; anything else (e.g. "na") passes through."""
+    m = re.fullmatch(r"\s*([0-9]+(?:\.[0-9]+)?)\s*%?\s*", str(mark))
+    return fmt_pct(m.group(1)) if m else None
+
+
+def base_chip(d):
+    """The base grade (the letter the two gates allow) as an OUTLINED chip, so it
+    reads as a starting point next to the filled final-grade chip."""
+    return (f'<span class="grade grade-ol {grade_class(d["letter"])}" '
+            f'title="Base grade from the two gates">{d["letter"]}</span>')
+
+
+def gate2_reason(d):
+    """What actually set the gate 2 letter, for the table's "Coverage: X (...)" line
+    (Andrew, 2026-11-17). Methodology v1.2, gate 2: 85%+ coverage allows an A only
+    with write coverage (C1.2) at least 70% AND change alerts (C1.4) yes or partial;
+    any critical item at 0 caps it at B. When one of those conditions, not the
+    percentage, held the letter down, show that reason instead of a percentage that
+    would otherwise read as "99% = B". The exact figure stays on the platform page."""
+    g2 = d["gate2"]
+    pct = float(g2["coverage_pct"])
+    if FINAL_V12:
+        return f"{round(pct)}%"   # no "(no change alerts)"-style notes (Andrew, 2026-11-30)
+    by_pct = "A" if pct >= 85 else "B" if pct >= 60 else "C" if pct >= 35 else "D"
+    if g2["allows"] != by_pct and by_pct == "A":
+        if g2.get("critical_zero"):
+            return "missing a critical item"
+        if str(g2.get("c1_4", "")).lower() == "no":
+            return "no change alerts"
+        if float(g2.get("write_pct", 100)) < 70:
+            return "limited writes"
+    return f"{round(pct)}%"
+
+
+def gate_lines(d, sep):
+    """"Access: A" and "Coverage: B (83%)", access first (gate 1, gate 2). The gate
+    that set the letter is emphasized; when neither binds, both stay plain."""
+    b = d.get("binding_gate", "none")
+    acc = f'Access: {d["gate1"]["allows"]}'
+    # Keep the reason in one piece ("no change alerts"), so a narrow cell wraps it
+    # onto its own line after the letter instead of breaking mid-phrase.
+    cov = (f'Coverage: {d["gate2"]["allows"]} '
+           f'({gate2_reason(d).replace(" ", "&nbsp;")})')
+    acc = f'<b class="g-bind">{acc}</b>' if b in ("gate1", "both") else acc
+    cov = f'<b class="g-bind">{cov}</b>' if b in ("gate2", "both") else cov
+    return f'{acc}{sep}{cov}'
+
+
+def base_grade_html(d):
+    return (f'<span class="base-chip">{base_chip(d)}</span>'
+            f'<span class="g-lines">{gate_lines(d, "<br>")}</span>')
+
+
+MCP_CHECK = ('<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" '
+             'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+             '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')
+
+
+def mcp_html(d):
+    """The MCP column: a green check, with "+1 step B → B+" in small type under it,
+    or "No" (Andrew, 2026-12-08: less text, more of a visual cue)."""
+    if d["mcp"]["has"] and d["name"] in HONORED:
+        # Honored grade: keep the check, drop the v1.2 step line so it can't
+        # contradict the grade card in the same row.
+        return (f'<span class="mcp-yes" role="img" aria-label="Official MCP server">'
+                f'{MCP_CHECK}</span>')
+    if d["mcp"]["has"]:
+        pre, post = d["pre_mcp"]["grade"], d["grade"]
+        return (f'<span class="mcp-yes" role="img" aria-label="Official MCP server: '
+                f'plus one step, {pre} to {post}">{MCP_CHECK}</span>'
+                f'<span class="mcp-step">+1 step {pre}&rarr;{post}</span>')
+    return '<span class="cat-score none">No</span>'
+
+
+def table_cells(r):
+    """The five result cells (inner HTML) for one graded row, in TABLE_COLS order."""
+    d = r.get("v12")
+    if d:
+        out = [base_grade_html(d)]
+        for key, _ in V12_GROUP_KEYS:
+            earned, appl = d["placement"][key]
+            out.append(f'<span class="cat-score {tier(earned, appl) if appl else "none"}">'
+                       f'{fmt_pts(earned)}</span><span class="u">/ {appl} checks</span>')
+        out.append(mcp_html(d))
+        return out
+    c = r["cats"]
+    def pts(i, label=None):
+        p = c[i][0]
+        mx = CAT_LABELS[i][1]
+        lab = f'<span class="u-k">{label}</span>' if label else ""
+        return (f'{lab}<span class="cat-score {tier(p, mx)}">{fmt_pts(p)}</span>'
+                f'<span class="u">/ {mx} pts</span>')
+    return [
+        f'<span class="cell-2">{pts(4, "Access &amp; Cost")}</span>'
+        f'<span class="cell-2">{pts(0, "Coverage")}</span>',
+        pts(1), pts(2), pts(3),
+        '<span class="cell-na">Not scored in v1.1</span>',
+    ]
+
+
+def card_rows(r):
+    """The phone card's result rows, in the same order as the table columns."""
+    def row(label, value, bar=None, t="hi", sub=""):
+        b = (f'<span class="mc-bar"><b class="{t}" style="width:{bar:.0f}%"></b></span>'
+             if bar is not None else "")
+        if sub:
+            b += f'<span class="mc-sub">{sub}</span>'
+        return (f'<div class="mc-cat"><span class="mc-k">{label}</span>'
+                f'<span class="mc-v">{value}</span>{b}</div>')
+    d = r.get("v12")
+    out = []
+    if d:
+        out.append(row("Base grade", base_chip(d), sub=gate_lines(d, " &middot; ")))
+        for key, label in V12_GROUP_KEYS:
+            earned, appl = d["placement"][key]
+            pct = float(earned) / appl * 100 if appl else 0
+            t = tier(earned, appl) if appl else "lo"
+            out.append(row(label, f'<span class="cat-score {t}">{fmt_pts(earned)}</span>'
+                                  f'<i> / {appl} checks</i>', pct, t))
+        out.append(row("Official MCP", mcp_html(d)))
+        return "".join(out)
+    for i, label in ((4, "Access &amp; Cost"), (0, "Coverage"), (1, "Design &amp; Reliability"),
+                     (2, "Access Control"), (3, "Docs &amp; AI-Ready")):
+        p, mx = r["cats"][i][0], CAT_LABELS[i][1]
+        t = tier(p, mx)
+        out.append(row(label, f'<span class="cat-score {t}">{fmt_pts(p)}</span>'
+                              f'<i> / {mx} pts</i>',
+                       max(0.0, min(100.0, float(p) / mx * 100)), t))
+    out.append(row("Official MCP", '<span class="cell-na">Not scored in v1.1</span>'))
+    return "".join(out)
 
 
 def build_pills(prefix="cat", extra=" pills-desk"):
@@ -3126,11 +3436,13 @@ def order_by_grade(companies):
     on a customer, then anything with no API. Sorting by grade rather than
     alphabetically is the whole point of a ranking table."""
     def key(co):
-        r = RESULTS.get(co)
+        r = SHOWN.get(co)
         if r:
             return (0, -r["score"], co.lower())
+        if co in WITHHELD_NO_GRADE and not FINAL_V12:
+            return (0.5, 0, co.lower())
         if co in NO_API:
-            return (3, 0, co.lower())
+            return (3, 0 if co in NO_API_FIRST else 1, co.lower())
         if co in LOOKING:
             return (2, 0, co.lower())
         return (1, 0, co.lower())
@@ -3143,22 +3455,80 @@ def article(name):
     return "an" if name[:1].lower() in "aeiou8" else "a"
 
 
+# Platforms that already had a published grade before their v1.2 run, beyond the v1.1
+# entries in RESULTS. Leasey.AI is on the live board with its Nov 17 v1.2 grade.
+GRADED_BEFORE_EXTRA = {"Leasey.AI"}
+
+
+def graded_before(co):
+    """True if the platform had a published grade before this one, so its v1.2 page
+    says "Regraded"; a platform new to the board says "Graded" (Andrew, 2026-11-30)."""
+    return co in RESULTS or co in GRADED_BEFORE_EXTRA
+
+
+WITHHELD_PILL = '<span class="rg-wrap"><span class="rg-pill rg-prog"><i></i>Grade withheld</span></span>'
+
+
+def regrade_pill(r):
+    """Regrade status pill for a graded platform (Andrew, 2026-11-17). Driven by the
+    methodology version in its meta: anything graded before v1.2 shows the orange
+    "Regrading in progress" pill; a v1.2 (or later) grade shows green "Regraded".
+    Publishing a v1.2 report and setting meta "method" to "1.2" flips it."""
+    if FINAL_V12:
+        return ""   # finalized board: no status pills at all, withheld included (Andrew, 2026-11-30)
+    if (r.get("v12") or {}).get("withheld"):
+        return WITHHELD_PILL   # finalized board: no Regraded / Regrading pills (Andrew, 2026-11-30)
+    method = str((r.get("meta") or {}).get("method", "1.1"))
+    try:
+        done = tuple(int(x) for x in method.split(".")[:2]) >= (1, 2)
+    except ValueError:
+        done = False
+    if done:
+        # A platform new to the board under v1.2 (no v1.1 entry in RESULTS) was never
+        # graded before, so it says "Graded", not "Regraded" (Andrew, 2026-11-30).
+        word = "Regraded" if graded_before((r.get("v12") or {}).get("name")) else "Graded"
+        return f'<span class="rg-wrap"><span class="rg-pill rg-done"><i></i>{word}</span></span>'
+    return '<span class="rg-wrap"><span class="rg-pill rg-prog"><i></i>Regrading in progress</span></span>'
+
+
+def grade_card(co, r, flag=""):
+    """The left-hand grade card on each results row (Andrew, 2026-11-30): company
+    name, then the letter and score emphasised in the grade's colours, the same
+    look as the grade panel at the top of each platform page.
+
+    Slimmed the same day to save row height: no "Preliminary grade" label and no
+    Regraded/Graded pill (neither will matter once v1.2 is live), a bigger name,
+    and "Full report" on the same line as the letter and score. Only a status that
+    still means something is shown, as a small tag beside the name: "Grade
+    withheld" (dashed outline too) or, for a v1.1 row, "Regrading in progress"."""
+    d = r.get("v12") or {}
+    withheld = bool(d.get("withheld")) and not FINAL_V12
+    cls = grade_letter_class(r["grade"]) + (" is-withheld" if withheld else "")
+    tag = regrade_pill(r) if (withheld or not d) else ""
+    return (f'<a class="gcard {cls}" href="{slug(co)}.html">'
+            f'<span class="gc-top"><span class="gc-name">{co}{flag}</span>{tag}</span>'
+            f'<span class="gc-row"><span class="gc-letter">{r["grade"]}</span>'
+            f'<span class="gc-num">{r["score"]}<i>/100</i></span>'
+            f'<span class="co-hint">Full report &rarr;</span></span></a>')
+
+
 def build_rows():
     rows = []
     for s, heading, companies in CATEGORIES:
         companies = order_by_grade(companies)
         rows.append(
-            f'<tr class="grp" id="cat-{s}"><td colspan="8">{heading}'
+            f'<tr class="grp" id="cat-{s}"><td colspan="6">{heading}'
             f'<span class="grp-n">{len(companies)} listed</span></td></tr>'
         )
         for co in companies:
-            r = RESULTS.get(co)
+            r = SHOWN.get(co)
             if co in NO_API:
                 rows.append(
                     f'<tr class="no-api"><td class="plat">'
-                    f'<span class="co-name">{co}</span></td>'
-                    f'<td class="num" colspan="7">'
-                    f'<span class="cat-legacy">No API available</span></td></tr>'
+                    f'<span class="gcard is-muted"><span class="gc-name">{co}'
+                    f'<span class="gc-na"> &ndash; N/A</span></span></span></td>'
+                    f'<td class="num" colspan="5">'
+                    f'<span class="cat-legacy">No known API/MCP</span></td></tr>'
                 )
                 continue
             if co in LOOKING:
@@ -3168,12 +3538,23 @@ def build_rows():
                 rows.append(
                     f'<tr class="pending looking" data-co="{slug(co)}">'
                     f'<td class="plat">'
-                    f'<a class="co-btn" href="{GUIDE_URL}">'
-                    f'<span class="co-name">{co}</span></a></td>'
-                    f'<td class="num" colspan="7">'
+                    f'<a class="gcard is-muted" href="{GUIDE_URL}">'
+                    f'<span class="gc-name">{co}<span class="gc-na"> &ndash; </span><span class="gc-lab gc-lab-in">Not graded yet</span></span>'
+                    f'</a></td>'
+                    f'<td class="num" colspan="5">'
                     f'<a class="look-cta" href="{GUIDE_URL}">'
                     f'Are you {article(co)} {co} customer? Click here to grade &rarr;</a>'
                     f'</td></tr>'
+                )
+                continue
+            if not r and co in WITHHELD_NO_GRADE and not FINAL_V12:
+                rows.append(
+                    f'<tr class="pending withheld-ng" data-co="{slug(co)}">'
+                    f'<td class="plat">'
+                    f'<a class="gcard is-muted is-withheld" href="{slug(co)}.html">'
+                    f'<span class="gc-top"><span class="gc-name">{co}</span>{WITHHELD_PILL}</span>'
+                    f'<span class="co-hint">Why &rarr;</span></a></td>'
+                    f'<td class="num ng-note" colspan="5">{WITHHELD_NO_GRADE[co]}</td></tr>'
                 )
                 continue
             if not r:
@@ -3183,12 +3564,11 @@ def build_rows():
                 rows.append(
                     f'<tr class="pending" data-co="{slug(co)}">'
                     f'<td class="plat">'
-                    f'<a class="co-btn" href="{slug(co)}.html">'
-                    f'<span class="co-name">{co}</span>'
-                    f'<span class="co-hint">What I grade &rarr;</span></a></td>'
-                    f'<td class="num" colspan="7">'
-                    f'<span class="pend-tag"><i></i>Scoring in progress</span>'
-                    f'</td></tr>'
+                    f'<a class="gcard is-muted" href="{slug(co)}.html">'
+                    f'<span class="gc-name">{co}<span class="gc-na"> &ndash; </span><span class="gc-lab gc-lab-in">Not graded yet</span></span>'
+                    f'</a></td>'
+                    f'<td class="num" colspan="5">'
+                    f'<a class="look-cta" href="{slug(co)}.html">What I grade &rarr;</a></td></tr>'
                 )
                 continue
 
@@ -3198,27 +3578,15 @@ def build_rows():
                 cells = ('<td class="num" colspan="5"><span class="cat-legacy">'
                          'graded on the older v2.0 scale, see details</span></td>')
             else:
-                maxes = [m for _, m in CAT_LABELS]
-                cells = "".join(
-                    f'<td class="num"><span class="cat-score '
-                    f'{tier(p, maxes[i])}">{fmt_pts(p)}</span></td>'
-                    for i, (p, _, _) in enumerate(r["cats"])
-                )
-            flag = (' <span class="row-flag">v2.0</span>' if r.get("legacy") else
-                    ' <span class="row-flag">v1.2</span>' if r.get("v12") else "")
+                cells = "".join(f'<td class="num">{c}</td>' for c in table_cells(r))
+            flag = ' <span class="row-flag">v2.0</span>' if r.get("legacy") else ""
             rows.append(
                 f'<tr class="has-detail" data-co="{slug(co)}">'
-                f'<td class="plat">'
-                f'<a class="co-btn" href="{slug(co)}.html">'
-                f'<span class="co-name">{co}</span>{flag}'
-                f'<span class="co-hint">Full report &rarr;</span></a></td>'
-                f'{cells}'
-                f'<td class="num"><span class="cat-total">{r["score"]}</span></td>'
-                f'<td class="num"><span class="grade {grade_class(r["grade"])}">'
-                f'{r["grade"]}</span></td></tr>'
+                f'<td class="plat">{grade_card(co, r, flag)}</td>'
+                f'{cells}</tr>'
             )
         rows.append(
-            f'<tr class="add-row"><td colspan="8">'
+            f'<tr class="add-row"><td colspan="6">'
             f'<a href="{GUIDE_URL}">Add a platform to {re.sub("&amp;", "&", heading)}'
             f'<span>&rarr;</span></a></td></tr>'
         )
@@ -3236,11 +3604,11 @@ def build_cards():
         out.append(f'<h3 class="mc-grp" id="mcat-{s}">{heading}'
                    f'<span class="grp-n">{len(companies)} listed</span></h3>')
         for co in companies:
-            r = RESULTS.get(co)
+            r = SHOWN.get(co)
             if co in NO_API:
                 out.append(f'<div class="mcard is-muted"><div class="mc-head">'
-                           f'<span class="mc-name">{co}</span></div>'
-                           f'<p class="mc-note">No API available</p></div>')
+                           f'<span class="mc-name">{co}<span class="gc-na"> &ndash; N/A</span></span></div>'
+                           f'<p class="mc-note">No known API/MCP</p></div>')
                 continue
             if co in LOOKING:
                 out.append(f'<a class="mcard is-muted" href="{GUIDE_URL}"><div class="mc-head">'
@@ -3248,34 +3616,34 @@ def build_cards():
                            f'<span class="pend-tag look"><i></i>Looking for a customer</span></div>'
                            f'<span class="mc-link">Are you {article(co)} {co} customer? Click here to grade &rarr;</span></a>')
                 continue
+            if not r and co in WITHHELD_NO_GRADE and not FINAL_V12:
+                out.append(f'<a class="mcard is-muted" href="{slug(co)}.html"><div class="mc-head">'
+                           f'<span class="mc-name">{co}</span></div>{WITHHELD_PILL}'
+                           f'<p class="mc-note">{WITHHELD_NO_GRADE[co]}</p>'
+                           f'<span class="mc-link">Why &rarr;</span></a>')
+                continue
             if not r:
                 out.append(f'<a class="mcard is-muted" href="{slug(co)}.html"><div class="mc-head">'
-                           f'<span class="mc-name">{co}</span>'
-                           f'<span class="pend-tag"><i></i>Scoring in progress</span></div>'
+                           f'<span class="mc-name">{co}<span class="gc-na"> &ndash; </span>'
+                           f'<span class="mc-note mc-note-in">Not graded yet</span></span></div>'
                            f'<span class="mc-link">What I grade &rarr;</span></a>')
                 continue
-            flag = (' <span class="row-flag">v2.0</span>' if r.get("legacy") else
-                    ' <span class="row-flag">v1.2</span>' if r.get("v12") else "")
+            flag = ' <span class="row-flag">v2.0</span>' if r.get("legacy") else ""
             if r.get("legacy"):
                 cats = ('<p class="mc-note">Category scores were graded on the older v2.0 scale, '
                         'see details</p>')
             else:
-                rows = []
-                for i, (p, _, _) in enumerate(r["cats"]):
-                    pct = max(0.0, min(100.0, float(p) / maxes[i] * 100))
-                    t = tier(p, maxes[i])
-                    rows.append(
-                        f'<div class="mc-cat"><span class="mc-k">{CAT_LABELS[i][0]}</span>'
-                        f'<span class="mc-v"><span class="cat-score {t}">{fmt_pts(p)}</span>'
-                        f'<i> / {maxes[i]}</i></span>'
-                        f'<span class="mc-bar"><b class="{t}" style="width:{pct:.0f}%"></b></span></div>')
-                cats = '<div class="mc-cats">' + "".join(rows) + '</div>'
+                cats = '<div class="mc-cats">' + card_rows(r) + '</div>'
+            # Coloured grade band across the top of the card, the phone and tablet
+            # version of the table's grade card (Andrew, 2026-11-30).
+            gcls = grade_letter_class(r["grade"])
+            wh = " is-withheld" if ((r.get("v12") or {}).get("withheld") and not FINAL_V12) else ""
             out.append(
-                f'<a class="mcard" href="{slug(co)}.html"><div class="mc-head">'
-                f'<span class="mc-name">{co}{flag}</span>'
-                f'<span class="mc-score"><span class="mc-lab">Preliminary</span>'
-                f'<span class="mc-num">{r["score"]}<i>/100</i></span>'
-                f'<span class="grade {grade_class(r["grade"])}">{r["grade"]}</span></span></div>'
+                f'<a class="mcard has-band mc-{gcls}{wh}" href="{slug(co)}.html">'
+                f'<div class="mc-band {gcls}">'
+                f'<span class="mc-bname"><span class="mc-name">{co}{flag}</span>{regrade_pill(r)}</span>'
+                f'<span class="mc-grade"><span class="gc-num">{r["score"]}<i>/100</i></span>'
+                f'<span class="gc-letter">{r["grade"]}</span></span></div>'
                 f'{cats}<span class="mc-link">Full report &rarr;</span></a>')
         out.append(f'<a class="mc-add" href="{GUIDE_URL}">Add a platform to '
                    f'{re.sub("&amp;", "&", heading)}<span>&rarr;</span></a>')
@@ -3284,7 +3652,7 @@ def build_cards():
 
 
 def build_stats():
-    graded = [r for r in RESULTS.values()]
+    graded = [r for r in SHOWN.values()]
     listed = sum(len(c) for _, _, c in CATEGORIES)
     # Round half up, matching the methodology's own rule for scores.
     # Python's round() is banker's rounding: it would turn 72.5 into 72.
@@ -3292,7 +3660,7 @@ def build_stats():
            if graded else "&ndash;")
     best = max(graded, key=lambda r: r["score"]) if graded else None
     best_txt = f'{best["grade"]}' if best else "&ndash;"
-    best_who = next((n for n, r in RESULTS.items() if r is best), "")
+    best_who = next((n for n, r in SHOWN.items() if r is best), "")
     return (
         '<div class="stats stats-color g4" aria-label="At a glance">'
         f'<div class="stat"><div class="v">{listed}</div><div class="k">Platforms listed</div></div>'
@@ -3339,12 +3707,17 @@ CONTACT = "/contact"
 
 COPY = {
     # Thin bar across the top of every page.
-    "banner_tag":  "Regrading in progress",
-    "banner":      ("These are <b>preview scores</b>, not final grades. "
-                    "Every platform is being "
+    "banner_tag":  "",
+    # Launch wording (Andrew, 2026-12-09): final scores, next regrade summer 2027.
+    "banner":      ("These are <b>final scores</b>, "
                     '<a class="pre-jump" href="/api-grader/#what-gets-graded"><b>regraded '
-                    'under methodology v1.2</b></a> for the '
-                    "December update."),
+                    'under methodology v1.2</b></a>'
+                    # Asterisk to the kept-grades footnote at the very bottom of the main
+                    # page (Andrew, 2026-12-10).
+                    '<a class="kept-star" href="/api-grader/#kept-grades" '
+                    'aria-label="Footnote: four grades were kept from methodology v1.1" '
+                    'style="text-decoration:none;font-weight:700;">*</a>. '
+                    "The next regrade is planned for summer 2027."),
     "banner_link": "Found a factual error?",
 
     # Long form. Used at the foot of the index and on every vendor page.
@@ -3361,18 +3734,18 @@ COPY = {
     "fix_cta":  "Contact me with a factual error",
 
     # The rerun policy, stated once.
-    "rerun_head": "Preview scores, and what happens next.",
+    "rerun_head": "Final scores, and what happens next.",
     "rerun_body": [
-        "Every graded platform&#x27;s preview score is posted with the full report "
+        "Every graded platform&#x27;s final score is posted with the full report "
         "behind it, so vendors can see exactly how they got their score.",
-        "These scores aren&#x27;t final yet. The preview has two goals:",
+        "These scores are final. The preview before them had two goals:",
         "<b>1.</b> Get the community&#x27;s feedback on how the grading works, both the "
         "overall weighting and the details of each category.",
         "<b>2.</b> Give vendors time to fix the easy stuff: simple technical fixes "
         "that can raise their score.",
-        "<strong>Every platform will be regraded under methodology v1.2 in the "
-        "December update.</strong> After that, the scores are final, and I won&#x27;t "
-        "update this page again until a planned regrade in about 6 months.",
+        "<strong>Every graded platform was regraded under methodology v1.2 for the "
+        "December update.</strong> The scores are now final, and I won&#x27;t "
+        "update this page again until the next regrade, planned for summer 2027.",
     ],
     # Short list closing the rerun section (Andrew, 2026-11-17).
     "rerun_changes_head": "What changed in v1.2, based on feedback",
@@ -3392,9 +3765,10 @@ COPY = {
 
 
 def banner_html(here=""):
+    tag = (f'<span class="pre-tag">{COPY["banner_tag"]}</span>' if COPY["banner_tag"] else "")
     return (
         '<div class="pre-bar">\n  <div class="wrap">\n'
-        f'    <p><span class="pre-tag">{COPY["banner_tag"]}</span>{COPY["banner"]} '
+        f'    <p>{tag}{COPY["banner"]} '
         f'<a href="#correct">{COPY["banner_link"]}</a></p>\n'
         '  </div>\n</div>'
     )
@@ -3464,7 +3838,7 @@ def build_switcher(current):
         for co in companies:
             if co in NO_API:
                 continue
-            r = RESULTS.get(co)
+            r = SHOWN.get(co)
             cur = ' aria-current="page"' if co == current else ""
             if r:
                 chip = f'<span class="grade {grade_class(r["grade"])}">{r["grade"]}</span>'
@@ -3512,7 +3886,7 @@ SUB_PAGE = """<!--
 <link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" media="print" onload="this.media='all'" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
 <link rel="stylesheet" href="/styles.css?v={asset_v}" />
-<link rel="stylesheet" href="/api-grader/report.css?v=25" />
+<link rel="stylesheet" href="/api-grader/report.css?v=33" />
 <style>
   .grade{{ display:inline-flex; align-items:center; justify-content:center; min-width:44px;
           padding:5px 10px; border-radius:8px; font-weight:800; font-size:14px;
@@ -3568,7 +3942,7 @@ SUB_PAGE = """<!--
 
       <div class="rc-slab">
         <div class="rc-score {gcls}">
-          <div class="lab">Preliminary grade</div>
+          <div class="lab">Grade</div>
           <div class="rc-gnum">
             <span class="letter">{grade}</span>
             <span class="num">{score}<i>/100</i></span>
@@ -3585,7 +3959,8 @@ SUB_PAGE = """<!--
         </div>
       </div>
 
-      <p class="disclosure-note" style="margin:18px 0 0;"><strong>NOTE:</strong> This grade is produced by an AI analysis run against the same published grading file (methodology v1.1), which you can <a href="/files/methodology-v1.1.md" download>download and check here</a>. The scope is deliberately narrow: API and data access. It is not Peter Lohmann&#x27;s opinion of {name} as a software platform, and it says nothing about {name}&#x27;s features, reliability, interface, support, or standing in the industry.</p>
+      <p class="disclosure-note" style="margin:18px 0 0;"><strong>NOTE:</strong> This grade is produced by an AI analysis run against the same published grading file, which you can <a href="{methfile}" download>download and check here</a>. The scope is deliberately narrow: API and data access. It is not Peter Lohmann&#x27;s opinion of {name} as a software platform, and it says nothing about {name}&#x27;s features, reliability, interface, support, or standing in the industry.</p>
+      {v11note}
     </div>
   </section>
 
@@ -3651,8 +4026,8 @@ SUB_PAGE = """<!--
         </div>
         <div class="card">
           <h3>The grading file</h3>
-          <p>The exact rubric behind every score on this page. Same file, every platform. Run it yourself and compare.</p>
-          <a class="btn btn-ghost" href="/files/methodology-v1.1.md" download>Download the methodology (v1.1)</a>
+          <p>Methodology v{methver}, the exact rubric behind the score on this page. Same file, every platform graded on v{methver}. Run it yourself and compare.</p>
+          <a class="btn btn-ghost" href="{methfile}" download>Download the methodology (v{methver})</a>
         </div>
       </div>
     </div>
@@ -3818,7 +4193,7 @@ PENDING_PAGE = """<!--
 <link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" media="print" onload="this.media='all'" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
 <link rel="stylesheet" href="/styles.css?v={asset_v}" />
-<link rel="stylesheet" href="/api-grader/report.css?v=25" />
+<link rel="stylesheet" href="/api-grader/report.css?v=33" />
 <style>
   .grade{{ display:inline-flex; align-items:center; justify-content:center; min-width:44px;
           padding:5px 10px; border-radius:8px; font-weight:800; font-size:14px;
@@ -3870,7 +4245,7 @@ PENDING_PAGE = """<!--
   <section class="band tight">
     <div class="wrap">
       <a class="rc-back" href="index.html#results">&larr; All platforms</a>
-      <p class="rc-eyebrow">API Report Card &middot; {cat} &middot; Methodology v1.1</p>
+      <p class="rc-eyebrow">API Report Card &middot; {cat} &middot; Methodology v1.2</p>
       <h1 class="rc-title">{name}</h1>
 
       <div class="rc-slab">
@@ -3880,14 +4255,14 @@ PENDING_PAGE = """<!--
             <span class="pend-dot" aria-hidden="true"></span>
             <span class="pend-word">{status}</span>
           </div>
-          <div class="raw">Not yet graded</div>
+          <div class="raw">{raw}</div>
         </div>
         <div class="rc-meta">
-          <div><div class="k">Preliminary grade</div><div class="v">&ndash;</div></div>
+          <div><div class="k">Grade</div><div class="v">&ndash;</div></div>
           <div><div class="k">Date run</div><div class="v">&ndash;</div></div>
           <div><div class="k">Evidence tier</div><div class="v">&ndash;</div></div>
-          <div><div class="k">Methodology</div><div class="v">v1.1</div></div>
-          <div><div class="k">Checks</div><div class="v">27 when run</div></div>
+          <div><div class="k">Methodology</div><div class="v">v1.2</div></div>
+          <div><div class="k">Checks</div><div class="v">28</div></div>
           <div><div class="k">Category</div><div class="v">{cat}</div></div>
         </div>
       </div>
@@ -3902,18 +4277,8 @@ PENDING_PAGE = """<!--
   <section class="band tight wash">
     <div class="wrap">
       <h2 class="h-lead">What {name} will be graded on.</h2>
-      <p class="sub" style="margin:10px 0 22px;">The same five categories, the same 27 checks, the same weighting as every platform on the board. Nothing is tuned per vendor.</p>
-      <div class="rc-where">
-        <div class="rc-cats">
-          {catcards}
-        </div>
-        <div class="rc-rule" aria-hidden="true"></div>
-        <div class="rc-scale">
-          <h3>Letter grades are absolute, never curved.</h3>
-          <p>The same numeric bands apply to every platform. Nothing here is scored relative to the rest of the board.</p>
-          {bands}
-        </div>
-      </div>
+      <p class="sub" style="margin:10px 0 0;max-width:70ch;">The same grading file as every platform on the board, methodology v1.2. Two gates set the letter: open access (can you get a key, and does API access cost extra) and documented coverage (how much of the work a platform like this one does is available through the API). Twenty-two design, access-control, and documentation checks set the score inside that letter, and an official MCP server adds one step. Nothing is tuned per vendor, and grades are never curved against the rest of the board.</p>
+      <p class="sub" style="margin:14px 0 0;"><a href="/api-grader/#what-gets-graded">How v1.2 grades</a> &middot; <a href="/files/methodology-v1.2.md" download>Download the methodology (v1.2)</a></p>
     </div>
   </section>
 
@@ -4032,7 +4397,14 @@ def build_pending_page(co, cat_heading):
             f'<div class="rc-bar"><span style="width:0"></span></div>'
             f'</div>')
     looking = co in LOOKING
-    if looking:
+    if co in WITHHELD_NO_GRADE:
+        status = "Not graded<br />yet"
+        intro = (f"{co} is on the list but does not have a grade yet. Note: a first run "
+                 f"under methodology v1.2 could not produce one. "
+                 + WITHHELD_NO_GRADE[co].split(": ", 1)[1][:1].upper()
+                 + WITHHELD_NO_GRADE[co].split(": ", 1)[1][1:]
+                 + " Nothing here is a judgement about the product or its API.")
+    elif looking:
         status = "Looking for<br />a customer"
         intro = (f"{co} is on the list but has not been graded yet, and it needs "
                  f"someone who actually uses it. Grading runs against a real "
@@ -4040,13 +4412,15 @@ def build_pending_page(co, cat_heading):
                  f"file against their own. Nothing on this page is a judgement "
                  f"about the product or its API.")
     else:
-        status = "Scoring<br />in progress"
+        status = "Not graded<br />yet"
         intro = (f"{co} is on the list but has not been graded yet. Nothing here "
                  f"is a judgement about the product or its API: it means the run "
                  f"has not happened. When it does, this page fills in with the "
-                 f"score, all 27 checks and the full report, exactly like every "
+                 f"score, every check and the full report, exactly like every "
                  f"platform already graded.")
+    raw = "Not yet graded"
     return PENDING_PAGE.format(
+        raw=raw,
         name=co,
         name_url=quote(co),
         status=status,
@@ -4063,9 +4437,611 @@ def build_pending_page(co, cat_heading):
     )
 
 
+# =============================================================================
+# v1.2 PLATFORM PAGE (methodology v1.2, added 2026-11-17)
+#
+# Same chrome as SUB_PAGE (head, nav, banner, footer, scripts): the template is
+# SUB_PAGE with its <main> swapped for V12_MAIN, so a change to the shared parts
+# of SUB_PAGE reaches both. The body follows the "What gets graded" structure on
+# /api-grader/: the two gates that set the letter, the three groups that set
+# placement, and the MCP step. Styles live in api-grader/report.css ("v1.2
+# platform page" section).
+# =============================================================================
+
+V12_MAIN = """<main id="main">
+
+  <section class="band tight">
+    <div class="wrap">
+      <a class="rc-back" href="index.html#results">&larr; All platforms</a>
+      <p class="rc-eyebrow">API Report Card &middot; {cat} &middot; Methodology v1.2</p>
+      <h1 class="rc-title">{name}</h1>
+      <p class="rc-status">{pill}<span>{graded_word} under methodology v1.2, run {run}</span></p>
+
+      <div class="rc-slab">
+        <div class="rc-score {gcls}">
+          <div class="lab">Grade</div>
+          <div class="rc-gnum">
+            <span class="letter">{grade}</span>
+            <span class="num">{score}<i>/100</i></span>
+          </div>
+          <div class="raw">{rawline}</div>
+        </div>
+        <div class="rc-meta">
+          <div><div class="k">Evidence tier</div><div class="v">{tier}</div></div>
+          <div><div class="k">Date run</div><div class="v">{run}</div></div>
+          <div><div class="k">Evaluating model</div><div class="v">{model}</div></div>
+          <div><div class="k">Product type</div><div class="v">{ptype}</div></div>
+          <div><div class="k">Methodology</div><div class="v">v1.2, graded 3 times</div></div>
+          <div><div class="k">Checks</div><div class="v">{checkcount}</div></div>
+        </div>
+      </div>
+
+      <p class="disclosure-note" style="margin:18px 0 0;"><strong>NOTE:</strong> This grade is produced by an AI analysis run against the same published grading file, which you can <a href="/files/methodology-v1.2.md" download>download and check here</a>. The scope is deliberately narrow: API and data access. It is not Peter Lohmann&#x27;s opinion of {name} as a software platform, and it says nothing about {name}&#x27;s features, reliability, interface, support, or standing in the industry.</p>
+    </div>
+  </section>
+
+  <!-- HOW THE GRADE WAS REACHED -->
+  <section class="band tight wash" id="grade">
+    <div class="wrap">
+      <h2 class="h-lead">How {name} got its grade.</h2>
+      <p class="sub" style="margin:10px 0 22px;">Two gates set the letter, and the lower one wins. The other checks set the score inside that letter&#x27;s range, and an official MCP server can add one step.</p>
+      {ladder}
+      <p class="lad-more"><a href="/api-grader/#what-gets-graded">How grading works &rarr;</a></p>
+    </div>
+  </section>
+
+  <!-- VERDICT -->
+  <section class="band tight">
+    <div class="wrap">
+      <h2 class="h-lead">Summary.</h2>
+      <div class="panel t-blue v12-bottom">
+        <p>{bottom}</p>
+        {fit}
+      </div>
+      <div class="rc-pair" style="margin-top:18px;">
+        <div class="panel">
+          <h2>What works</h2>
+          <ul class="rc-list">{strengths}</ul>
+        </div>
+        <div class="panel">
+          <h2>What to watch</h2>
+          <ul class="rc-list">{watch}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE FIVE GROUPS: result, plain-English read and checks for each -->
+  <section class="band tight wash sec-band" id="checks">
+    <div class="wrap">
+      <p class="tech-note">Dig into the technical details. Tap a section to open it.</p>
+      <details class="sec-acc">
+      <summary><h2 class="h-lead">What gets graded, and how {name} did.</h2></summary>
+      <div class="sec-acc-body">
+      <p class="sub" style="margin:10px 0 22px;">The same 28 checks in five groups as <a href="/api-grader/#what-gets-graded">What gets graded</a>, applied to every platform. Each mark below is from the run&#x27;s own report. Marks are AI-generated and cover API access only.</p>
+      <div class="acc-list v12-groups">
+        {groups}
+      </div>
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- COVERAGE CHECKLIST (gate 2) -->
+  <section class="band tight sec-band" id="checklist">
+    <div class="wrap">
+      <details class="sec-acc">
+      <summary><h2 class="h-lead">The coverage checklist.</h2></summary>
+      <div class="sec-acc-body">
+      <p class="sub" style="margin:10px 0 8px;">Gate 2 is scored against the published checklist for {ptype_lc} software, fixed before the API was inspected and the same for every platform of that type. Critical items weigh 3, important items 2, and optional items 1. An item scores 1 when it is present with the operations it needs, 0.5 when it is partial, read-only where writes are expected, or only announced by an alert, and 0 when the published documentation shows no way to do it.</p>
+      <p class="sub" style="margin:0 0 22px;"><strong>{name} earned {ck_earned} of {ck_weight} weight points: {ck_cov} coverage.</strong></p>
+      {checklist}
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- THREE RUNS -->
+  <section class="band tight wash sec-band" id="runs">
+    <div class="wrap">
+      <details class="sec-acc">
+      <summary><h2 class="h-lead">Three independent grading runs.</h2></summary>
+      <div class="sec-acc-body">
+      <p class="sub" style="margin:10px 0 22px;">PLM graded the same frozen evidence three separate times on the same model. Disagreements are settled against the evidence, not averaged.</p>
+      {runs}
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section class="band tight">
+    <div class="wrap">
+      <h2 class="h-lead">Check it yourself.</h2>
+      <p class="sub" style="margin:10px 0 10px;">Both files behind this page, in full.</p>
+      <p class="disclosure-note" style="margin:0 0 22px;"><strong>NOTE:</strong> Grades are AI-generated from the published grading file, and cover API access only.</p>
+      <div class="rc-dl">
+        <div class="card">
+          <h3>{name}&rsquo;s full report</h3>
+          <p>The complete Markdown report this page is built from, including the evidence packet, the three grading runs, and every check in full.</p>
+          {dlbtn}
+        </div>
+        <div class="card">
+          <h3>The grading file</h3>
+          <p>Methodology v1.2, the exact rubric behind this grade. Same file, every platform. Run it yourself and compare.</p>
+          <a class="btn btn-ghost" href="/files/methodology-v1.2.md" download>Download the methodology</a>
+        </div>
+      </div>
+      <div class="v12-method">
+        <h3>How methodology v1.2 grades</h3>
+        <p>Two gates, open access and documented capability, each allow a highest letter, and the lower one becomes the letter. The share of design, access-control, and documentation checks a platform passes sets its score inside that letter&#x27;s range, and an official MCP server moves the grade up one step. <a href="/api-grader/#what-gets-graded">See what gets graded</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORRECTIONS -->
+  <section class="band tight wash">
+    <div class="wrap">
+      {fixnote}
+    </div>
+  </section>
+
+  <section class="band tight">
+    <div class="wrap center">
+      <p class="sponsor-note" style="justify-content:center;">
+        Methodology inspired by <a href="https://saastr.ai/api-report-card" target="_blank" rel="noopener">SaaStr&rsquo;s AI Agent API Report Card</a>.
+      </p>
+    </div>
+  </section>
+
+<script>
+/* The technical sections start closed. A link to one (or to anything inside one)
+   opens it first, so in-page links still land on what they point at. */
+(function(){{
+  function reveal(id){{
+    var t = id && document.getElementById(id); if(!t) return;
+    var inner = t.querySelector && t.querySelector('details.sec-acc'); if(inner) inner.open = true;
+    for(var e=t; e; e=e.parentElement){{ if(e.tagName==='DETAILS') e.open = true; }}
+  }}
+  document.addEventListener('click', function(ev){{
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if(a) reveal(a.getAttribute('href').slice(1));
+  }}, true);
+  window.addEventListener('hashchange', function(){{ reveal(location.hash.slice(1)); }});
+  if(location.hash){{ reveal(location.hash.slice(1)); var t=document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }}
+}})();
+</script>
+</main>"""
+
+_SP_HEAD, _SP_REST = SUB_PAGE.split('<main id="main">', 1)
+_SP_FOOT = _SP_REST.split('</main>', 1)[1]
+_V11_DESC = ("{name} scored {score}/100 ({grade}) on the PM API Report Card. "
+             "All 27 checks, the evidence behind each mark, and the full report.")
+assert _V11_DESC in _SP_HEAD, "SUB_PAGE description changed: update _V11_DESC"
+SUB_PAGE_V12 = (_SP_HEAD.replace(_V11_DESC, "{desc}") + V12_MAIN + _SP_FOOT)
+
+GROUP_INFO = [
+    # number, title (as on /api-grader/ "What gets graded"), tag
+    (1, "Accessibility and Cost + Functional Coverage and Usefulness", "sets the letter"),
+    (2, "API Design, Reliability, and Operability", "sets placement"),
+    (3, "Access Control and Safe Automation", "sets placement"),
+    (4, "Documentation and AI-Agent Readiness", "sets placement"),
+    (5, "Official MCP Server", "+1 step"),
+]
+KIND_LABEL = {"object": "Object", "workflow": "Workflow", "lifecycle": "Lifecycle action"}
+STATE_LABEL = {"present": ("Present", "m-yes"), "partial": ("Partial", "m-partial"),
+               "alert-only": ("Alert only", "m-partial"), "absent": ("Absent", "m-no"),
+               "read-only": ("Read only", "m-partial"),
+               "na": ("N-A", "m-na"), "n-a": ("N-A", "m-na"),
+               "unverified": ("Unverified", "m-unverified")}
+GATE2_RULE = {
+    "A": "85% or more, with writes at 70% or more and change alerts: allows an A",
+    "B": "60% or more allows a B",
+    "C": "35% to 59% allows a C",
+    "D": "Below 35% allows a D",
+}
+SEGS = [("D", 60, 69, "s-d"), ("C", 70, 79, "s-c"), ("B", 80, 89, "s-b"),
+        ("A", 90, 96, "s-a"), ("A+", 97, 100, "s-ap")]
+ARROW_UP = ('<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" '
+            'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M12 19V5M5 12l7-7 7 7"/></svg>')
+
+
+def _g(letter, extra=""):
+    """A letter chip, using the page's .grade colours."""
+    return f'<b class="grade grade-{letter[0].lower()}{extra}">{letter}</b>'
+
+
+def _mark(m):
+    m = str(m).strip().lower()
+    pct = mark_pct(m)
+    if pct:
+        return f'<span class="mark m-pct">{pct}</span>'
+    return f'<span class="mark m-{m}">{MARK_LABEL.get(m, m)}</span>'
+
+
+def _seg_pos(score):
+    """Where a score sits on the five equal D / C / B / A / A+ segments, in %."""
+    for i, (_, lo, hi, _) in enumerate(SEGS):
+        if lo <= score <= hi:
+            return (i + (score - lo + 0.5) / (hi - lo + 1)) / len(SEGS) * 100
+    return 0.0
+
+
+def _seg_index(score):
+    return next((i for i, (_, lo, hi, _) in enumerate(SEGS) if lo <= score <= hi), None)
+
+
+def v12_binding_text(d):
+    return {"none": "Both gates allow an A, so neither held it back.",
+            "gate1": "Gate 1, open access, set the letter.",
+            "gate2": "Gate 2, documented capability, set the letter.",
+            "both": f"Both gates allow a {d['letter']}."}[d["binding_gate"]]
+
+
+def v12_gate2_reason(g2):
+    """Plain-English reason for the letter gate 2 allows."""
+    if g2["allows"] == "B" and g2["critical_zero"]:
+        return "A critical item at zero rules out an A"
+    if g2["allows"] == "B" and float(g2["coverage_pct"]) >= 85:
+        return "85% or more, but without the writes or change alerts an A needs: allows a B"
+    return GATE2_RULE[g2["allows"]]
+
+
+# Flow chart lines from the two gates to "Letter from the gates" (Andrew, 2026-12-09):
+# more room (the same gap as from the letter box down to the score bar), gentle
+# curves, and the line from the gate that set the letter drawn darker and heavier.
+# When both gates allow the same letter, both lines are drawn strong.
+# Approved and rolled out to every vendor page on 2026-12-09.
+LAD_JOIN_OLD = ('<svg class="lad-join" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">'
+                '<path d="M25 0 L50 38 M75 0 L50 38" fill="none" stroke="#8aa0b2" stroke-width="2" '
+                'vector-effect="non-scaling-stroke"/></svg>')
+
+
+def lad_join(d):
+    """Brace-shaped join (Andrew's mockup, 2026-12-09): each line drops from its gate,
+    turns a rounded corner, runs flat toward the middle, then curves down into the
+    arrow. Built from bordered boxes so the corners stay round at any width."""
+    b = d["binding_gate"]
+    strong = {"gate1": (True, False), "gate2": (False, True)}.get(b, (True, True))
+    def side(name, on):
+        st = " is-strong" if on else ""
+        return (f'<span class="lj-{name}-run{st}"></span>'
+                f'<span class="lj-{name}-dip{st}"></span>')
+    return ('<div class="lad-join lad-join2" aria-hidden="true">'
+            f'{side("l", strong[0])}{side("r", strong[1])}</div>')
+
+
+def v12_ladder(co, d):
+    """The platform's own path through the ladder, always visible."""
+    g1, g2, pl, mcp = d["gate1"], d["gate2"], d["placement"], d["mcp"]
+    marks = {c["id"]: c["mark"] for c in d["checks"]}
+    pre, final = d["pre_mcp"]["score"], d["score"]
+    e = sum(float(pl[k][0]) for k in ("c2", "c3", "c4"))
+    a = sum(int(pl[k][1]) for k in ("c2", "c3", "c4"))
+    g1_rule = {"A": "Both yes: allows an A", "B": "A partial, no no: allows a B at most",
+               "C": "A no on either: allows a C at most"}[g1["allows"]]
+    gate1 = (
+        '<div class="lad-box">'
+        '<p class="lad-h">Gate 1: Open access</p>'
+        '<ul class="lad-rows">'
+        f'<li><span>Self-serve API key (C5.1)</span>{_mark(g1["c5_1"])}</li>'
+        f'<li><span>Not commercially gated (C5.2)</span>{_mark(g1["c5_2"])}</li>'
+        '</ul>'
+        f'<p class="lad-allow"><span>Allows</span>{_g(g1["allows"])}<i>{g1_rule}</i></p>'
+        '</div>')
+    crit = "Yes, rules out an A" if g2["critical_zero"] else "None"
+    gate2 = (
+        '<div class="lad-box">'
+        '<p class="lad-h">Gate 2: Documented capability</p>'
+        '<ul class="lad-rows">'
+        f'<li><span>Checklist coverage <i>({fmt_pts(g2["earned"])} of {g2["weight"]} weight)</i></span>'
+        f'<b class="lad-v">{fmt_pct(g2["coverage_pct"])}</b></li>'
+        f'<li><span>Write coverage (C1.2)</span><b class="lad-v">{fmt_pct(g2["write_pct"])}</b></li>'
+        f'<li><span>Change alerts (C1.4)</span>{_mark(g2["c1_4"])}</li>'
+        f'<li><span>Critical item at zero</span><b class="lad-v">{crit}</b></li>'
+        '</ul>'
+        f'<p class="lad-allow"><span>Allows</span>{_g(g2["allows"])}<i>{v12_gate2_reason(g2)}</i></p>'
+        '</div>')
+    # The score bar, with this platform's score pinned above it and, when the MCP
+    # step applied, its score before the step marked below it.
+    segs = "".join(
+        f'<div class="lad-seg {cls}{" is-here" if _seg_index(final) == i else ""}">'
+        f'<b>{g}</b>{lo}-{hi}</div>'
+        for i, (g, lo, hi, cls) in enumerate(SEGS))
+    pins = (f'<span class="lad-pin" style="left:{_seg_pos(final):.1f}%">'
+            f'<b>{final}</b></span>')
+    if mcp["has"]:
+        pins += (f'<span class="lad-pin is-pre" style="left:{_seg_pos(pre):.1f}%">'
+                 f'<b>{pre} before MCP</b></span>')
+    if mcp["has"]:
+        mcp_html = (f'<div class="mcp-card is-on"><h4 class="lad-h4" style="margin:0 0 6px;">'
+                    f'<span class="lad-mcp">{ARROW_UP}MCP step applied: {pre} '
+                    f'({d["pre_mcp"]["grade"]}) to {final} ({d["grade"]})</span></h4>'
+                    f'<p>{mcp["note"]}</p></div>')
+    else:
+        mcp_html = (f'<div class="mcp-card is-off"><h4 class="lad-h4" style="margin:0 0 6px;">'
+                    f'MCP step not applied</h4><p>{mcp["note"]}</p></div>')
+    return (
+        '<div class="v12-ladder" aria-label="How the grade was reached">'
+        f'<div class="lad-gates">{gate1}{gate2}</div>'
+        f'{lad_join(d)}'
+        '<div class="lad-stem lad-m is-strong" aria-hidden="true"></div>'
+        '<div class="lad-tip is-strong" aria-hidden="true"></div>'
+        f'<div class="lad-min">Letter from the gates: {d["letter"]}'
+        f'<span class="lad-why">{v12_binding_text(d)}</span></div>'
+        '<div class="lad-stem lad-stem-out is-strong" aria-hidden="true"></div>'
+        '<div class="lad-tip is-strong" aria-hidden="true"></div>'
+        f'<div class="lad-track{" has-pre" if mcp["has"] else ""}">'
+        f'<div class="lad-bar">{segs}</div>{pins}</div>'
+        f'<p class="lad-cap"><strong>Placement:</strong> {co} earned {fmt_pts(e)} of {a} '
+        f'design, access-control, and documentation checks ({fmt_pct(pl["share_pct"])}).<br>'
+        f'{html_escape(pl["math"])} ({d["pre_mcp"]["grade"]})</p>'
+        f'{mcp_html}'
+        '</div>')
+
+
+# v12_full_ladder (the per-vendor "See the grading ladder" dropdown) was removed on
+# 2026-12-09: it repeated the flow chart above it. Vendor pages link to the board's
+# "What gets graded" explainer instead (Andrew).
+
+def v12_check_rows(d, ids):
+    out = []
+    for c in d["checks"]:
+        if c["id"] not in ids:
+            continue
+        out.append(
+            f'<div class="rc-chk">'
+            f'<div class="id">{c["id"]}</div>'
+            f'<div><h4>{c["title"]}</h4><p>{c["why"]}</p></div>'
+            f'{_mark(c["mark"])}'
+            f'</div>')
+    return '<div class="rc-checks v12-checks">' + "".join(out) + '</div>'
+
+
+def v12_groups(co, d):
+    """The five "What gets graded" items, each open, with this platform's result,
+    its plain-English read and its checks."""
+    pl, g1, g2 = d["placement"], d["gate1"], d["gate2"]
+    def item(n, title, tag, result, body, anchor):
+        return (f'<details class="acc" open id="{anchor}">'
+                f'<summary><span class="acc-n">{n}</span>'
+                f'<span class="acc-t">{title}</span>'
+                f'<span class="cat-pts">{tag}</span>'
+                f'<span class="acc-res">{result}</span></summary>'
+                f'<div class="acc-body">{body}</div></details>')
+    out = []
+    # 1: the two gates
+    # Gate 1 then gate 2, matching the item's title and its body on /api-grader/
+    # (Andrew, 2026-11-17: the gates read in order, cost first, then coverage).
+    body1 = (
+        f'<h3 class="v12-sub">Accessibility and Cost (Gate 1) <span>allows {_g(g1["allows"])}</span></h3>'
+        f'<p>{g1["read"]}</p>'
+        f'{v12_check_rows(d, {"C5.1", "C5.2"})}'
+        f'<h3 class="v12-sub">Functional Coverage and Usefulness (Gate 2) <span>allows {_g(g2["allows"])}</span></h3>'
+        f'<p>{g2["read"]}</p>'
+        f'<p class="v12-facts">Checklist coverage {fmt_pct(g2["coverage_pct"])} '
+        f'({fmt_pts(g2["earned"])} of {g2["weight"]} weight points), write coverage '
+        f'{fmt_pct(g2["write_pct"])}. <a href="#checklist">See the coverage checklist</a></p>'
+        f'{v12_check_rows(d, {"C1.1", "C1.2", "C1.3", "C1.4"})}'
+        f'<p class="v12-facts"><strong>Letter from the gates: {d["letter"]}.</strong> '
+        f'{v12_binding_text(d)}</p>')
+    res1 = f'Letter {d["letter"]}'
+    out.append(item(1, GROUP_INFO[0][1], GROUP_INFO[0][2], res1, body1, "group-1"))
+    # 2-4: placement groups
+    for n, key in ((2, "c2"), (3, "c3"), (4, "c4")):
+        earned, appl = pl[key]
+        ids = {c["id"] for c in d["checks"] if c["id"].startswith(f"C{n}.")}
+        na = sum(1 for c in d["checks"] if c["id"] in ids
+                 and str(c["mark"]).lower() in ("na", "unverified"))
+        extra = f" ({na} not applicable or unverified, left out)" if na else ""
+        body = (f'<p class="v12-facts"><strong>{fmt_pts(earned)} of {appl} checks earned</strong>'
+                f'{extra}. A partial counts as half.</p>'
+                f'<p>{d["reads"][key]}</p>'
+                f'{v12_check_rows(d, ids)}')
+        out.append(item(n, GROUP_INFO[n - 1][1], GROUP_INFO[n - 1][2],
+                        f'{fmt_pts(earned)} / {appl} checks', body, f"group-{n}"))
+    # 5: MCP
+    mcp = d["mcp"]
+    if mcp["has"]:
+        body5 = (f'<p class="v12-facts"><strong>Applied: {d["pre_mcp"]["score"]} '
+                 f'({d["pre_mcp"]["grade"]}) to {d["score"]} ({d["grade"]}).</strong></p>'
+                 f'<p>{mcp["note"]}</p>')
+        res5 = "Applied"
+    else:
+        body5 = (f'<p class="v12-facts"><strong>Not applied.</strong></p><p>{mcp["note"]}</p>')
+        res5 = "No"
+    out.append(item(5, GROUP_INFO[4][1], GROUP_INFO[4][2], res5, body5, "group-5"))
+    return "\n        ".join(out)
+
+
+def v12_checklist(d):
+    rows = []
+    for i, r in enumerate(d["checklist"], 1):
+        st = str(r.get("state", "")).lower()
+        lab, cls = STATE_LABEL.get(st, (st.title(), "m-na"))
+        sc = r.get("score")
+        sc = (fmt_pts(sc) if isinstance(sc, (int, float))
+              else "Unverified" if str(r.get("state", "")).lower() == "unverified" else "N-A")
+        klass = str(r.get("class", "")).lower()
+        rows.append(
+            f'<tr>'
+            f'<td class="ck-item" data-k="Item"><span class="ck-n">{i}</span>{r["item"]}</td>'
+            f'<td class="ck-f" data-k="Kind">{KIND_LABEL.get(r.get("kind"), r.get("kind", ""))}</td>'
+            f'<td class="ck-f" data-k="Class"><span class="ck-cls c-{klass}">{klass.title()}</span></td>'
+            f'<td class="ck-f n" data-k="Weight">{r.get("weight", "")}</td>'
+            f'<td class="ck-f" data-k="State"><span class="mark {cls}">{lab}</span></td>'
+            f'<td class="ck-f n" data-k="Score"><b>{sc}</b></td>'
+            f'<td class="ck-note">{r.get("note", "")}</td>'
+            f'</tr>')
+    return ('<div class="ck-wrap"><table class="ck-table">'
+            '<thead><tr><th>Item</th><th>Kind</th><th>Class</th><th class="n">Weight</th>'
+            '<th>State</th><th class="n">Score</th><th>Note</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def v12_runs(d):
+    rn = d["runs"]
+    boxes = "".join(
+        f'<div class="run-box"><div class="k">Run {i}</div>'
+        + (f'<div class="v">{s}</div>{_g(v12_band(s))}</div>' if isinstance(s, int)
+         else f'<div class="v" style="font-size:22px;">{s}</div></div>')
+        for i, s in enumerate(rn["scores"], 1))
+    out = [f'<div class="run-row">{boxes}</div>',
+           f'<p class="v12-facts"><strong>Agreement:</strong> {rn.get("agreement", "")}</p>']
+    dis = rn.get("disagreements") or []
+    if dis:
+        items = "".join(
+            f'<div class="dis-item"><h4>{x["what"]}</h4>'
+            f'<p class="dis-facts"><span>Runs 1 / 2 / 3: <b>{x["runs"]}</b></span>'
+            f'<span>Resolved: <b>{x["resolved"]}</b></span>'
+            f'<span>Effect on the score: <b>{x.get("score_effect", "none")}</b></span></p>'
+            f'<p>{x["why"]}</p></div>'
+            for x in dis)
+        out.append(f'<h3 class="v12-sub" style="margin-top:22px;">Where the runs disagreed, '
+                   f'and how it was settled</h3><div class="dis-list">{items}</div>')
+    else:
+        out.append('<p class="v12-facts">The three runs agreed on every check and checklist item.</p>')
+    if rn.get("summary"):
+        out.append(f'<p class="v12-sum">{rn["summary"]}</p>')
+    if d.get("sensitivity"):
+        out.append(f'<p class="lad-eg"><strong>Sensitivity:</strong> {d["sensitivity"]}</p>')
+    return "\n      ".join(out)
+
+
+def build_v12_page(co, d, cat_heading):
+    r = SHOWN[co]
+    pl = d["placement"]
+    marks = [str(c["mark"]).lower() for c in d["checks"]]
+    na = sum(m == "na" for m in marks)
+    unv = sum(m == "unverified" for m in marks)
+    checkcount = f"{len(marks) - na - unv} of {len(marks)} scored"
+    if na:
+        checkcount += f", {na} N-A"
+    if unv:
+        checkcount += f", {unv} unverified"
+    # "placement NN%" removed from this line (Andrew, 2026-12-09): the term wasn't
+    # obvious here, and the flow chart below spells out the checks and the math.
+    rawline = (f"Gates: letter {d['letter']}"
+               + (" &middot; MCP +1 step" if d["mcp"]["has"] else ""))
+    if co in HONORED:
+        rawline = "Original grade kept &middot; see the note at the bottom"
+    md = OUTDIR / "reports" / f"{slug(co)}.md"
+    if md.exists():
+        dl = (f'<a class="btn btn-primary" href="/api-grader/reports/{slug(co)}.md" '
+              f'download>Download the {co} report</a>')
+    else:
+        dl = '<span class="sub" style="font-size:14.5px;">Publishing shortly.</span>'
+    fit = (f'<p><strong>What it is:</strong> {d["provider_fit"]}</p>'
+           if d.get("provider_fit") else "")
+    g2 = d["gate2"]
+    html = SUB_PAGE_V12.format(
+        name=co,
+        desc=_attr(v12_desc(co, d)),
+        cat=re.sub("&amp;", "&", cat_heading),
+        pill=regrade_pill(r),
+        graded_word="Regraded" if graded_before(co) else "Graded",
+        score=r["score"], grade=r["grade"],
+        gcls=grade_letter_class(r["grade"]),
+        rawline=rawline,
+        tier=d["meta"].get("tier", "Not listed"),
+        run=d["meta"].get("run", "Not listed"),
+        model=d["meta"].get("model", "Not listed"),
+        ptype=d["meta"].get("product_type", "Not listed"),
+        ptype_lc=re.sub(r"^([A-Z])(?=[a-z])", lambda m: m.group(1).lower(),
+                        d["meta"].get("product_type", "")),
+        checkcount=checkcount,
+        ladder=v12_ladder(co, d),
+        bottom=r["bottom"], fit=fit,
+        strengths="".join(f"<li>{s}</li>" for s in d["strengths"]),
+        watch="".join(f"<li>{s}</li>" for s in d["watch"]),
+        groups=v12_groups(co, d),
+        ck_earned=fmt_pts(g2["earned"]), ck_weight=g2["weight"],
+        ck_cov=fmt_pct(g2["coverage_pct"]),
+        checklist=v12_checklist(d),
+        runs=v12_runs(d),
+        dlbtn=dl,
+        fixnote=fix_html(),
+        banner=banner_html(co),
+        asset_v=ASSET_V,
+        robots="",
+        seo=seo_vendor(co, r, cat_heading),
+    )
+    if co in HONORED:
+        note = ('  <section class="band tight">\n    <div class="wrap">\n      '
+                '<p class="sub grade-note" style="margin:0;max-width:80ch;font-size:15px;">'
+                f'{honored_note(co, d)}</p>\n    </div>\n  </section>\n\n  ')
+        key = "<!-- CORRECTIONS -->"
+        assert html.count(key) == 1
+        html = html.replace(key, note + key)
+    return withheld_page(html, co, d) if d.get("withheld") else html
+
+
+def withheld_page(html, co, d):
+    """A grade the report withheld. On the finalized board (Andrew, 2026-11-30) the
+    page reads like any other graded page; the reason sits in a plain note under
+    the disclosure note instead of an orange box and a "Provisional" label."""
+    w = d["withheld"]
+    note = ('<p class="sub grade-note" style="margin:14px 0 0;max-width:80ch;font-size:15px;">'
+            f'<strong>Note on this grade:</strong> {w["why"]} {w["fix"]}</p>')
+    key = '<p class="disclosure-note" style="margin:18px 0 0;">'
+    assert key in html
+    i = html.index(key); j = html.index("</p>", i) + len("</p>")
+    return html[:j] + "\n      " + note + html[j:]
+
+
+def v12_desc(co, d):
+    if d.get("withheld") and not FINAL_V12:
+        return (f"{co}'s grade on the PM API Report Card (methodology v1.2) is withheld pending a "
+                f"rerun; provisional {d['score']}/100 ({d['grade']}). How the two gates set the letter, "
+                f"every check, the coverage checklist, and the full report.")
+    if co in HONORED:
+        sc, gr = HONORED[co]
+        return (f"{co}'s grade on the PM API Report Card is {sc}/100 ({gr}), kept from "
+                f"methodology v1.1. This page shows its methodology v1.2 grading: the two "
+                f"gates, every check, the coverage checklist, and the full report.")
+    sc, gr = d["score"], d["grade"]
+    return (f"{co} scored {sc}/100 ({gr}) on the PM API Report Card, "
+            f"methodology v1.2: how the two gates set the letter, every check, the "
+            f"coverage checklist, and the full report.")
+
+
 # Pages for platforms that have left the board under an old name. They are hand
 # written redirects, not generated, and must never be clobbered by a build.
-KEEP_AS_IS = {"leasey-ai.html"}   # Leasey.AI keeps its v1.2 page (built 2026-11-17, see CLAUDE.md)   # e.g. {"old-name.html"} for a hand-written redirect after a rebrand
+KEEP_AS_IS = set()   # e.g. {"old-name.html"} for a hand-written redirect after a rebrand
+
+
+def method_version(r):
+    """(major, minor) of the methodology a shown result was graded under."""
+    try:
+        return tuple(int(x) for x in str((r.get("meta") or {}).get("method", "1.1")).split(".")[:2])
+    except ValueError:
+        return (1, 1)
+
+
+def methodology_file(r):
+    """The grading file a platform page links to, from its own methodology version
+    (Andrew, 2026-11-17): a page whose current grade is v1.1 offers
+    /files/methodology-v1.1.md; v1.2 pages (and pages not graded yet) offer
+    /files/methodology-v1.2.md. Flips automatically when a v1.2 JSON lands.
+    Returns (url, "1.1")."""
+    ver = "%d.%d" % method_version(r)
+    if not (HERE / "files" / f"methodology-v{ver}.md").exists():
+        raise SystemExit(f"files/methodology-v{ver}.md is missing, but a platform is graded on v{ver}")
+    return f"/files/methodology-v{ver}.md", ver
+
+
+def v11_note(co):
+    """The note at the top of every page still showing a v1.1 grade."""
+    return (
+        '<div class="v11-note">'
+        '<p><strong>This grade uses methodology v1.1</strong>: five weighted categories, with '
+        f'points adding up to a score out of 100. {co} is being regraded under methodology '
+        'v1.2 for the December update. The v1.1 points on this page are not comparable to '
+        'the v1.2 checks shown for regraded platforms.</p>'
+        '<p><a href="/api-grader/#what-gets-graded">How v1.2 grades</a> &middot; '
+        '<a href="/files/methodology-v1.2.md" download>Download the new methodology (v1.2)</a></p>'
+        '</div>')
 
 
 def build_subpages(checks_data):
@@ -4075,9 +5051,15 @@ def build_subpages(checks_data):
         for co in companies:
             if co in NO_API:
                 continue
-            r = RESULTS.get(co)
+            r = SHOWN.get(co)
             if r and r.get("v12"):
-                continue   # v1.2 page kept as is (KEEP_AS_IS)
+                out = OUTDIR / f"{slug(co)}.html"
+                if out.name in KEEP_AS_IS:
+                    continue
+                out.write_text(finalize(build_v12_page(co, r["v12"], cat_heading),
+                                        f"/api-grader/{slug(co)}.html"), encoding="utf-8")
+                written += 1
+                continue
             if not r:
                 out = OUTDIR / f"{slug(co)}.html"
                 if out.name in KEEP_AS_IS:
@@ -4182,6 +5164,9 @@ def build_subpages(checks_data):
                 asset_v=ASSET_V,
                 robots="",
                 seo=seo_vendor(co, r, cat_heading),
+                methfile=methodology_file(r)[0],
+                methver=methodology_file(r)[1],
+                v11note=v11_note(co),
             )
             out = OUTDIR / f"{slug(co)}.html"
             if out.name in KEEP_AS_IS:
@@ -4255,8 +5240,11 @@ INDEX_IMG = SITE + "/images/api-grader/og-api-grader.png"
 
 def seo_vendor(co, r, cat_heading):
     url = f"{SITE}/api-grader/{slug(co)}"
-    desc = (f"{co} scored {r['score']}/100 ({r['grade']}) on the PM API Report Card. "
-            f"All 27 checks, the evidence behind each mark, and the full report.")
+    if r.get("v12"):
+        desc = v12_desc(co, r["v12"])
+    else:
+        desc = (f"{co} scored {r['score']}/100 ({r['grade']}) on the PM API Report Card. "
+                f"All 27 checks, the evidence behind each mark, and the full report.")
     img = f"{SITE}/images/api-grader/og-{slug(co)}.png"
     review = {
         "@type": "Review",
@@ -4292,8 +5280,8 @@ def seo_pending(co):
 
 def graded_in_order():
     """Every graded platform on the board, best score first."""
-    on_board = [co for _, _, cos in CATEGORIES for co in cos if co in RESULTS]
-    return sorted(on_board, key=lambda c: (-RESULTS[c]["score"], c.lower()))
+    on_board = [co for _, _, cos in CATEGORIES for co in cos if co in SHOWN]
+    return sorted(on_board, key=lambda c: (-SHOWN[c]["score"], c.lower()))
 
 
 def seo_index():
@@ -4308,11 +5296,11 @@ def seo_index():
          "isPartOf": {"@type": "WebSite", "name": "Peter Lohmann", "url": SITE + "/"},
          "mainEntity": {"@id": INDEX_URL + "#results"}},
         {"@type": "ItemList", "@id": INDEX_URL + "#results",
-         "name": "PM API Report Card preliminary scores",
+         "name": "PM API Report Card scores",
          "numberOfItems": len(graded),
          "itemListElement": [
              {"@type": "ListItem", "position": i + 1,
-              "name": f"{co}: {RESULTS[co]['score']}/100 ({RESULTS[co]['grade']})",
+              "name": f"{co}: {SHOWN[co]['score']}/100 ({SHOWN[co]['grade']})",
               "url": f"{SITE}/api-grader/{slug(co)}"}
              for i, co in enumerate(graded)]},
         _crumbs(("Home", SITE + "/"), ("API Grader", INDEX_URL)),
@@ -4375,16 +5363,16 @@ def make_share_cards():
     n = 0
     cat_of = {co: re.sub("&amp;", "&", h) for _, h, cos in CATEGORIES for co in cos}
     for co in graded_in_order():
-        r = RESULTS[co]
-        if r.get("v12"):
-            continue   # keeps its v1.2 share card
+        r = SHOWN[co]
         img = Image.new("RGB", (W, H), "white")
         d = ImageDraw.Draw(img)
         d.rectangle([0, 0, W, 10], fill=BLUE)
         d.text((80, 92), "THE PM API REPORT CARD", font=_font(28), fill=BLUE)
         d.text((80, 150), co, font=_fit(d, co, 92, 640), fill=NAVY)
         d.text((80, 290), cat_of.get(co, ""), font=_font(34, bold=False), fill=MUTED)
-        d.text((80, 340), "Preliminary score, methodology v1.1", font=_font(30, bold=False), fill=MUTED)
+        cap = ("Grade kept from methodology v1.1" if co in HONORED
+               else "Graded under methodology v%d.%d" % method_version(r))
+        d.text((80, 340), cap, font=_font(30, bold=False), fill=MUTED)
         bg, fg = GRADE_RGB.get(r["grade"][0], GRADE_RGB["B"])
         d.rounded_rectangle([790, 110, 1120, 440], radius=36, fill=bg)
         g = r["grade"]
@@ -4432,9 +5420,6 @@ def check_math():
     displayed category points are rounded to one decimal.
     """
     for name, r in RESULTS.items():
-        if r.get("v12"):
-            print(f"  v1.2 {name:15} {r['score']} {r['grade']} (graded under v1.2; points converted for display)")
-            continue
         maxima = r["legacy"]["maxima"] if r.get("legacy") else [m for _, m in CAT_LABELS]
         raw = sum(float(p) for p, _, _ in r["cats"])
         got = raw / sum(maxima) * 100
@@ -4448,17 +5433,169 @@ def check_math():
                 f"{name}: {r['score']}/100 is {letter} under the v1.1 bands, "
                 f"but the grade is set to {r['grade']}")
         print(f"  ok  {name:15} {raw:5.2f}/{sum(maxima)} -> {r['score']} {r['grade']}")
+    for name, d in V12.items():
+        check_math_v12(name, d)
+
+
+# The v1.2 bands in ascending order, for the MCP step: one step up lands on the
+# bottom of the next band (methodology v1.2, "How scoring works").
+V12_STEPS = [(60, "D-"), (63, "D"), (67, "D+"), (70, "C-"), (73, "C"), (77, "C+"),
+             (80, "B-"), (83, "B"), (87, "B+"), (90, "A-"), (93, "A"), (97, "A+")]
+V12_RANGE = {"A": (90, 6), "B": (80, 9), "C": (70, 9), "D": (60, 9)}   # base, width
+V12_CHECK_IDS = ([f"C1.{i}" for i in range(1, 5)] + [f"C2.{i}" for i in range(1, 13)]
+                 + [f"C3.{i}" for i in range(1, 7)] + [f"C4.{i}" for i in range(1, 5)]
+                 + ["C5.1", "C5.2"])
+MARK_POINTS = {"yes": 1.0, "partial": 0.5, "no": 0.0}
+
+
+def v12_band(score):
+    return next(g for lo, g in reversed(V12_STEPS) if score >= lo) if score >= 60 else "F"
+
+
+def check_math_v12(name, d):
+    """Recompute a v1.2 grade from its own parts and refuse to build on any mismatch.
+
+    Methodology v1.2: gate 1 from C5.1/C5.2, gate 2 from capability coverage, the
+    letter is the lower gate, the score is the letter's base plus round(width x
+    share) with exact halves rounded up (A 90 + round(6x), B/C/D base + round(9x)),
+    where share = Category 2+3+4 points earned / applicable checks. Then an
+    official MCP server moves the grade up one step, to the bottom of the next
+    band. Every number on the page comes from the JSON, so it has to add up."""
+    from fractions import Fraction as F
+    import math
+    def fail(msg):
+        raise SystemExit(f"{name} (data/api-grader-v12/{d['slug']}.json): {msg}")
+    order = "ABCD"
+
+    # --- the 28 checks ---------------------------------------------------------
+    ids = [c["id"] for c in d["checks"]]
+    if ids != V12_CHECK_IDS:
+        fail(f"checks must be the 28 checks C1.1 to C5.2 in order; got {', '.join(ids)}")
+    marks = {c["id"]: str(c["mark"]).strip().lower() for c in d["checks"]}
+    for cid, m in marks.items():
+        if cid in ("C1.1", "C1.2", "C1.3"):
+            if mark_pct(m) is None and m not in ("na", "unverified"):
+                fail(f"{cid} mark should be a percentage, na, or unverified, not {m!r}")
+        elif m not in MARK_LABEL:
+            fail(f"{cid} mark {m!r} is not one of yes, partial, no, na, unverified")
+
+    # --- gate 1 ----------------------------------------------------------------
+    g1 = d["gate1"]
+    for k, cid in (("c5_1", "C5.1"), ("c5_2", "C5.2")):
+        if g1[k] != marks[cid]:
+            fail(f"gate1 {k} is {g1[k]!r} but check {cid} is marked {marks[cid]!r}")
+    pair = (marks["C5.1"], marks["C5.2"])
+    if "unverified" in pair:
+        fail("C5.1 or C5.2 is unverified, so the grade must be withheld")
+    want1 = "C" if "no" in pair else ("A" if pair == ("yes", "yes") else "B")
+    if g1["allows"] != want1:
+        fail(f"gate 1 should allow {want1} (C5.1 {pair[0]}, C5.2 {pair[1]}), JSON says {g1['allows']}")
+
+    # --- gate 2 ----------------------------------------------------------------
+    g2 = d["gate2"]
+    rows = [r for r in d["checklist"] if isinstance(r.get("score"), (int, float))
+            and str(r.get("state", "")).lower() not in ("na", "n-a", "unverified")]
+    for r in d["checklist"]:
+        if r.get("weight") != {"critical": 3, "important": 2, "optional": 1}.get(r.get("class")):
+            fail(f"checklist item {r.get('item')!r}: class {r.get('class')} should weigh "
+                 f"3/2/1 (critical/important/optional), not {r.get('weight')}")
+    earned = sum(F(str(r["score"])) * r["weight"] for r in rows)
+    weight = sum(r["weight"] for r in rows)
+    if F(str(g2["earned"])) != earned or g2["weight"] != weight:
+        fail(f"checklist adds up to {float(earned)} of {weight} weight, "
+             f"gate2 says {g2['earned']} of {g2['weight']}")
+    cov = earned / weight * 100
+    if abs(float(cov) - float(g2["coverage_pct"])) > 0.051:
+        fail(f"coverage is {float(cov):.2f}%, gate2 says {g2['coverage_pct']}%")
+    crit0 = any(r["class"] == "critical" and float(r["score"]) == 0 for r in rows)
+    if bool(g2["critical_zero"]) != crit0:
+        fail(f"critical_zero is {g2['critical_zero']} but the checklist says {crit0}")
+    if g2["c1_4"] != marks["C1.4"]:
+        fail(f"gate2 c1_4 is {g2['c1_4']!r} but check C1.4 is marked {marks['C1.4']!r}")
+    write = float(g2["write_pct"])
+    if cov >= 85 and write >= 70 and g2["c1_4"] in ("yes", "partial"):
+        want2 = "A"
+    elif cov >= 60:
+        want2 = "B"
+    elif cov >= 35:
+        want2 = "C"
+    else:
+        want2 = "D"
+    if crit0 and want2 == "A":
+        want2 = "B"
+    if g2["allows"] != want2:
+        fail(f"gate 2 should allow {want2} (coverage {float(cov):.1f}%, writes {write}%, "
+             f"C1.4 {g2['c1_4']}, critical at zero {crit0}), JSON says {g2['allows']}")
+
+    # --- the letter --------------------------------------------------------------
+    letter = max(want1, want2, key=order.index)
+    if d["letter"] != letter:
+        fail(f"the lower of gate 1 ({want1}) and gate 2 ({want2}) is {letter}, JSON says {d['letter']}")
+    binding = ("none" if want1 == want2 == "A" else "both" if want1 == want2
+               else "gate1" if order.index(want1) > order.index(want2) else "gate2")
+    if d["binding_gate"] != binding:
+        fail(f"binding gate should be {binding!r}, JSON says {d['binding_gate']!r}")
+
+    # --- placement -----------------------------------------------------------------
+    pl = d["placement"]
+    tot_e, tot_a = F(0), 0
+    for g, key in ((2, "c2"), (3, "c3"), (4, "c4")):
+        got = [marks[c] for c in V12_CHECK_IDS if c.startswith(f"C{g}.") and marks[c] in MARK_POINTS]
+        e = sum(F(str(MARK_POINTS[m])) for m in got)
+        if F(str(pl[key][0])) != e or pl[key][1] != len(got):
+            fail(f"group {g}: the check marks give {float(e)} of {len(got)}, "
+                 f"placement {key} says {pl[key][0]} of {pl[key][1]}")
+        tot_e += e
+        tot_a += len(got)
+    share = tot_e / tot_a
+    if abs(float(share) * 100 - float(pl["share_pct"])) > 0.051:
+        fail(f"placement share is {float(share) * 100:.2f}%, JSON says {pl['share_pct']}%")
+    base, width = V12_RANGE[letter]
+    pre = base + math.floor(width * share + F(1, 2))      # exact halves round up
+    if d["pre_mcp"]["score"] != pre:
+        fail(f"{base} + round({width} x {float(share):.4f}) = {pre}, "
+             f"but pre_mcp score is {d['pre_mcp']['score']}")
+    pre_g = v12_band(pre)
+    if d["pre_mcp"]["grade"] != pre_g or pre_g[0] != letter:
+        fail(f"{pre} is {pre_g}, but pre_mcp grade is {d['pre_mcp']['grade']}")
+
+    # --- MCP step ------------------------------------------------------------------
+    if d["mcp"]["has"]:
+        i = [g for _, g in V12_STEPS].index(pre_g)
+        final = V12_STEPS[min(i + 1, len(V12_STEPS) - 1)][0]
+    else:
+        final = pre
+    if d["score"] != final or d["grade"] != v12_band(final):
+        fail(f"published score should be {final} ({v12_band(final)}) "
+             f"{'after' if d['mcp']['has'] else 'with no'} MCP step, JSON says {d['score']} ({d['grade']})")
+    if len(d["runs"].get("scores", [])) != 3:
+        fail("runs.scores should hold the three runs' scores")
+    print(f"  ok  {name:15} v1.2 gates {want1}/{want2} -> {letter}, share "
+          f"{float(share) * 100:.1f}% -> {pre} {pre_g}"
+          + (f", MCP -> {final} {d['grade']}" if d["mcp"]["has"] else ""))
+
+
+def publish_v12_reports():
+    """Copy each v1.2 platform's final report to api-grader/reports/<slug>.md, using
+    the same function as publish-api-grader-reports.py (verbatim, REDACT list only)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "publish_api_grader_reports", HERE / "publish-api-grader-reports.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.publish_v12_reports()
 
 
 def main():
     check_math()
+    print(f"v1.2 reports: {publish_v12_reports()} copied to api-grader/reports/")
     checks_data = load_checks()
     html = PAGE.read_text(encoding="utf-8")
 
     results_block = f"""      <h2 class="h-lead">The results.</h2>
       <p class="sub" style="margin:10px 0 14px;">Scores are based on each platform&#x27;s API docs (plus live testing where I had access) as of the date it was checked. Click any platform to see how it did on each check and download its full report.</p>
 
-      <p class="sub" style="margin:0 0 18px;">Every grade on this page is produced by an AI analysis run against the same published grading file (methodology v1.1), which you can <a href="/files/methodology-v1.1.md" download>download and check here</a>. The scope is deliberately narrow: API and data access. A grade is not Peter Lohmann&#x27;s opinion of a company, and it does not reflect any financial interest in, or professional relationship with, it. It also says nothing about a platform&#x27;s features, reliability, interface, support, or standing in the industry.</p>
+      <p class="sub" style="margin:0 0 18px;">Every grade on this page is produced by an AI analysis run against the same published grading file, which you can <a href="/files/methodology-v1.2.md" download>download and check here</a>. The scope is deliberately narrow: API and data access. A grade is not Peter Lohmann&#x27;s opinion of a company, and it does not reflect any financial interest in, or professional relationship with, it. It also says nothing about a platform&#x27;s features, reliability, interface, support, or standing in the industry.</p>
 
       <p class="disclosure-note"><strong>Note:</strong> Peter may have consulting agreements with, or financial interests in, companies mentioned on this page. However, there are <strong>NO affiliate links</strong> on this page or the individual results pages. <a href="/financial-interest-disclosure">Click here for more information</a>.</p>
 
@@ -4470,12 +5607,10 @@ def main():
         <table class="rank-table">
           <thead>
             <tr>
-              <th>Platform</th>
-{chr(10).join(f'              <th class="num col-cat">{l}<span class="th-max">/{m}</span></th>' for l, m in CAT_LABELS)}
-              <th class="num">Preliminary<br />Score<button class="info" type="button"
-                    aria-label="How the score is calculated"
-                    data-tip="The five category scores add up to a raw total out of 50, which is doubled to a score out of 100 and mapped to a letter grade: A+ at 97 and above, down to F below 60. Scores are absolute, never curved against other platforms. A number is only published when the run clears the methodology&#x27;s verification bar; otherwise the score is withheld."><span aria-hidden="true">i</span></button></th>
-              <th class="num">Preliminary<br />Grade</th>
+              <th class="col-plat">Platform &amp; grade<button class="info" type="button"
+                    aria-label="How the grade is calculated"
+                    data-tip="Methodology v1.2: two gates, open access and documented coverage, set the letter, the share of design, access-control, and documentation checks passed sets the score inside it, and an official MCP server adds one step. Scores are absolute, never curved against other platforms."><span aria-hidden="true">i</span></button></th>
+{chr(10).join(f'              <th class="num col-cat {("col-base", "col-grp", "col-grp", "col-grp", "col-mcp")[i]}">{l}' + (BASE_TIP if i == 0 else '') + (f'<span class="th-sub">{sub}</span>' if sub else '') + '</th>' for i, (l, sub) in enumerate(TABLE_COLS))}
             </tr>
           </thead>
           <tbody>
@@ -4486,7 +5621,7 @@ def main():
 
       {build_cards()}
 
-      <p class="tbl-note small">Scores are point-in-time and tied to the evidence access date. Preview scores use methodology v1.1; the December update uses v1.2. <strong>Leasey.AI</strong> (marked v1.2) was graded under methodology v1.2, so its 95 is a v1.2 grade; its category points are converted onto these v1.1 columns for display and don&#x27;t add up to its score the way the other rows do. Its page has the full v1.2 breakdown.</p>
+      <p class="tbl-note small">Scores are point-in-time and tied to the evidence access date. Every grade uses methodology v1.2. A platform listed without a grade has not been graded yet.</p>
       <p class="tbl-note"><strong>Categories still to come:</strong> Market Rent &amp; Property Data, Inspections, Pets, Security Deposits, Insurance, E-sign, and Other. Platforms in those categories are not graded yet and are not counted anywhere on this page.</p>"""
 
     html = re.sub(
@@ -4508,7 +5643,8 @@ def main():
     # vendor pages use, so the wording can only be changed in one place.
     for marker, blockfn in (("BANNER", lambda: banner_html()),
                             ("FIXNOTE", fix_html),
-                            ("RERUN", rerun_html)):
+                            ("RERUN", rerun_html),
+                            ("KEPT", kept_footnote_html)):
         html = re.sub(
             rf"(<!-- {marker}:START -->\n).*?(\s*<!-- {marker}:END -->)",
             lambda m, f=blockfn: m.group(1) + "      " + f() + m.group(2),
@@ -4520,7 +5656,7 @@ def main():
     PAGE.write_text(finalize(html, "/api-grader/index.html"), encoding="utf-8")
     print(f"Wrote {PAGE}")
     print(f"  {sum(len(c) for _,_,c in CATEGORIES)} companies in "
-          f"{len(CATEGORIES)} categories, {len(RESULTS)} graded")
+          f"{len(CATEGORIES)} categories, {len(SHOWN)} graded")
 
     n = build_subpages(checks_data)
     print(f"Wrote {n} vendor pages: api-grader/<platform>.html")

@@ -1,300 +1,301 @@
-> **Correction, 2026-09-25.** The coverage classification has been corrected
-> by a methodology ruling on the question this report's reconciliation left
-> open: what "lease lifecycle" should demand of a screening tool that hands the
-> lease to a system of record. The report had applied the methodology's
-> default leasing/screening table verbatim. Boom's documented role is to
-> screen applicants, decide, and push approved applicants into the operator's
-> PMS, which remains the system of record for leases. The methodology states
-> that "a product is not penalized for a capability that has no legitimate use
-> for its software category" and permits a deviation from the default table
-> when the reason is recorded. Three default items are therefore removed: the
-> lease lifecycle object, the "advance a lease stage" workflow, and the
-> lease's lifecycle changes (execute, renew, terminate). E-sign is removed with
-> them, since what is signed in this category is the lease; documents stay in
-> scope as an important object, because handling applicant documents is part
-> of screening. BoomReport's enrollment, which carries lease-term fields, no
-> longer counts toward Category 1: it records terms set in the PMS for rent
-> reporting rather than a lease Boom creates or advances. The half credit it
-> earned on the lease item is withdrawn along with the item. **No mark
-> changed.** Recomputed on the corrected table, C1.1 is 81.8%, C1.2 73.5%,
-> C1.3 81.5% and C1.4 80.0%, each still *partial* (below the 0.85 bar). The
-> gaps that hold them there (no document upload or document events, no
-> decision reversal, no applicant create or update) do not involve leases.
-> The published score stays **71 (C-)**. In the disagreement table, the
-> lease-lifecycle row is now moot and has been removed. A new row records
-> that C1.1 now turns on an item reading the three runs split on; the
-> alternative reading gives 75 (C). Figures below that derive from the
-> classification have been recomputed; the archived report retains the
-> original.
->
-> **Correction, 2026-09-09.** C5.3 (not commercially gated) was published
-> as *partial* and has been corrected to *yes*. The check asks whether API
-> access is included or free, not whether pricing is published; the run found
-> no tier gating, and the account owner has since confirmed they were not
-> charged extra for API access. Run 1 marked this yes originally. The
-> published score moves from **64 (D)** to **71 (C-)**. No other mark,
-> finding or piece of evidence changed. Figures below that derive from C5.3
-> have been recomputed; the archived report retains the original.
+# API Report Card: Boom (Boom Pay, Inc.) Boom Partner API — Grade withheld
 
-# API Report Card: Boom — BoomScreen / BoomReport / BoomCRM Partner API
+*Final report card, reconciled from three independent grading runs (methodology v1.2, step 12). Every run used only the methodology and the frozen packet BOOM-EP-2026-11-24-F1.*
 
 ## Run metadata
-- Methodology version: 1.1
-- Evaluating model: Claude Opus 5 (1M context) — all three runs
-- Date run: 2026-09-03
-- Provisional evidence-packet version or ID: `boom-ev-v1` (frozen before any check was marked)
-- Final evidence-packet version or ID: `boom-ev-v2-final` (frozen after the controlled verification pass; runs 2 and 3 graded this and nothing else)
-- Evidence-discovery mode: run 1 tool-enabled discovery; runs 2 and 3 supplied final packet
-- Evidence tier: baseline verified
-- Live-write method and safety: none — writes documentation-graded. The account owner authorized read-path testing only; live-data write testing was not authorized and no sandbox credential existed. No `POST`, `PATCH` or `DELETE` was issued against any business resource.
-- Minimum live-test battery: steps 1–5 complete. Step 6 (create/update) not run — no authorization, no sandbox. Step 7 (idempotency replay) **N-A** — no idempotency mechanism is documented anywhere in the vendor's materials. Step 8 (register webhook, trigger, observe) not run — registration is a write.
-- Live tests performed: authenticate; read and page 10 collections across both APIs; pagination repeatability and page-overlap comparison; `per_page` cap probe to 1000; five filter and date-range queries; eleven deliberate error conditions; full response-header capture on 30+ responses across 200/400/401/404; local structural validation of both published specifications.
-- Live tests not possible: any create/update/delete; idempotency replay; webhook registration and delivery; rate-limit exhaustion (deliberately not attempted against a production account).
-- Documentation-graded checks (baseline verified): C1.2, C1.3, C2.4, C2.8
-- Credential used: one operator-provisioned production key pair, supplied by the account owner. Key values are not reproduced in this report.
-- Data handling: at the account owner's instruction, no tenant, owner, or property identifying values appear in this report or in the evidence packet. Live observations are recorded structurally — field names, JSON types, HTTP codes, envelope keys — and record volumes are given in ranges.
+- Methodology version: 1.2
+- Evaluating model: Claude Opus 5.5 (`claude-opus-5-5`) at high effort, the fixed grading model for v1.2. All three runs and the reconciliation used it.
+- Date run: 2026-11-24
+- Provisional evidence-packet version or ID: BOOM-EP-2026-11-24-P1
+- Final evidence-packet version or ID: BOOM-EP-2026-11-24-F1 (frozen 2026-11-24T17:47:40Z)
+- Evidence-discovery mode: supplied final packet. No run did discovery, opened links, read other files or made API calls.
+- Assessment tier: **baseline verified**. The minimum live-test battery (steps 1–5) is complete (packet §8). The grade is still withheld because the verification-coverage gate fails.
+- Reason grade withheld: **gate 1 unverified** (C5.2 unverified) and **group(s) Unable to verify**: Category 5 (50%) and Category 3 (66.7%).
+- Credential: one production account API key pair, used for read calls only. The packet could not tell whether it is read-only or read-write.
+- Live tests performed (packet §8, L01–L26):
+  - Authenticate (L01, L02, L14).
+  - Read and paginate applications, properties and units (L03, L04, L15–L24).
+  - Incremental filters on applications and properties (L05, L06).
+  - Deliberate errors: nonexistent ID (L08), invalid parameter (L09), bad bearer token (L10), wrong secret (L11).
+  - Traceability echo (L12), v2 path (L13), and detail and typing reads (L25, L26).
+- Documentation-graded checks: C1.2, C1.3, C1.4, C2.4, C2.8, C2.9, C2.10, C2.12, C3.1–C3.6, C4.1–C4.4, C5.1 and C5.2. C2.2 and C2.7 are graded from documentation corroborated by live reads.
+- Checks applicable: 28 of 28. None is N-A. Three are unverified: C3.3, C3.4 and C5.2.
 
 ## Final evidence packet manifest
-
-Documentation domain (docs.boompay.app) — sitemap 43 URLs, all retrieved:
-- `/` (Overview), `/z1wr-authentication`, `/authentication`, `/environments`, `/api`, `/api-reference`, `/2lks-api-reference`
-- `/quickstart` (screening), `/Y14m-quickstart` (rent reporting), `/Od3a-quickstart` (SDK)
-- `/screening-api`, `/tenant-screening-boomscreen`, `/rent-reporting-as-a-service`, `/payment-verification`
-- `/status-dictionary`, `/webhooks`, `/client-events`, `/support`
-- `/software-development-kit`, `/introduction-to-the-boom-sdk`, `/plaid-processor-token-integration`, `/co-branded-configuration`, `/sdk-url-query-params`, `/webview`
-- `/listings-iframe-snippets`, `/contact-us-form-snippets`
-- 13 OAS endpoint pages: `/adminv1reportingaccountenrollments*`, `/adminv1rentalverifications*`, `/partnerv1authenticationauthenticate`, `/9iwb-partnerv1authenticationauthenticate`
-- `docs.boompay.app/llms.txt`; `docs.boompay.app/llms-full.txt` (130,425 bytes); per-page `<slug>.md`
-
-Machine-readable specifications:
-- `raw.githubusercontent.com/boompay/api-docs/refs/heads/main/rent-reporting-api-docs/api.json` — Swagger 2.0, "Boom Report API" v1.0.0, 16 paths / 25 operations / 12 definitions
-- `raw.githubusercontent.com/boompay/api-docs/refs/heads/main/screening-api-docs/api.json` — OpenAPI 3.0.0, "BoomScreen API" v1.0, 49 paths / 61 operations / 126 schemas
-- `github.com/boompay/api-docs` — commit history, last push 2026-08-27
-- `github.com/boompay/sdk-integration-sample` — TypeScript sample, last push 2024-10-28
-
-Product, corporate and status:
-- `www.boompay.app` — sitemap 119 URLs; `/rent-reporting-as-a-service`; `/integrations` (+ 7 PMS integration pages); `/legal`, `/legal/terms-of-use`
-- `www.boompay.app/product-updates` — changelog, most recent entry 2026-09-02
-- `www.boompay.app/llms.txt` — note: robots-style AI-crawler directives, not a documentation corpus
-- `boompay.statuspage.io` — `/api/v2/summary.json`, `/api/v2/incidents.json`, `/api/v2/components.json`, rendered uptime values
-- `registry.npmjs.org/@boompay/screening` — v1.3.0, published 2026-06-10
-
-Operator-supplied product-interface evidence:
-- Two screenshots of `portal.boompay.app/settings/api` captured by the account owner 2026-09-03: the API Keys list with the "API key created" dialog, and the "Create API key" dialog showing Access type, Owners and Property groups controls
-
-Live API observations:
-- `api.production.boompay.app` — 30+ requests, 2026-09-03 18:25–18:30 UTC
-
-Explicitly excluded (different company, not the evaluated vendor):
-- `boom.market` / BoomPay crypto payment gateway; npm `boom-pay-sdk` (repo `lab.git.boom.market`)
+The packet's manifest (§5) is used unchanged. Every source is labeled **Documented** and was accessed 2026-11-24. There are no Discovered (supplied) sources.
+- docs.boompay.app:
+  - S01 Overview; S02 llms.txt; S03 llms-full.txt; S05 Authentication; S06 Quickstarts; S07 Environments.
+  - S08 Pagination and ordering; S09 Rate limits; S10 Webhooks; S11 Quickstart (Screening); S12 Status dictionary.
+  - S13 Errors and request IDs; S14 Versioning and deprecation; S15 API conventions; S16 BoomScreen & BoomCRM / APIs.
+  - S17 BoomReport, SDK and related pages; S20 MCP; S21 Support; S22 Snippets.
+  - S18 Screening API reference, a Swagger embed of S30.
+  - S19 BoomReport API reference, a Swagger embed whose JSON returned 403.
+- GitHub (github.com/boompay):
+  - S30 BoomScreen OpenAPI 3.0.0 (85 operations) and S31 BoomReport OpenAPI 3.0.3 (26 operations).
+  - S32 README; S33 extra guides; S34 GitHub copies of the guides; S35 repos and commits; S36 sdk-integration-sample; S37 npm `@boompay/screening`.
+- MCP: S40 metadata for mcp.boompay.app (OAuth protected resource and authorization server); S41 MCP Registry search (no entry).
+- Status and changelog: S45 boompay.statuspage.io; S53 /product-updates.
+- Marketing, legal and help center: S50 homepage; S51 /boomscreen; S52 /boomcrm; S54 /integrations; S55 /rent-reporting-as-a-service; S56 talk-to-sales; S57 Terms of Use; S58 MSA; S60–S63 help-center articles.
+- Live-tested: L01–L26 (packet §8).
+- Standard locations checked (packet §3–4):
+  - www.boompay.app:
+    - `/llms.txt` is a robots-style crawler policy, not an llms index.
+    - These return 404: `/llms-full.txt`, `/openapi.*`, `/swagger.json`, `/changelog`, `/release-notes`, `/pricing`, `/.well-known/api-catalog`.
+    - `/sitemap.xml` returns 200. The changelog is at `/product-updates`.
+  - docs.boompay.app:
+    - Return 200: `/llms.txt` (31-page index), `/llms-full.txt` (174,709 bytes), `/sitemap.xml`, per-page `.md`.
+    - Return 404: `/openapi.*`, `/swagger.json`, `/changelog`, `/release-notes`.
+  - API host: `/`, `/.well-known/api-catalog` and `/partner/v1` return a 404 JSON envelope with no documentation pointer.
+  - mcp.boompay.app: the OAuth protected-resource and authorization-server metadata return 200.
+  - Status page: `status.boompay.app` has no DNS record. boompay.statuspage.io returns 200.
+  - MCP protocol version: not stated.
 
 ## Evidence-amendment log
-- **C2.4, C2.5, C2.9** — keyword sweep of `llms-full.txt`, both specifications and the changelog for idempotency, rate-limit, backoff, ETag, If-Match, 409 and conflict terms. Confirmed absence. The single "rate limit" hit concerns contact-form spam protection; "backoff" was a false positive on "backoffice API"; "sunset" was a false positive on an example property name. Marks unchanged.
-- **C2.12** — boompay.statuspage.io JSON endpoints; changelog "Boom status page now available" (2026-03-24). Raised from unverified to **yes**.
-- **C3.1, C3.2, C3.4** — changelog "Scoped API keys" and "Read-only API access" (2026-03-31), "API key regeneration warning" (2026-04-08); operator screenshot of the Create API key dialog. Raised from unverified to **yes**.
-- **C4.4** — `www.boompay.app/product-updates`; `boompay/api-docs` commit history. Raised from partial to **yes**; held at yes through reconciliation.
-- **C4.2** — npm registry record for `@boompay/screening`; structural validation of both specs. Run 1 held at yes; **reduced to partial in reconciliation**. The npm package is a React UI component library, not an API client.
-- **C5.3** — `www.boompay.app` sitemap (no pricing page); `/legal`; changelog scan for tier, add-on and upgrade language. Run 1 set yes; reduced to partial in reconciliation, then **restored to yes by the 2026-09-09 correction**.
+- A1: S63 (help article: "If you reject an applicant, Boom will send them an adverse action letter") was added in the controlled verification pass. It affects checklist item 9.
+- The pass's other searches found no new first-party source: key lifecycle, pricing, idempotency, ETag, notes, document deletion, guarantor fields, templates, and rate-limit headers on non-429 responses (packet §7).
 
-Runs 2 and 3 added no sources; they graded the frozen packet only.
+## Grading runs
+- Evidence session (tester: discovery, verification, live battery, packet frozen): 2026-11-24
+- Runs 1–3 (PLM; methodology v1.2 and the frozen packet only; no vendor-specific guidance): all 2026-11-24. They ran at the same time as three separate agents. Each graded once.
+- Coverage map: all 19 checklist items were scored identically by all three runs. Capability coverage was 92.31% in every run.
+- Check-level agreement: **23 of 28 checks unanimous**.
+  - C1.4 was unanimous as partial. The runs' push-coverage estimates differed (Run 1 71.4%, Run 2 75.7%, Run 3 71.4%), but all fall in the 0.50–0.84 partial band.
+  - All three runs independently withheld the grade on C5.2.
+
+| Check | Run 1 | Run 2 | Run 3 | Resolved | Basis |
+|---|---|---|---|---|---|
+| C2.7 Bulk or incremental export | yes | partial | yes | **yes** | The check's yes definition names "documented incremental sync via updated-since plus pagination." S08 documents exactly that for applications, properties, units, leads, billing and activity logs, with a sync recipe. L05 and L06 show the filter honored, and L24 shows `per_page=1000` returning a full set in one page. Unfiltered collections can still be read in full pages, not per record. Run 2's limits (no export job, report contents fetched per verification) are noted below. |
+| C2.8 Webhook security and delivery | partial | yes | partial | **partial** | The retry policy and the per-delivery `X-Boom-Idempotency-Key` are documented (S10). But verification is an optional ("can include") static shared token in `X-API-KEY`, not a payload signature. Deliveries are verifiable only if the receiver configures it, and the token gives no tamper or replay protection. That matches the check's partial example ("retries without signatures"). |
+| C3.3 Multiple keys | yes | unverified | unverified | **unverified: could not access** | The docs mention read-only and scoped keys (S30, S31, S33) but never say an account can hold several key pairs at once. The page that would show it (Settings → API / Developers) is login-gated, and no screenshot was supplied (packet §9). Core rule 4 forbids inferring a yes. |
+| C3.4 Rotation and revocation | unverified | unverified | partial | **unverified: could not access** | S13 shows a "revoked" token returns 401, so revocation exists. But no first-party source says whether revocation or rotation is self-serve (yes) or support-mediated (partial). The deciding source is the same login-gated settings page (packet §9). |
+| C4.4 Kept current | partial | partial | yes | **partial** | Good signals: dated GitHub spec commits (latest 2026-11-24, S35) and a dated weekly changelog (S53). But the designated API channel has no entry tagged "API" despite the S14 policy, and the docs-site guides lag GitHub (no v2 on the docs-site versioning page; cursor pagination only on GitHub, S14/S34). The docs-site BoomReport reference is also broken (S19). That is "incomplete or otherwise unreliable." |
+
+- Unresolved disagreements: **none that change the outcome**. Every alternate mark above was recomputed in code (see "Score math"):
+  - The grade is withheld under every alternate, because C5.2 is unanimously unverified.
+  - No alternate changes any score in the what-if table once the MCP step is applied.
+  - The placement share ranges from 0.727 to 0.825 across alternates. The only pre-MCP difference is 94 vs 95 (both A) if C3.3 and C3.4 were both later found to be no. After the MCP step that is still 97 A+.
+  - Run 1's C3.3 yes would lift Category 3 to 83.3% verified, so it would no longer be Unable to verify. The grade would still be withheld on Category 5 and gate 1.
 
 ## API eligibility
-- Qualifying API: **yes** (unanimous across all three runs)
-- API operator: Boom. Both specifications are published under the vendor's own GitHub organisation and served from vendor-controlled hosts `api.production.boompay.app` and `api.sandbox.boompay.app` [screening spec `servers` block; docs `/environments`]
-- Access or credential issuer: Boom, self-serve through the Boom Partner Platform at `portal.boompay.app/settings/api` [operator screenshots, 2026-09-03]
-- Eligibility basis: a live production credential issued by Boom authenticated against Boom's own host and returned Boom's own records across both product APIs. The interface exposes the evaluated vendor's functions directly, not another provider's.
+- Qualifying API: **yes**
+- Interface label: none. A public REST API exists, so "MCP only" does not apply.
+- API operator: Boom Pay, Inc. The API hosts are under boompay.app [S07, Documented]. MSA §1.1 lists "SDKs and APIs" as part of Boom's Platform [S58, Documented].
+- Access or credential issuer: Boom Pay, Inc. Key pairs are generated in Boom's Partner Platform under Settings → API / Developers [S05, S06, S30 info.description, Documented].
+- Eligibility basis: public OpenAPI specs describe 85 BoomScreen/BoomCRM operations and 26 BoomReport operations against `api.production.boompay.app` [S30, S31]. The production token exchange and authenticated reads worked live [L01–L26, Live-tested].
 
 ## Context
-- Software category: **leasing / screening tool** (chosen independently by all three runs)
-- What the API is for and its core objects and workflows: Boom sells three products on one partner platform — BoomScreen (tenant screening: applications, applicants, consumer reports, decisions), BoomReport (rent reporting: furnishing rental payment history to Experian, Equifax and TransUnion), and BoomCRM (leasing CRM: leads, listings, magic links). The API's core objects are applications and applicants with their verification reports and decisions, the properties and units they attach to, and — on the reporting side — customers and enrollments carrying lease terms and verified rent payments. Its core workflows are getting an applicant into a screening pipeline, obtaining and acting on a decision, and enrolling a resident so their rent payments reach the bureaus.
+- Product type: **Screening**
+- What the API is for: it lets an operator run Boom's tenant-screening process from their own software:
+  - Set up properties and units that carry a screening template.
+  - Generate and turn on or off application links.
+  - Read applications, applicants and verification reports.
+  - Decide on applications (approve, conditionally approve, reject, undo) and hand approved applicants to the PMS.
+
+  The same API also exposes leasing-CRM leads and showings and BoomReport rent reporting. Those are not on the Screening checklist.
 
 ## Provider and property-management fit
-- What this product is: a rental financial-services platform that screens applicants, reports rent payments to the credit bureaus, and runs a leasing CRM, sold both to property managers directly and as embedded infrastructure to property management software platforms [docs Overview: "today, Boom does this through two offerings: BoomScreen (tenant screening) and BoomReport (rent reporting)…delivered as infrastructure via what we call Rent Reporting-as-a-Service"]
-- Bank status, when relevant: **not a bank.** No first-party material reviewed describes Boom as a bank or chartered institution. Boom identifies itself as "a credentialed rental data furnisher with all three major credit bureaus" [docs Overview; `www.boompay.app/legal` — Terms of Use (December 2024) and Privacy Policy carry no banking, money-transmission or fund-custody language]
-- Who provides any bank account or regulated banking service: **none evidenced.** The API exposes a `bank_accounts` resource, but the live records contain only a nickname, a routing number and the last four digits of an externally held account — a payout destination for Boom's own billing, not an account Boom provides. Plaid supplies bank-transaction data for payment verification [docs `/payment-verification`]. No bank partner, processor or money transmitter is named in any reviewed material.
-- What the customer actually receives: software and a regulated-furnishment service — a screening pipeline that orders consumer reports through Boom's CRA integrations, and a credit-furnishment channel that verifies rent payments and files them to the three bureaus. Billing statements settle Boom's fees against the operator's own bank account. Not an account, not a balance, not custody of anyone's money.
-- Property-management fit: **PM-specialized.** Property management is the product's central purpose and multiple core PM workflows are documented [`www.boompay.app/integrations` — first-party integration pages for AppFolio, Buildium, Entrata, ManageAmerica, Quext, Rent Manager, Rentvine, ResMan and Yardi]
-- Documented PM-specific workflows: application intake by unit, property or portfolio via magic links; applicant identity, income and housing-history verification; criteria-based decision recommendations; approve / conditionally approve / reject with reasons; push approved applicants to the PMS; resident enrollment in rent reporting; rent-payment verification via ledger share, Plaid, or partner attestation; move-out and unenrollment; per-bureau furnishment records [docs `/screening-api`, `/rent-reporting-as-a-service`, `/payment-verification`, `/status-dictionary`, `/webhooks`]
-- Trust or fiduciary workflow support, when relevant: **not documented.** Nothing in the reviewed materials describes trust accounting, client funds, security deposits or escrow, and no such object or endpoint exists in either specification. The financial objects the API exposes — `billing/statements`, `billing/activities`, `bank_accounts` — concern Boom's own fee billing to the operator. The `ledgers` resource accepts a partner's payment-ledger data as evidence that rent was paid, not as a ledger Boom keeps on the operator's behalf.
-- Operational role and dependencies: Boom sits beside a PMS rather than replacing one. An operator still needs their property management and accounting system of record for leases and ledgers; Boom handles screening and bureau furnishment and pushes results back into it, with Plaid or shared ledger data behind payment verification.
+- What this product is: a leasing platform built around tenant screening (BoomScreen), with a leasing CRM (BoomCRM) and rent reporting to the credit bureaus (BoomReport) [S50, S01, Documented].
+- Bank status: **not a bank**. Boom describes itself as an FCRA-regulated consumer reporting agency for BoomScreen and a data furnisher for BoomReport [S63, S17; packet §6, Documented].
+- Who provides any bank account or regulated banking service: none. The `bank_accounts` set on properties (S30) and the Plaid/ledger links used to verify rent payments (S31) are not a banking service.
+- What the customer actually receives: screening software and consumer reports for rental applicants, with a decision workflow and PMS hand-off, plus a leasing CRM and rent reporting [S16, S51, S52, S55, Documented].
+- Property-management fit: **PM-specialized**. Documented PM workflows are screening per property and unit, PMS push of applicants, leasing leads and showings, and rent reporting tied to PMS ledgers [S10, S16, S50, S54].
+- Documented PM-specific workflows:
+  - Rental applications and decisions per property and unit [S11, S30].
+  - Pushing approved applicants to the PMS [S10].
+  - Integrations with Yardi, AppFolio, Rent Manager and others [S50, S54].
+  - Leasing leads and showings [S10, S30].
+  - Resident rent reporting [S17, S31].
+- Trust or fiduciary workflow support: **not documented**. No trust, escrow or security-deposit workflows were found (packet §6).
+- Operational role and dependencies: Boom screens and decides, then hands approved applicants to the operator's PMS. Leases, ledgers and trust accounting stay in the PMS.
 
 ## Coverage classification (fixed before inspection)
+- Checklist: the published **Screening** list, with no deviation. The lease add-on was not applied because no lease or e-sign object was found [packet §2, S16].
+- Size, re-added by code: **19 items, total weight 39**. Objects: 12 items, weight 23. Workflows: 2 items, weight 6. Lifecycle actions: 5 items, weight 10. This matches the packet's stated totals.
+- One missing critical item = 3 / 39 = **7.69%** of capability coverage.
+- All three runs scored every row identically.
 
-All three runs used the methodology's default table for leasing/screening verbatim, with no deviation. Corrected 2026-09-25 by the deviation recorded below; the table shows the corrected classification.
-
-| Object or workflow | Class | Weight | Present / read-only / absent |
-|---|---|---|---|
-| Applications | critical | 3 | Present with appropriate operations |
-| Screening / decision | critical | 3 | Present with appropriate operations |
-| Applicants | important | 2 | Readable and actionable; no create or update of an applicant record |
-| Documents | important | 2 | Documents read-only |
-| Marketing / listings | optional | 1 | Listings read-only; application links writable |
-| Submit an application *(workflow)* | critical | 3 | Partial — creatable by lead conversion; applicant completes it |
-| Obtain a screening decision *(workflow)* | critical | 3 | Present with appropriate operations |
-
-Removed from the default table (2026-09-25): lease lifecycle (critical, 3); the e-sign half of documents / e-sign; advance a lease stage *(workflow, critical, 3)*; and the lease lifecycle changes execute, renew and terminate.
-
-**Deviation note (2026-09-25).** The default table for leasing/screening assumes the product holds the lease. Boom's documented role is to screen and decide, then push approved applicants into the operator's PMS, which stays the system of record for leases (see "Provider and property-management fit": first-party integration pages for nine PMS platforms; "push approved applicants to the PMS"). For a screening product in that role, creating, advancing, signing, renewing or terminating a lease has no legitimate use. Under the methodology's rule that "a product is not penalized for a capability that has no legitimate use for its software category", the lease lifecycle object, the "advance a lease stage" workflow and the lease's lifecycle changes are removed. Documents and e-sign are treated as separate concerns. E-sign is removed, because what is signed in this category is the lease. Documents stay (important, 2), because collecting and reviewing applicant documents is part of screening itself, and Boom documents it. No replacement workflow is added for the hand-off to the PMS: it is a parameter of the decision call (`send_applicants_to_pms`) and is already credited under "obtain a screening decision".
-
-BoomReport's lease-term data leaves Category 1 scoring. The reporting `enrollment` carries `move_in_date`, `lease_end_date`, `lease_signed_date`, `lease_month_to_month`, `monthly_rent_amount`, `monthly_rent_day_of_month` and landlord contact, with a `moved_out_date` transition. It records terms set in the system of record so that rent payments can be furnished; it is not a lease Boom creates or advances. All three runs had scored it **0.5** on the lease item; that credit is withdrawn with the item. Rent-reporting objects are not added to the classification in its place, because adding objects after inspection is the adjust-to-fit the methodology prohibits. The enrollment stays in this report as evidence, and findings about it in other categories (C2.2 typing, C2.4 duplicate prevention) are unaffected. This is the classification any screening-only product would receive. The ruling rests on Boom's documented product role, not on what the API turned out to expose: it removes an item Boom was partly credited for, as well as items Boom lacked.
+| # | Item | Kind | Class | Weight | State | Score | Basis |
+|---|---|---|---|---|---|---|---|
+| 1 | Applications | object | critical | 3 | present | 1.0 | List and detail GETs; approve, reject, cancel/uncancel, hold/resume, merge/split; created from leads via `POST /leads/{lead_id}/apply` [S30]; live list [L03, L15] |
+| 2 | Screening reports and decisions | object | critical | 3 | present | 1.0 | Verification detail "with report"; `recommendation`; report schemas; verification `rerun`/`run`; decision endpoints [S30, S11] |
+| 3 | Applicants | object | important | 2 | present | 1.0 | Applicant GET; applicant cancel/uncancel; `GET /applicants/active`; `ApplicantDetails` [S30, S33] |
+| 4 | Applicant documents | object | important | 2 | present | 1.0 | `GET`/`POST /applicants/{id}/additional_documents` [S30]. Deletion is scored in item 19. |
+| 5 | Application status or stages | object | important | 2 | present | 1.0 | Status enums [S12, S30]; hold, resume, merge, split, cancel and decision transitions [S30] |
+| 6 | Identity verification | object | important | 2 | present | 1.0 | override_identity, request_retry/cancel_request_retry, rerun/cancel_rerun identity; lead identity_verifications [S30] |
+| 7 | Income or employment verification | object | important | 2 | present | 1.0 | IncomeVerificationReport and VerifiedIncomeVerificationReport, read through verification detail; verification rerun and run [S30] |
+| 8 | Co-applicants / guarantors / households | object | important | 2 | partial | 0.5 | `role` [applicant, co_signer] and `is_primary` are readable, and merge/split exist [S30]. There is no guarantor or household field, role changes are Portal-only [S61], and no endpoint adds a co-applicant. |
+| 9 | Adverse action notices | object | important | 2 | present | 1.0 | Reject takes `reasons`, `email_message` and `skip_sending_email`; `adverse_action_reasons[]` is readable [S30]; Boom sends the adverse action letter on rejection [S63] |
+| 10 | Screening criteria or templates | object | optional | 1 | partial | 0.5 | Templates can be created and edited only in the Portal [S11]. `verification_template_id` and `evaluated_rule_set(s)` are readable, but no path returns or edits templates [S30]. |
+| 11 | Application links or listings | object | optional | 1 | present | 1.0 | magic_links GET/PATCH (activate or deactivate); `GET /partner/v1/listings` [S30, S11] |
+| 12 | Notes | object | optional | 1 | partial | 0.5 | Notes are readable in application activity_logs, and decisions accept `note_message`. There is no endpoint to create or delete a note [S30]. |
+| 13 | Initiate or submit an application | workflow | critical | 3 | present | 1.0 | `POST /leads` then `POST /leads/{lead_id}/apply`; application links are created with properties and units [S30, S11] |
+| 14 | Obtain a screening decision | workflow | critical | 3 | present | 1.0 | Run or rerun verifications; read `recommendation`, `screening_status` and reports; approve, reject or conditionally approve [S30, S11] |
+| 15 | Approve or reject an application | lifecycle | critical | 3 | present | 1.0 | `/approve`, `/reject`, `/conditionally_approve` [S30] |
+| 16 | Reverse a decision | lifecycle | important | 2 | present | 1.0 | `POST /applications/{id}/undo_decision` (30-day default window, configurable) [S30] |
+| 17 | Cancel or withdraw an application | lifecycle | important | 2 | present | 1.0 | Application cancel/uncancel; applicant cancel/uncancel [S30] |
+| 18 | Request additional documents or re-run a verification | lifecycle | important | 2 | present | 1.0 | Verification `rerun` and `run`; `rerun_identity_verification`; `request_retry_identity_verification` [S30] |
+| 19 | Delete or void a document | lifecycle | optional | 1 | absent | 0.0 | additional_documents has GET and POST only, with no DELETE [S30] |
 
 ## Functional coverage map
+- Core objects:
+  - Present: Applications (critical, 3); Screening reports and decisions (critical, 3); Applicants (2); Applicant documents (2); Status/stages (2); Identity verification (2); Income verification (2); Adverse action notices (2); Application links/listings (1).
+  - Partial: Co-applicants/guarantors/households (2); Criteria/templates (1, read-only); Notes (1, read-only).
+- Primary operational workflows:
+  - Start an application from a lead, or send an application link.
+  - Run or rerun verifications, and read reports and the recommendation.
+  - Decide: approve, conditionally approve, reject or undo.
+  - Push approved applicants to the PMS.
+- Lifecycle actions:
+  - Present: approve/reject (3); reverse a decision (2); cancel or withdraw (2); request docs or re-run (2).
+  - Absent: delete or void a document (1).
 
-- Core objects: `applications` (present, read + eight decision operations; created via lead conversion, no direct create) · `applicants` (readable and actionable — cancel / uncancel / override identity / rerun verification — but no create or update) · verification reports and `stages` (present, read + rerun) · `properties`, `units`, `listings`, `magic_links`, `leads`, `lead_sources`, `users`, `bank_accounts`, `billing` (present) · `customers`, `enrollments`, `ledgers`, Plaid link tokens (present, full CRUD) · **no lease object** · **no e-sign** · **no document upload** · verification templates exist but are explicitly not API-manageable.
+## Category 1: Functional Coverage and Usefulness (gate 2)
+- C1.1 Object coverage: **91.30%** (21.0 / 23) [Documented: S30, S11, S12, S33, S61, S63; Live-tested: L03, L15]
+- C1.2 Write coverage: **100.00%** (6 / 6). Both workflow rows act: `POST /leads/{lead_id}/apply`; verification `run`/`rerun` plus the decision endpoints [Documented: S30]
+- C1.3 Lifecycle coverage: **90.00%** (9 / 10). The only gap is that no document DELETE exists [Documented: S30]
+- C1.4 Change notification: **partial** [Documented: S10, S33, S08; Live-tested: L05, L06]. Webhooks cover roughly 71–76% of the critical-plus-important weight; the runs' estimates were 71.4%, 75.7% and 71.4%. All fall in the 0.50–0.84 band.
+  - Covered events: application started, submitted, updated, approved, conditionally approved, declined, canceled, merged, under review and decision reverted; applicant started, submitted, active and inactive; identity verification finished and expired.
+  - No events: individual credit, income, criminal or eviction report completion; document upload; on-hold or resume [S10, last bullet].
+  - Incremental polling via `last_updated_from_date` is documented [S08] and was honored live [L05].
 
-- Primary operational workflows: Create a lead and convert it to an application (`POST /partner/v1/leads/{lead_id}/apply`, "Convert lead to application") · generate and deactivate application links (`POST /properties`, `POST /units`, `PATCH /magic_links/{id}`) · retrieve consumer reports and criteria recommendations · decide (`approve` with `conditions` and `conditional_approval`, `reject` with `reasons`, both with `skip_sending_email` and `send_applicants_to_pms`) · create a customer and an enrollment, submit it (`POST /enrollments/{id}/enroll`), attach products, and attest rent payments (`POST /enrollments/{id}/report_rental_payments`).
+Gate 2 math: capability coverage = **92.31%** over 39 weight (36.0 earned); write coverage 100%; C1.4 partial; critical item scored 0: none; unverified checklist weight: 0%; **gate 2 allows: A**; verification coverage = 4/4 = 100%.
 
-- Principal lifecycle changes (present): approve · conditionally approve · reject · cancel · uncancel · place on hold · resume · merge · split · override identity · rerun verification · expire identity verification · activate / deactivate magic link · enroll · add products · move out (`PATCH moved_out_date`) · unenroll (`DELETE /enrollments/{id}`) · delete customer, ledger, property, unit, user.
+What this means for you: almost every screening step you do by hand in the Boom Portal can be run from your own software. That includes reading applications and reports, approving, rejecting, undoing a decision, cancelling and re-running checks. The gaps are small:
+- The published documentation shows no way to delete an uploaded document, add a note, change a co-signer's role, or edit screening templates.
+- Webhooks tell you about decisions and identity checks, but not when an individual credit, income or background report finishes. For those you poll.
 
-- Principal lifecycle changes (absent): Reverse or undo a decision (the product emits an `application_decision_reverted` webhook and the portal exposes a "configurable undo decision timeframe", but no endpoint in either specification performs it) · void or delete a document · execute, renew or terminate a lease.
+## Category 2: API Design, Reliability, and Operability (placement)
+- **C2.1 Modern API conventions: yes.** REST, resource-oriented paths, standard verbs, JSON [Documented: S01, S30; Live-tested: L03–L26].
+- **C2.2 Consistent typing: partial.** IDs are strings, booleans are booleans, and live unit rent is `{"cents": <int>, "currency": "USD"}` [Live-tested: L20–L26]. Documented inconsistencies [S30, S31, S14, S12]:
+  - `Money.cents` is `number` while `MoneyInput.cents` is `integer`.
+  - The application money fields are typed as a generic `object`.
+  - The deprecated BoomReport `monthly_rent_amount` is a floating-point `double` in dollars. Floating-point money caps this check at partial.
+  - The `screening_status` enum in the spec differs from the status dictionary.
+- **C2.3 Structured errors: yes.** One envelope `{"error":{message,status,code,request_id}}` with stable codes that are never renamed in v1 [Documented: S13]. Live: 404 `not_found`, 400 `validation_error` with `errors[]`, and 401 `unauthenticated`, all in the envelope [Live-tested: L08–L11]. Limitation: a few legacy business-rule errors return only `message`, with a documented `bad_request` fallback.
+- **C2.4 Duplicate prevention: partial.**
+  - Protection that exists: decisions are naturally protected (409 `invalid_state_transition`) [S13], customers need a unique email and phone [S06], and owner-lead create documents a 409 [S30].
+  - The gap: S13 says rental-payment reports and application decisions "have real-world side effects, and the API does not yet accept an idempotency key." The spec has 0 idempotency hits [S30] [Documented].
+- **C2.5 Graceful handling under load: partial.** 429 behavior with `Retry-After`, `X-RateLimit-*` and a backoff recipe is documented [S09, S30]. But no rate-limit header appeared on any of 26 ordinary responses, and no 429 was met [Live-tested: §8 obs. 6]. Evidence parity caps this at partial.
+- **C2.6 Pagination: yes.** `page`/`per_page` (max 1000) with `has_more`, `total_count`, `page_count`, and a documented stable total order [Documented: S08]. Live: properties and units paged 1–4 with distinct IDs, and `per_page=1000` returned the full set [Live-tested: L16–L24].
+- **C2.7 Bulk or incremental export: yes** (resolved; Run 2 said partial). Documented incremental sync via updated-since filters plus pagination, with a sync recipe, covers applications, properties, units, leads, billing and activity logs [Documented: S08]. It was honored live [L05, L06], and a full collection came back in one page [L24]. Limitations:
+  - There is no dedicated export job.
+  - Customers, enrollments, listings, users and magic links have no change filter and must be re-read in full.
+  - Report contents are fetched one verification at a time [S30].
+- **C2.8 Webhook security and delivery reliability: partial** (resolved; Run 2 said yes). What is documented [S10]:
+  - A retry policy: 2 retries at 1-minute intervals, with listed triggers.
+  - A unique `X-Boom-Idempotency-Key` per delivery, plus out-of-order guidance for property and unit webhooks [S33].
 
-- Scope note (2026-09-25): under the corrected classification, lease execution, renewal and termination, and the BoomReport enrollment changes (enroll, add products, move out, unenroll), are recorded above but not scored in C1.1 to C1.4.
+  The limitation: verification is only an optional static shared token in `X-API-KEY`. There is no HMAC or payload signature [Documented].
+- **C2.9 Concurrency and conflict control: partial.** ETag/If-Match with 412 `precondition_failed` exists only on leads and owner leads [S30]. Applications, properties, units and users have none. The 409 `lock_failed` covers in-flight locking, not stale writes [S13] [Documented].
+- **C2.10 Versioning and backward compatibility: yes.** Every element is present [Documented: S14, S34, S57, S58; Live-tested: L13 (v2 live)]:
+  - Path versions `/partner/v1/` and `/partner/v2/`.
+  - A written list of breaking vs non-breaking changes.
+  - At least 6 months of deprecation support.
+  - Deprecation signals (`deprecated: true` in the spec, "(Deprecated)" labels, changelog and email notices).
+  - No "with or without notice" clause about API changes in the first-party terms.
+- **C2.11 Request traceability: yes.** `X-Request-Id` on every response, documented for use with support, and client-supplied IDs are echoed [Documented: S13]. Seen on 26 of 26 responses, the echo worked, and the body ID matched the header [Live-tested: L12, §8 obs. 4–5].
+- **C2.12 Service availability and status transparency: yes.** boompay.statuspage.io has an API component, incident history (9 incidents, RSS) and 90-day uptime bars. No SLA is published [Documented: S45].
 
-## Category 1: Functional Coverage and Usefulness: 7.5/15
+Checks earned: **9.5 of 12** applicable; verification coverage = 12/12 = **100%**.
 
-- C1.1 Object coverage: partial — weighted coverage = 81.8% on the classification as corrected 2026-09-25 (75 to 79% across the three runs on the original table). Applications and screening decisions present with required operations; documents 0.5 (readable via `GET /partner/v1/applicants/{id}/additional_documents`, not requestable or uploadable; there is no e-sign anywhere, which is no longer scored); listings read-only but application links writable; applicants readable and actionable but not creatable or updatable. No critical object absent. The original range shows the runs split on whether applicants or listings carried a 0.5. With applicants at 0.5 and listings at 1.0, coverage is 9.0 of 11 = 81.8%. The reverse reading gives 9.5 of 11 = 86.4%, which would make this check *yes*. The report does not record which run took which reading, so the published *partial* is held and the alternative is reported under "Unresolved evaluator disagreements". [screening spec `/partner/v1/applications`, `/applications/{id}/applicants/{applicant_id}`, `/applicants/{id}/additional_documents`, `/listings`; live reads of 10 collections 2026-09-03]
-- C1.2 Core operational actions: partial — weighted coverage = 73.5% on the corrected classification (65 to 71% across the three runs on the original table). Both critical write workflows at least partially present, so the API is not observational. Documents score 0.0 (read-only where upload is expected); applicants have no create or update; an application is created by lead conversion, but the applicant completes it. Documented but absent from the API: the Screening API page advertises a deployment option where "you can programmatically control the entire BoomScreen workflow, including configuring application settings", while the Quickstart states verification templates "can only be created, updated, and assigned to properties via the Boom Partner Platform (e.g., not programmatically)" — so application cost and decision criteria are portal-only. *Documentation-graded.* [`POST /partner/v1/leads/{lead_id}/apply`; `POST /applications/{id}/approve` (`ApproveApplication`); `POST /applications/{id}/reject` (`RejectApplication`)]
-- C1.3 Delete or lifecycle actions: partial — weighted coverage = 81.5% on the corrected classification (78 to 80% on the original table). The reversal surface is rich: `uncancel` alongside `cancel`, `resume` alongside `place_on_hold`, `merge` and `split`, `expire` on an identity verification. Two gaps hold it under 0.85: **no endpoint reverses a decision** (the webhook `application_decision_reverted` and a portal "undo decision timeframe" exist, but no API path performs it), and no endpoint voids or deletes a document. Move-out and unenrollment on the rent-reporting enrollment are no longer scored here. *Documentation-graded.* [screening spec `/applications/{id}/{approve,reject,cancel,uncancel,place_on_hold,resume,merge,split}`, `/applications/{id}/applicants/{applicant_id}/{cancel,uncancel,override_identity}`, `/leads/{lead_id}/verifications/identity/expire`, `PATCH /magic_links/{id}`]
-- C1.4 Change notification: partial — push coverage = 80.0% weighted; **ceiling 80.0%**. The event catalogue is large (application started/submitted/updated/under review/approved/conditionally approved/declined/canceled/merged/decision reverted; applicant started/submitted; identity verification finished/expired; PMS push; note added; and on reporting: customer registered, enrollment pending/approved/rejected, customer unenrolled with reason codes, furnishment finished, rental payment verified, issue pending/resolved, enrollment moved out). Reporting events are no longer scored under the corrected classification. Applications, screening decisions and applicants are covered in full. But documents is an important object carrying weight 2 of the 10 weighted critical-plus-important state changes and has **no events at all**, so the maximum reachable coverage is 8 ÷ 10 = 80.0%, below the 0.85 bar even if every other item scores 1.0 (11 ÷ 13 = 84.6% on the original table). Polling is thin: `last_updated_from_date`/`last_updated_to_date` exist only on `/applications`, with date ranges on the activity logs and billing; properties, units, leads, customers, enrollments, listings and magic links expose no updated-since filter. [docs `/webhooks`; screening spec `/partner/v1/applications` query parameters; live test confirmed `last_updated_from_date` accepted]
+What this means for you: the API behaves like a modern, well-run service. Errors are clear, every call can be traced with support, paging is predictable, versions are explicit, and there is a public status page. The weak spots matter for automations that change data:
+- No retry-safety key is documented for decisions or rent-payment reports.
+- Only leads are protected against two people overwriting each other.
+- Webhooks carry an optional shared password, not a cryptographic signature.
+- No usage-limit signal appears on normal responses.
 
-Score math: earned 2.0 of 4 applicable checks; unrounded fraction = 0.5000; category points = 0.5000 × 15 = **7.5/15**; verification coverage = 4/4 = 100%.
+## Category 3: Access Control and Safe Automation (placement)
+- **C3.1 Read-only credentials: yes.** "Read-only keys may call only GET endpoints", and writes return 403 `forbidden` [Documented: S30, S31 info.description, S13].
+- **C3.2 Scoped credentials: yes.** Keys can be scoped to owners or property groups. Records outside the scope answer 404 [Documented: S30, S31, S13, S33].
+- **C3.3 Multiple keys: unverified (could not access)** (resolved; Run 1 said yes). The docs refer to read-only and scoped keys but never say several key pairs can exist at once. The login-gated Settings → API / Developers page would show it (packet §9).
+- **C3.4 Rotation and revocation: unverified (could not access)** (resolved; Run 3 said partial). Revocation exists, since a "revoked" token returns 401 [S13]. No source says whether it is self-serve or support-mediated. The deciding source is the same login-gated page (packet §9).
+- **C3.5 Test environment and isolation: yes.** A separate Sandbox platform, API host and keys, and sandbox does not touch the credit bureaus [Documented: S01, S05, S07, S55].
+- **C3.6 Delegated access: yes.** The hosted, official MCP server at `mcp.boompay.app/mcp` uses OAuth authorization code with PKCE. The user approves scopes (`leads:read`, `leads:create`, `showings:read`, …) and can disconnect at any time [Documented: S20, S40]. Limitation: the scopes cover CRM data. There is no OAuth flow for the REST API itself.
 
-What this means for you: You can run the whole screening funnel from your own code — create a lead, turn it into an application, pull the credit, criminal, eviction and income reports, read Boom's recommendation, approve or reject with your own reasons and copy, and have Boom push the approved applicant into your PMS. You can enroll residents in rent reporting, keep lease terms current, and close them out at move-out. Leases are not part of this API by design: Boom hands the approved applicant to your PMS, and the lease lives there. What you cannot do through the API is configure the screening rules, upload a document, or undo a decision, even though a person can undo one in the portal. Plan on a person in the Boom portal for setup and reversals, and your code for everything in between.
+Checks earned: **4 of 4** scored (2 unverified); verification coverage = 4/6 = **66.7%, Unable to verify**.
 
-## Category 2: API Design, Reliability, and Operability: 5.0/10
+What this means for you: you can give an app or AI tool a read-only key, or one limited to certain owners or property groups, and you can test in a separate sandbox. Boom's AI connector signs in without sharing a master key. The public documentation does not say whether you can hold several keys at once, or how to revoke or rotate one yourself. Those answers sit on a login-only settings page that was not supplied.
 
-- C2.1 Modern API conventions: yes — resource-oriented REST, standard verbs, JSON, bearer auth, correct status semantics observed live. [docs Overview: "the Boom API is organized around REST…predictable resource-oriented URLs…returns JSON-encoded responses, and uses standard HTTP response codes, authentication, and verbs"; confirmed live across 10 collections and 11 error conditions]
-- C2.2 Consistent typing: no — both failure conditions met, on core fields. *Schema vs live:* the rent-reporting spec declares `monthly_rent_amount` as `string` (live returns float), `monthly_rent_day_of_month` as `string` (int), `lease_month_to_month` as `string` (bool), `issues` as `string` (array), and `lat`/`lng` as `string` (float) while declaring the same request parameters `integer`, `boolean` and `number`; `months_delinquency` is typed `string` where the webhook sends a number. *Same concept, different types across endpoints:* monthly rent is `{cents, currency}` on `/partner/v1/units` and on `balance` of `/partner/v1/billing/statements`, but a bare float on `/partner/v1/enrollments` — same host, prefix and credential. *Envelope inconsistency:* nine of ten collections return `has_more`; `/partner/v1/applications` returns `last_page`, contradicting its own `allOf: [PaginatedResponse, …]` composition where `has_more` is required. *One endpoint, two content types:* `POST /partner/v1/authenticate` is `application/json` in the screening spec and `formData` in the rent-reporting spec. [rent-reporting spec definitions `Boom_PartnerAPI_ReportingAccount_Enrollment_BaseEntity`, `Boom_Service_Entities_Address`, `Boom_PartnerAPI_ReportingAccount_RentalVerification_BaseEntity`; screening spec `PaginatedResponse`; live reads 2026-09-03]
-- C2.3 Structured errors: partial — correct HTTP semantics with populated stable machine codes on the main paths: `{"error":{"message":"Not Found","status":404,"code":"not_found"}}` and `{"error":{"errors":[…],"message":"…","status":400,"code":"validation_error"}}`. **Exact limitation:** shapes vary. The 401 omits `code` entirely (`{"error":{"message":"Unauthorized","status":401}}`) despite the spec declaring `code` required on that schema; an unknown path returns plain-text `404 Not Found`, not JSON; `TooManyRequestsResponse` types `error` as a bare string where every other error schema uses an object; and the rent-reporting spec attaches no error schema to any 400/401/404/422. Also: malformed JSON on the auth endpoint returns HTTP 400 with `code: "api_error"` and the message "An internal error occurred of type…", presenting a caller mistake as a server fault. [live: 11 deliberate error conditions 2026-09-03; screening spec `ValidatorResponse`, `NotFoundResponse`, `ForbiddenErrorResponse`, `InternalErrorResponse`, `TooManyRequestsResponse`, `ErrorResponse`]
-- C2.4 Duplicate prevention: partial — no idempotency mechanism documented anywhere (zero occurrences across both specs, the 130 KB corpus and the changelog). Protection covers a meaningful subset through natural idempotency: `POST /partner/v1/enrollments` returns documented `400 "Customer already have active enrollment"`, and customer "email and phone must be unique, meaning neither element should be present in Boom's system". **Exact limitation:** the consequential writes have none — `POST /enrollments/{id}/report_rental_payments` (furnishes to three bureaus), `POST /applications/{id}/approve` and `/reject` (charge fees, email real applicants), `POST /leads/bulk` (up to 100 records). *Documentation-graded; battery step 7 is N-A.*
-- C2.5 Graceful handling under load: partial — 429 documented as a modelled response on 47 of 61 screening operations with a `TooManyRequestsResponse` body. **Exact limitation:** no recovery guidance — no `Retry-After` in either spec, none observed on any of 30+ live responses, no numeric backoff guidance anywhere (the sole "rate limiting" mention in the corpus concerns contact-form spam protection), and the rent-reporting spec documents no 429 at all. Rate-limit exhaustion deliberately not forced against production.
-- C2.6 Pagination for large collections: partial — documented offset pagination (`page`, `per_page`) with a strong total-count signal (`total_count`, `page_count`, `current_page`, `has_more`, all four required by `PaginatedResponse`). Live: page 1 repeatable in identical order, page 1 vs page 2 zero overlap, `per_page=1000` returned a several-hundred-record collection whole with no cap encountered. **Exact limitation:** no stable ordering *guarantee* is documented (ordering controls exist on one endpoint only — `order_by`/`order_direction` on rent-reporting `/customers`); the per-page ceiling is undocumented, which the check names explicitly; and the envelope is inconsistent (`/applications` returns `last_page`; the rent-reporting spec documents bare `{"items":[…]}` with no count or next signal). [live repeatability, overlap and cap probes 2026-09-03]
-- C2.7 Bulk or incremental export: partial — full datasets obtainable without per-record calls (an entire collection in one `per_page=1000` response; list endpoints return complete objects). **Exact limitation:** no dedicated bulk or export path (`POST /leads/bulk` is a bulk *create*), and incremental sync reaches only applications, activity logs and billing. Properties, units, listings, leads, customers, enrollments and magic links carry `updated_at` but expose no updated-since filter, so warehouse sync means re-reading them whole.
-- C2.8 Webhook security and delivery reliability: partial — two of three elements present. *Retry policy documented:* "If your server returns a non-2xx status or is unreachable, we retry 2 times at 1 minute intervals." *Verification present but weak:* "Each webhook request **can** include an `x-api-key` header with the secret token configured for your webhook endpoint" — a static shared secret, not an HMAC; no payload integrity, replayable, and conditionally worded. *Replay/idempotency guidance absent:* every payload carries a unique `request_id`, but nothing instructs consumers to deduplicate on it. Note also that the webhooks page says URLs are "configured per partner — contact support", while the changelog for 2026-08-26 says "To subscribe, open Settings → Webhooks and add your URL" — the documentation is stale. *Documentation-graded; step 8 not run.*
-- C2.9 Concurrency and conflict control: no — neither mechanism. No ETag or Last-Modified on any live response including single-resource reads; no `If-Match` or conditional-request support documented; no version, revision or lock field on any entity; `409` appears nowhere across 86 operations. Two integrations writing the same record will silently overwrite one another. [zero matches across both specs and the corpus; live header capture 2026-09-03]
-- C2.10 Versioning and backward compatibility: partial — explicit version identifier in the path (`/partner/v1/`, `/crm/v1/`) on all 65 paths, plus `info.version` in both specs. **Exact limitation:** no document defines breaking versus non-breaking changes, states a deprecation window, or commits to a notice period; the only deprecation signalling is four webhook events labelled "(Deprecated)" inline with no removal date; the docs repository publishes no releases and no tags. *(Versioning contract only; currency graded in C4.4.)*
-- C2.11 Request traceability: partial — no request or correlation identifier on successful responses; the complete live 200 header set is Date, Content-Type, Transfer-Encoding, Connection, Set-Cookie, Vary, Cache-Control. An identifier exists on part of the error surface: `error_id` (UUID) and `error_signature`, observed live and documented in `InternalErrorResponse`. **Exact limitation:** confined to the `api_error` class, absent from 401, 404, validation failures and every success, not in the schema's required list, and never documented as a reference to quote to support.
-- C2.12 Service availability and status transparency: yes — public status page with both required elements: 11 named components including API, BoomScreen and BoomReport; nine resolved incidents 2026-02-04 to 2026-05-19 (two platform outages, a Rent Manager sync failure, an application-submission fault), each with 2–5 updates; per-component uptime percentages over a trailing window for the showcased Portal and API components, tracking from 2025-11-01. Minor drift: the changelog points to `status.boompay.app`, which does not resolve; the working address is `boompay.statuspage.io`. [statuspage summary/incidents/components JSON; changelog 2026-03-24]
+## Category 4: Documentation and AI-Agent Readiness (placement)
+- **C4.1 Complete self-serve reference: partial** [Documented: S18, S30, S31, S11, S06, S19].
+  - The public OpenAPI references cover every endpoint, with authentication and parameters.
+  - The BoomScreen spec has request examples on only 4 of 24 operations with bodies, and a 2xx response example on only 1 of 85.
+  - The quickstarts show no responses.
+  - The docs-site BoomReport reference's JSON returns 403.
+- **C4.2 Machine-consumable integration path: yes.** Published, maintained OpenAPI 3.0 specs (85 and 26 operations), kept in step with the API and checked in CI with oasdiff [Documented: S30, S31, S32]. Also found: the official MCP server (reads plus create/update lead and add note) [S20], and npm `@boompay/screening` (UI components, not an API client) [S37].
+- **C4.3 AI-readable documentation: partial.** `llms.txt`, `llms-full.txt` and per-page `.md` cover the guides (authentication, errors, pagination, limits, webhooks, versioning) [Documented: S02, S03]. But both API-reference pages appear only as Swagger embed directives, so per-endpoint detail is not AI-retrievable [S03].
+- **C4.4 Kept current: partial** (resolved; Run 3 said yes) [Documented: S14, S34, S35, S53, S19].
+  - Good signals: dated spec commits and a weekly changelog.
+  - Gaps: no changelog entry is tagged "API", despite the policy. The docs-site guides lag GitHub (no v2, no cursor pagination). The BoomReport reference is broken.
+- AI agent path: **official MCP (read-write)**. It reads leads, showings and reports and writes lead and note actions, but returns no screening results [S20, S40]. The OpenAPI specs are S30 and S31. No API client SDK was found. MCP standard version checked: **not stated** [packet §4, S20].
 
-Score math: earned 6.0 of 12 applicable checks (2 yes, 8 partial, 2 no); unrounded fraction = 0.5000; category points = 0.5000 × 10 = **5.0/10**; verification coverage = 12/12 = 100%.
+Checks earned: **2.5 of 4**; verification coverage = 4/4 = **100%**.
 
-What this means for you: The API works, and the parts you touch first are pleasant — clean REST, real pagination with totals that survived a repeat-and-overlap test, validation errors that name the offending field, and a status page with genuine incident history. The weakness is everything you need when an integration runs unattended. No request ID to quote when something goes wrong, no ETag to stop two jobs overwriting each other, no `Retry-After` to back off against, and no idempotency key on the call that files rent payments to the credit bureaus. Budget for defensive code: log your own correlation IDs, serialise your writes, de-duplicate webhooks on `request_id` yourself, and parse what the API actually returns rather than trusting the published rent-reporting schema.
+What this means for you: a developer or AI coding tool can build from Boom's public OpenAPI files, which stay in sync with the live API. The reference has few complete examples, and the AI-friendly text docs leave out the endpoint-by-endpoint detail. Expect some trial and error on response shapes.
 
-## Category 3: Access Control and Safe Automation: 5.0/5
+## Category 5: Accessibility and Cost (gate 1)
+- **C5.1 Self-serve API key: yes.** Once you have Partner Platform access, keys are generated self-serve under Settings → API / Developers [Documented: S30 info.description, S05 steps 3–5, S06]. Neither of these reduces the mark:
+  - The initial request and review is account onboarding, which C5.1 excludes.
+  - The optional "enhanced security" mode that needs Boom's help is extra hardening, not key issuance [S05].
+- **C5.2 Not commercially gated: unverified (could not access)** (unanimous).
+  - No public material confirms that API access is included, or shows that it is a paid add-on or a top-tier feature.
+  - BoomScreen is pay-per-use, with no published price list [S51].
+  - BoomCRM Pro is a paid upgrade, but its listed features are not API capabilities [S52].
+  - The MSA places "SDKs and APIs" in the Platform "as set out in an Order" [S58], and pricing is sales-only [S21, S56].
+  - The deciding material (the Order and price list) exists but is not public [packet §7, §9].
 
-- C3.1 Read-only credentials: yes — the Create API key dialog presents an **Access type** selector with exactly two options, "Read and write" and "Read-only"; Boom describes the effect as restricting the key "to GET requests only". [operator screenshot of `portal.boompay.app/settings/api` with the Access type menu open, 2026-09-03; changelog "Read-only API access", 2026-03-31]
-- C3.2 Scoped credentials: yes — fine-grained resource *and* action scoping. The same dialog carries **Owners** and **Property groups** multi-selects; "when a scoped API key is used, it only returns data associated with the assigned owners or property groups". A separate per-user role model with ~20 named permissions sits alongside it. **Boundary worth knowing:** scoping is organised around owners and property groups; account-level resources such as `bank_accounts` and `billing` are not owner-scoped, so a read-only key can still read Boom billing statements and the nickname, routing number and last four of the linked payout account. [operator screenshot 2026-09-03; changelog "Scoped API keys", 2026-03-31; live reads of `/partner/v1/bank_accounts` and `/partner/v1/users`]
-- C3.3 Multiple keys: yes — the API Keys screen lists multiple concurrently active keys, each with its own name, creator and creation timestamp; two were present and enabled, created seventeen months apart, with a "New API" control on the same page. [operator screenshot 2026-09-03]
-- C3.4 Rotation and revocation: yes, self-serve — each key row carries an enable/disable toggle and a delete control; secrets can be regenerated in place, and Boom added a confirmation modal in April 2026 because the action is destructive ("Regenerating your API secret key will break any active integration using it"). Secrets are shown once and are non-recoverable. [operator screenshots 2026-09-03; changelog "API key regeneration warning", 2026-04-08]
-- C3.5 Test and production isolation: yes — separate environments with separate credentials, documented down to distinct portal, API and SDK hosts; operators are instructed to "make sure you have access to Sandbox and Production, and generate keys in both places". Isolation is stated at the credential level and, critically for this product, at the regulatory level: "You can use the Boom API in Sandbox mode, which doesn't affect your live data or interact with other credit bureaus or consumer reporting agencies. The API key you use to authenticate the request determines whether the request is Live mode or Sandbox mode." Documentation-evidenced only — no sandbox credential was available, so isolation was not exercised live. [docs `/environments`, Overview, `/z1wr-authentication`]
+Gate 1 allows: **unverified** (C5.1 yes; C5.2 unverified); verification coverage = 1/2 = **50%, Unable to verify**.
 
-Score math: earned 5.0 of 5 applicable checks; unrounded fraction = 1.0000; category points = 1.0000 × 5 = **5.0/5**; verification coverage = 5/5 = 100%.
+What this means for you: once you have a Boom account, you can make your own API keys without a ticket. Whether API access costs extra, or depends on your plan, is not published anywhere public. Boom handles pricing through sales.
 
-What this means for you: This is the best part of the API and the reason it is safe to automate against at all. You can mint a key that is read-only and limited to a single owner's property group, hand it to an agent, a reporting tool or a third party, watch it in a list with the date and the person who made it, and kill it with one toggle. Very few tools in this category let you scope by owner. Keep in mind that owner scoping does not reach Boom's own billing objects, so a read-only key can still see your Boom invoices and payout account details — scope by what the key is for, and do not treat "read-only" as "harmless".
+## Provisional gate results (not a published score)
+- Gate 1, open access: **unverified**. If resolved: C5.2 yes allows A; partial allows B; no allows C.
+- Gate 2, documented capability: **allows A** (capability coverage 92.31%, write coverage 100%, C1.4 partial, no critical item at 0, 0% unverified weight).
+- Letter from the gates: **cannot be set** while gate 1 is unverified.
+- Placement share (computed): (9.5 + 4 + 2.5) / 20 = **0.800**, with C3.3, C3.4 and C5.2 excluded as unverified.
+- MCP step: an official, vendor-maintained MCP server that reads and acts on Boom data exists [S20, S40]. It would apply once a grade can be published. It is not applied now.
+- Verification-coverage gate:
 
-## Category 4: Documentation and AI-Agent Readiness: 3.1/5
-
-- C4.1 Complete self-serve reference: partial — the prose documentation is public and genuinely useful: authentication explained with worked cURL, both quickstarts carrying runnable request bodies, a complete status dictionary, and a webhooks page documenting each BoomReport event with a full JSON payload and the note that amounts are in cents. **Exact limitations:** all thirteen endpoint pages in the documentation navigation are unusable — every one names its base URL as an expired ngrok tunnel (`5739-2607-fb91-…ngrok-free.app/api/admin/v1/…`, created 2024-03-27), every one carries `"jsonExample": ""`, and the `/admin/v1/` family they describe appears in neither published specification; the two "API reference" pages contain nothing but a `jsonFileLocation` pointer to raw GitHub; the rent-reporting spec contains zero response examples and zero operation summaries, so the BoomReport half has no worked response example anywhere; and several instructions are stale (keys said to live under "Settings → Developers" when the screen is "Settings → API"; webhook setup said to require support when the changelog says self-serve). Documented capabilities with no published endpoint include the "applicant experience" submission API, document requests, and webhook subscription management. [all 13 endpoint pages retrieved as Markdown 2026-09-03]
-- C4.2 Reliable machine-consumable integration path: partial — the screening specification is strong: OpenAPI 3.0.0, 49 paths / 61 operations, 126 schemas, both servers declared, modelled error responses, hundreds of field examples, every `$ref` resolving, repository last pushed 2026-08-27. **Exact limitation:** no single mechanism covers the API. The screening spec covers a limited subset (it omits all 16 rent-reporting paths); the rent-reporting spec covers those but would generate a materially wrong client — `host: api.sandbox.boompay.app` with no production entry (and `api.boompay.app` does not resolve), `formData` where the live endpoint accepts `application/json`, string types for numeric, boolean and array fields, and list responses documented without the pagination envelope the API returns. That is substantial manual correction. Smaller warts: the screening spec reuses one `operationId` (`ApplicationsController_findReport`) across two operations, breaking strict generators. `@boompay/screening` on npm (v1.3.0, 2026-06-10, nine releases) is a React component library for embedding applicant and identity flows, not an API client, so it is recorded but does not satisfy the check. No MCP server evidenced.
-- C4.3 AI-readable documentation: partial — qualifying first-party resources exist and are well formed: `docs.boompay.app/llms.txt` indexes every page, `llms-full.txt` is a 130,425-byte Markdown corpus of all 43 pages, and each page is retrievable as `<slug>.md`. **Exact limitation:** the corpus represents only a fraction of the API — 12 distinct `/partner/v1/` paths appear anywhere in it against 65 in the specifications, the endpoint-level content it does contain is the thirteen broken ngrok pages, and the specifications themselves sit outside the corpus behind GitHub pointers. An AI coding tool fed `llms-full.txt` would come away with an `/admin/v1/` family that does not exist and would miss most of the API. Separately, `www.boompay.app/llms.txt` is not documentation at all — it contains robots-style crawler directives for GPTBot, ClaudeBot, Google-Extended, PerplexityBot, CCBot and YouBot.
-- C4.4 Kept current: yes — two independent, current mechanisms. The product changelog publishes at roughly weekly cadence with its most recent entry dated 2026-09-02, the day before this run, and more than ninety dated entries back to March 2026, tagged by product, calling out API changes specifically ("Scoped API keys", "Read-only API access", "Activity log via API" 2026-03-31; "API key regeneration warning" 2026-04-08; "Webhook for notes added to an application" 2026-08-26). The specification repository is a second, finer-grained record with dated, descriptive commits through 2026-08-27 ("add GET /partner/v1/listings endpoint", "fix: screening applications status query param as array (status[])", "docs: add verification_last_updated_at field to Lead schema"). Deprecated webhook events are marked inline. *(Currency of change communication only; the versioning contract is graded in C2.10, and the stale endpoint pages are penalised in C4.1 — not counted twice here.)*
-
-Score math: earned 2.5 of 4 applicable checks; unrounded fraction = 0.6250; category points = 0.6250 × 5 = **3.125/5**, displayed **3.1/5**; verification coverage = 4/4 = 100%.
-
-What this means for you: Point your developer — or your coding assistant — at the OpenAPI file on GitHub, not at the documentation site's endpoint pages. The screening spec is accurate, current and complete enough to generate a working client. The rent-reporting half will cost you a day of trial and error: its spec points at the sandbox host, describes form-encoded bodies the live API does not use, and calls numbers and booleans strings. The endpoint pages in the docs navigation have pointed at a developer's dead tunnel since March 2024 — ignore them. The same applies to AI tools: `llms-full.txt` looks authoritative and will quietly give an agent the wrong endpoint list, so hand it the spec file explicitly. The redeeming feature is that Boom clearly maintains this: the changelog is weekly and the spec repo was updated a week before this evaluation.
-
-## Category 5: Accessibility and Cost: 15.0/15
-
-- C5.1 Self-serve API key: yes — directly observed, unanimous across all three runs. The account owner, a property manager rather than a software partner, created a working production key from Settings → API in their own account at 10:59 on the morning of the run, and it authenticated against the production host minutes later. Creation is a form with a name, an access type, optional scopes and a Save button — no sales call, no ticket, no approval step. Boom's documentation describes a slower route ("Fill out the 'Request API documentation' form… Your request will be reviewed, and you will be emailed and invited to a Sandbox and Production Boom Partner Platform"), but that governs partner onboarding and sandbox provisioning, not credential issuance in an existing account; the entitlement question it raises is scored in C5.3. [operator screenshots 2026-09-03; live authentication 18:25 UTC]
-- C5.3 Not commercially gated: yes — no evidence of a premium-plan gate exists: Boom publishes no plan tiers, a changelog sweep for tier, upgrade and add-on language returns only screening product add-ons (TransUnion ResidentScore, Persona TIN verification) with no API entitlement attached, scoped and read-only keys are presented as general platform capabilities without plan qualification, and an ordinary property-management account has held an API key since April 2025. **Recorded for transparency, not scored against the check:** Boom publishes no pricing — a 119-URL sitemap with no pricing page, `/pricing` returning 404, every pricing question routed to a sales Typeform — so an operator cannot learn the cost without contacting sales. That is an opacity problem, not a commercial gate, and C5.3 asks only whether access is included or free. The account owner has confirmed they were not charged extra for API access. Two adjacent capabilities are also vendor-gated rather than self-serve: sandbox access requires the request form and an invitation, and enhanced-security JWT verification requires contacting Boom. Neither is identity or regulatory verification, so neither is excluded on those grounds. [`www.boompay.app` sitemap; `/legal`; docs `/support`, `/z1wr-authentication`; operator statement 2026-09-03]
-
-Score math: earned 2.0 of 2 applicable checks; unrounded fraction = 1.0000; category points = 1.0000 × 15 = **15.0/15**; verification coverage = 2/2 = 100%.
-
-What this means for you: If you are already a Boom customer you are minutes from a working key — Settings → API, name it, pick read-only if that is all you need, save. Nobody to ask, no ticket to file. What you cannot find out from anything Boom publishes is what it costs, because there is no pricing page anywhere and every pricing question routes to a sales form. Confirm in writing that API use carries no charge before you build a dependency on it, and expect to email Boom if you want a sandbox to develop against.
-
-## Total
-- Raw: **35.625 / 50**
-- Normalized before rounding: **71.25 / 100**
-- Published numeric score: **71 / 100**
-- Letter grade: **C-**
-- Evidence tier: **baseline verified**
-- Overall verification coverage: **100%** — 27 of 27 applicable checks verified (yes + partial + no); 0 N-A, 0 unverified. Gate satisfied: no category below 0.70 (all five at 1.00); overall ≥ 0.80; tier publishable.
-- Partial-result flag: **yes.** Four checks — C1.2, C1.3, C2.4, C2.8 — were graded from first-party documentation rather than observation, because live-data write testing was not authorized and no sandbox credential was available. A sandbox key would resolve all four and lift the run to Fully verified: a create-and-delete on a test property for C1.2 and C1.3, an identical repeated create for C2.4, and a subscription pointed at an operator-controlled endpoint for C2.8. They could move in either direction — C2.4 in particular could fall to *no* if a duplicated `report_rental_payments` call proves to create a duplicate furnishment.
-- Unresolved evaluator disagreements: **four, none of which changes the letter grade except the first.**
-
-  | Open question | Raised by | Score | Grade |
+  | Group | Verified / applicable | Coverage | Result |
   |---|---|---|---|
-  | *Published result*: C1.1 partial, C2.11 partial, C2.6 partial, C4.4 yes | reconciled | 71 | C- |
-  | **C1.1 scored *yes*.** On the corrected classification, C1.1 depends on which of two items carries a 0.5. The original 75 to 79% range shows the runs split: some scored applicants 1.0 and listings 0.5, others the reverse. Applicants at 1.0 (the missing create is done by the applicant, and the object is actionable) gives 86.4%, and Category 1 rises to 9.375. The published reading keeps applicants at 0.5, because the report states three times that applicants cannot be created or updated. | runs split, newly material 2026-09-25 | 75 | C |
-  | **C2.11 scored *no*.** An identifier confined to internal-error responses, absent from every success and from 30+ captured headers, and never documented for support use, arguably is not a request identifier at all. | run 2 | 70 | C- |
-  | **C2.6 scored *yes*.** Ordering stability was observed live, and the methodology says to score live-tested checks on observed behaviour. | run 3 | 72 | C- |
-  | **C4.4 scored *partial*.** The reference is demonstrably not maintained in step with the API, whatever the changelog says. | run 3 | 70 | C- |
+  | Category 1 | 4 / 4 | 100% | OK |
+  | Category 2 | 12 / 12 | 100% | OK |
+  | Category 3 | 4 / 6 | 66.7% | **Unable to verify** |
+  | Category 4 | 4 / 4 | 100% | OK |
+  | Category 5 | 1 / 2 | 50% | **Unable to verify** |
 
-  The lease-lifecycle question, which this note previously flagged for a methodology ruling, was ruled on 2026-09-25 (see "Coverage classification"). Its row is now moot and has been removed. The C1.1 row is the one that still bears on the grade.
+  Unverified checklist weight is 0%. Overall coverage is 25/28 = **89.3%**, which passes the 80% bar. The gate still **fails**, because two groups are Unable to verify and gate 1 is unverified.
+- Published numeric score: **withheld**. Letter grade: **withheld**. This is a withheld grade, not an F.
+
+## Score math (computed in code; for audit only, not a published score)
+- Checklist weights re-added from rows: 39 total (objects 23, workflows 6, lifecycle 10). Earned 36.0, so capability coverage is 0.923077. C1.1 0.913043, C1.2 1.000000, C1.3 0.900000.
+- Placement share: Category 2 9.5/12, Category 3 4/4 scored, Category 4 2.5/4, so 16.0/20 = 0.800000.
+- What the grade would be once C5.2 is settled (rounding half up):
+
+  | C5.2 | Gate 1 | Score before MCP step | After MCP step |
+  |---|---|---|---|
+  | yes | A | 90 + round(6 × 0.80) = 95 (A) | **97 (A+)** |
+  | partial | B | 80 + round(9 × 0.80) = 87 (B+) | **90 (A−)** |
+  | no | C | 70 + round(9 × 0.80) = 77 (C+) | **80 (B−)** |
+
+- Sensitivity: every split mark from the three runs, and every combination of C3.3 and C3.4 as yes or no, gives a share between 0.727 and 0.825. That leaves every after-MCP score above unchanged. The only pre-MCP difference is 94 vs 95 (both A) if C3.3 and C3.4 were both no.
+
+## What would resolve it
+- **For C5.2 (gate 1 and Category 5):** first-party evidence of whether API access is included in standard BoomScreen accounts or costs extra (a plan or add-on charge). Any of these would work: a public pricing or plan page, a published Order form, or an operator-attached copy of the Order or entitlement terms (labeled Discovered (supplied)).
+- **For C3.3 and C3.4 (Category 3):** an operator-attached, dated screenshot of the Partner Platform **Settings → API / Developers** page. It should show whether several key pairs can exist at once, and whether keys can be revoked or regenerated self-serve.
+- **Optional:** the MCP protocol version (not needed for the grade).
+- No further live API access is needed, since the battery is complete. Attach the items above to the launch prompt and rerun.
+
+## Good for / Not built for
+- Good for: running your rental screening from your own software. That covers creating properties, units and application links; starting applications from leads; reading applications and reports; approving, rejecting, undoing and cancelling; re-running checks; and getting decision webhooks.
+- Not built for: editing screening templates or criteria, deleting documents, adding application notes, or changing co-signer roles (the published documentation shows no way to do these). It is also not built for retry-safe automated decisions, or for leases and accounting, which stay in your PMS.
 
 ## Bottom line for a property manager
+Boom's API is a strong, well-documented way to run tenant screening from your own tools. It covers about 92% of the screening checklist, including full decision control and undo, and its design is mostly modern and predictable. The biggest limitations come from the documentation, not from observed failures:
+- The published documentation shows no retry-safety key for decisions.
+- Webhooks exist for decisions but not for each report finishing, and they carry no cryptographic signature.
+- The reference is thin on complete examples.
 
-You can build real automation on the screening half today — pull applications with their credit, criminal, eviction and income reports, decide with your own criteria, and push approved applicants into your PMS — and you can enroll residents in rent reporting. Approval is where Boom stops and your system of record, which holds the lease, begins; within Boom's own scope, the gap to plan around is that documents can be read but not uploaded. Its biggest strength is access control: read-only keys scoped to a single owner's property group make this one of the few tools in this category you can safely hand to an AI agent or an outside vendor. Its biggest limitation is that the rent-reporting half is unreliable to build against — the published schema disagrees with what the endpoint actually returns on rent amounts and booleans, the documentation's endpoint pages have pointed at a dead developer tunnel since March 2024, and there is no request ID, concurrency control, retry guidance or idempotency key for unattended jobs. Boom is not a bank, no first-party material names any bank, processor or money transmitter behind it, and it documents no trust-accounting, client-fund, security-deposit or escrow workflow — its financial endpoints concern Boom's own billing to you, not money you hold for owners. A score of 71 reflects a narrow API with unreliable documentation rather than a weak product: treat Boom as a screening and credit-reporting layer beside your PMS, your trust accounting and your bank rather than a replacement for any of them, and expect to keep Plaid or shared ledger data behind payment verification.
+Boom is a screening company and consumer reporting agency, not a bank and not a PMS. Approved applicants are handed to your PMS, and leases, ledgers and trust accounting stay there.
 
-
----
-
-# Appendix: multi-run reconciliation
-
-Not part of the Step 4 output format. Recorded because methodology step 12 requires comparing two or three independent runs at check level, resolving disagreements against the final evidence, and reporting any survivor with its score effect rather than averaging.
-
-Run 1 performed discovery, ran the live battery and assembled the packet. Runs 2 and 3 graded the frozen packet only — no web access, no API calls, no sight of run 1's marks. Marks agreed on **21 of 27 checks**.
-
-## Mark table, all three runs
-
-| Check | Run 1 | Run 2 | Run 3 | Resolved |
-|---|---|---|---|---|
-| C1.1 | partial | partial | partial | partial |
-| C1.2 | partial | partial | partial | partial |
-| C1.3 | **yes** | partial | partial | **partial** |
-| C1.4 | **yes** | partial | partial | **partial** |
-| C2.1 | yes | yes | yes | yes |
-| C2.2 | no | no | no | no |
-| C2.3 | partial | partial | partial | partial |
-| C2.4 | partial | partial | partial | partial |
-| C2.5 | partial | partial | partial | partial |
-| C2.6 | partial | partial | **yes** | **partial** |
-| C2.7 | partial | partial | partial | partial |
-| C2.8 | partial | partial | partial | partial |
-| C2.9 | no | no | no | no |
-| C2.10 | partial | partial | partial | partial |
-| C2.11 | partial | partial | partial | partial |
-| C2.12 | yes | yes | yes | yes |
-| C3.1 | yes | yes | yes | yes |
-| C3.2 | yes | yes | yes | yes |
-| C3.3 | yes | yes | yes | yes |
-| C3.4 | yes | yes | yes | yes |
-| C3.5 | yes | yes | yes | yes |
-| C4.1 | partial | partial | partial | partial |
-| C4.2 | **yes** | partial | partial | **partial** |
-| C4.3 | partial | partial | partial | partial |
-| C4.4 | yes | yes | **partial** | **yes** |
-| C5.1 | yes | yes | yes | yes |
-| C5.3 | **yes** | partial | partial | **yes** (corrected 2026-09-09) |
-
-## Totals
-
-| Run | Role | Raw | Normalized | Published | Grade |
-|---|---|---|---|---|---|
-| Run 1 | discovery, live battery, packet assembly | 40.000 | 80.00 | 80 | B− |
-| Run 2 | independent, packet only | 31.875 | 63.75 | 64 | D |
-| Run 3 | independent, packet only | 31.667 | 63.33 | 63 | D |
-| **Resolved** | each split settled against the frozen evidence, C5.3 corrected 2026-09-09, classification corrected 2026-09-25 (no mark changed) | **35.625** | **71.25** | **71** | **C-** |
-
-Run rows show each run as it graded, on the original classification. The 2026-09-25 ruling was applied to the resolved marks and does not regrade individual runs.
-
-## How each split was resolved
-
-- **C1.3 → partial.** Run 1 built its lifecycle item set from the actions Boom exposes and scored them all 1.0 — the adjust-to-fit error the methodology prohibits, which also let a real gap go unnoticed. Runs 2 and 3 derived items from the *predetermined* critical objects, surfacing lease termination, document void, and decision reversal. They also caught a factual error in run 1: it listed "revert decision" as present, but no endpoint performs it in either specification — only a webhook event and a portal setting exist. On the classification corrected 2026-09-25, lease termination is no longer an item; decision reversal and document void still hold coverage at 81.5%, so the resolution stands.
-- **C1.4 → partial.** Decided by arithmetic. Documents carries weight 2 of the 10 weighted critical-plus-important state changes on the corrected classification and has no events, so maximum reachable coverage is 8 ÷ 10 = 80.0%, below the 0.85 bar regardless of how generous every other item is. (On the original table, documents/e-sign carried 2 of 13, a ceiling of 11 ÷ 13 = 84.6%.) Run 1 assessed coverage against the events the product emits rather than against the fixed classification.
-- **C2.6 → partial** (resolved against run 3). The check requires "a stable ordering guarantee". Observing identical ordering across two calls demonstrates behaviour, not a guarantee, and nothing commits to one. Run 2 adds a second partial trigger the check names explicitly: the per-page ceiling is undocumented.
-- **C4.2 → partial.** Run 1 applied the "one strong mechanism is sufficient" clause to the screening spec alone. That clause exists to stop vendors earning extra credit for multiple formats, not to let a spec covering half the API stand for the whole. The screening spec "covers a limited subset"; the rent-reporting spec "requires substantial manual correction". Both partial conditions fire.
-- **C4.4 → yes** (resolved against run 3). Run 3 marked it down for the stale endpoint pages, but those already carry their penalty in C4.1, and this check's own text confines it to currency of change communication while warning against counting the same evidence twice.
-- **C5.3 → yes (corrected 2026-09-09).** Reconciliation moved run 1’s yes to partial on a "never reward opacity" argument: Boom publishes no pricing, so inclusion was not established, merely not contradicted. That reasoning does not track the check, which asks whether access is included or free rather than whether pricing is published, and no tier gating was found. The account owner has since confirmed they were not charged extra. Run 1’s original mark is restored.
-
-Run 1 was the outlier on four of six splits and was corrected on three of them, all in the same direction — too generous, and consistently by grading against what Boom has rather than against the fixed classification. The two independents, which never saw each other's work, landed one point apart. The resolved mark set coincides with run 2's by argument rather than deference: on C2.6 and C4.4 the resolution went against run 3 and kept run 1's original marks.
+No grade is published yet. Boom does not publicly say whether API access costs extra, and its key-management settings are behind a login. Both can be settled with supplied evidence. Once they are, the grade would land between 80 (B−) and 97 (A+), depending only on how API access is priced.

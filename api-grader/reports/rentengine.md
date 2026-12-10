@@ -1,157 +1,405 @@
-# API Report Card: RentEngine Public API
+# API Report Card: RentEngine Technologies Inc — RentEngine Public API and RentEngine MCP server
+
+**Published score: 90 / 100 · Letter grade: A−** (B+ 87 from the gates, raised one step for the official MCP server)
 
 ## Run metadata
-- Methodology version: 1.1
-- Evaluating model: Claude Opus 5 (claude-opus-5)
-- Date run: 2026-09-03 (live observations 11:24–11:33 EDT / 15:24–15:33 UTC)
-- Provisional evidence-packet version or ID: `RE-CLEANROOM-2026-09-03-P1`
-- Final evidence-packet version or ID: `RE-CLEANROOM-2026-09-03-FINAL` (OpenAPI bundle SHA256 `3bea83b7b654ff7d85af29d334cd98ea3cbdd5d1a4a2242a670b8200076af560`, spec version 1.4.1; re-fetched at 11:32 EDT and byte-identical, so the packet was stable for the whole run)
-- Evidence-discovery mode: tool-enabled discovery
-- Evidence tier: **Baseline verified**
-- Live-write method and safety: none — writes documentation-graded. No operator authorization for live-data writes was recorded for this session, and the stored credential note restricts use to read-only. No POST/PUT/PATCH/DELETE was sent to any RentEngine endpoint.
-- Minimum live-test battery: steps 1–5 **complete**. Step 6 (create/update) and step 7 (idempotency) not run — no sandbox reachable and no recorded write authorization. Step 8 (webhooks) not runnable via the API at all: webhook subscriptions are created only in the developer portal UI, there is no webhook-management endpoint.
-- Live tests performed: authenticate (`GET /accounts`); paginate `GET /units` across pages 0→1 following `X-Has-More`/`X-Next-Page-Number`; incremental `updated_after` and `updated_after`+`updated_before` filters; four deliberate error classes (401 / 400 / 404 resource / 404 unknown path); `X-Request-Id` echo and substitution; 45-request concurrent burst producing observed `429` + `Retry-After`; live type inspection of `Unit` and `MarketingListing`; ordering-repeatability check; existence probes on `/showings/{cancel,approve,confirm,create}`; staging-host probes.
-- Live tests not possible: write-path steps 6 and 7 (no authorization, and no hard-delete verb exists to reverse a created record); step 8 (no webhook API).
-- Documentation-graded checks (baseline verified): **C2.4** (idempotency), **C2.8** (webhook delivery/verification), **C3.1** (read-only credential behavior), and the write halves of **C1.2** / **C1.3**.
-
-### Safety note recorded during this run
-`GET /market-tool/comps` is documented as metered at **$0.50 per successful call**. It was deliberately never called. `POST /units` accepts an `after_upsert_action` of `cancel_scheduled_bookings`, which cancels real scheduled and confirmed showings; it falls under the protocol's hard exclusion list and was never sent.
+- Methodology version: 1.2
+- Grading model (fixed for this version): Claude Opus 5.5 (`claude-opus-5-5`), high effort, for all three grading runs
+- Date run: 2026-11-30
+- Provisional evidence-packet version or ID: RE-EP-2026-11-27-P1
+- Final evidence-packet version or ID: RE-EP-2026-11-27-F1, frozen 2026-11-27 at about 17:15 UTC
+- Evidence-discovery mode: supplied final packet. The tester session ran tool-enabled discovery. The grading runs did no discovery, opened no links and made no API or MCP calls.
+- Evidence tier: baseline verified
+- Credential: account API key, used for read calls only. Its observed behavior matches the documented Read-only level (packet §1; O-15).
+- Minimum live-test battery: complete. Step 1 T1; step 2 T2a–T2d; step 3 T3a–T3d; step 4 T4a–T4d; step 5 headers on every response plus T5a–T5b. T4e was sent with no key against the rules (disclosure D-2) and was not relied on.
+- Live tests performed:
+  - Authentication: `GET /accounts`
+  - Paging: units (Format A) pages 0–1 and tasks (Format B) pages 0–1
+  - Filters: `updated_after` on units (past and future dates) and on prospects; `statuses=Available` on units
+  - Four deliberate errors: invalid `limit` (400), unknown task (404), wrong key (401), missing required parameter (400)
+  - Request IDs: `X-Request-Id` echoed and replaced
+  - MCP: `initialize`, `notifications/initialized` and `tools/list`
+- Documentation-graded checks:
+  - Write-path checks: C1.2, C1.3, C2.4, C2.8, C2.9
+  - Also graded from documentation: C1.4, C2.7, C2.10, C2.12, C3.1–C3.6, C4.1–C4.4, C5.1, C5.2
+- Checks applicable: 28 of 28. None is N-A and none is unverified.
 
 ## Final evidence packet manifest
-- `https://docs.rentengine.io/` — documentation home (client-rendered; data endpoints used directly)
-- `https://docs.rentengine.io/_bundle/openapi/openapi.json?download` — OpenAPI 3.1.0 bundle, `info.version` 1.4.1, 44 operations, 7 webhooks, 110 schemas
-- `https://app.rentengine.io/openApi/api/public/v1/openApiSpec.yaml` — same spec, YAML
-- `https://app.rentengine.io/openApi/api/public/v1/CHANGELOG.md` — entries 1.1.1 → 1.4.1 (latest dated 2026-09-03)
-- `https://app.rentengine.io/openApi/api/public/v1/compatibility.md` — versioning and breaking-change policy
-- `https://app.rentengine.io/llms.txt` — machine-readable overview (HTTP 200, `text/plain`)
-- `https://status.rentengine.io` — Instatus status page: six components, 90-day uptime, notice history
-- `https://www.rentengine.io/pricing` — plan and feature listing
-- `https://www.rentengine.io/` — root navigation
-- `https://docs.rentengine.io/mcp` — first-party documentation MCP server, `serverInfo.version` `2026-09-03`
-- Live production observations against `https://app.rentengine.io/api/public/v1` using the operator-supplied token, 2026-09-03 11:24–11:33 EDT
+- S1 https://docs.rentengine.io/ (Redocly reference, including the docs mock-server entry) [Documented]
+- S2 https://docs.rentengine.io/_bundle/openapi/openapi.json?download and `.yaml?download`, OpenAPI 3.1.0 v1.38.0, SHA-256 recorded [Documented]
+- S3 https://app.rentengine.io/openApi/api/public/v1/openApiSpec.yaml (source of truth, CI-linted) [Documented]
+- S4.1–S4.12 guide sections: Scope, Authorization, Token permissions, Invalidating tokens, Pagination, Rate limiting, Errors, Idempotency, Request tracing, Compatibility, Webhooks, Service status [Documented]
+- S5 https://app.rentengine.io/llms.txt [Documented]
+- S6 https://app.rentengine.io/llms-full.txt (S6.1–S6.15) [Documented]
+- S7 https://app.rentengine.io/openApi/api/public/v1/CHANGELOG.md [Documented]
+- S8 https://app.rentengine.io/openApi/api/public/v1/compatibility.md [Documented]
+- S9 https://status.rentengine.io/ and `/history/1` [Documented]
+- S10 `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource` on app.rentengine.io [Documented]
+- S11 https://app.rentengine.io/mcp HTTP check [Documented]
+- S12 https://docs.rentengine.io/mcp, a documentation MCP endpoint [Documented]
+- S13 Help article "Access the RentEngine MCP" [Documented]
+- S14 Help article "How to get a RentEngine API key" [Documented]
+- S15 Blog post "RentEngine MCP", 2026-08-26 [Documented]
+- S16 Homepage [Documented]
+- S17 Pricing page [Documented]
+- S18 Terms of Use, last updated 2026-10-12 [Documented]
+- S19 Help-center search result pages [Documented]
+- T1–T5b and D1: REST tests; M1–M3: MCP tests [Live-tested]
+- Standard locations checked (all on 2026-11-27; packet §5–6):
+  - `app.rentengine.io`:
+    - `/llms.txt` 200 and `/llms-full.txt` 200
+    - `/openapi.json`, `/openapi.yaml` and `/swagger.json` 404
+    - Spec at `/openApi/api/public/v1/openApiSpec.yaml` 200
+    - CHANGELOG.md 200 (linked from the docs)
+    - `/mcp` 405 on GET (`Allow: POST, OPTIONS`); live over POST with protocol `2025-06-18`
+    - `/.well-known/api-catalog` 404
+  - `docs.rentengine.io`:
+    - Home 200 (Redocly), with the spec bundle downloads 200
+    - `/llms*`, `/openapi.*`, `/swagger.json`, `/sitemap.xml`, `/changelog` and `/release-notes` all 404
+    - `/mcp` 405: a documentation MCP server
+  - `www.rentengine.io` (read in a browser because of a bot check):
+    - `/sitemap.xml` present, with listing pages only and no API pages
+    - Other standard locations not found
+    - `/.well-known/api-catalog` returns "Invalid .well-known request"
+  - Other hosts:
+    - `status.rentengine.io` 200
+    - The `developer.`, `developers.`, `api.`, `api-docs.`, `dev.`, `help.` and `support.` subdomains have expired TLS certificates and return 404
+  - Registries: no MCP Registry listing, no official GitHub organization, and 0 npm packages.
 
 ## Evidence-amendment log
-- **C2.7 / C1.4** — `updated_after` and `updated_before` on `GET /units` and `GET /prospects` were initially read as absent because the OpenAPI parameters are `$ref` objects. Resolving the references showed both parameters are declared on both endpoints; confirmed live. Corrected before provisional marks were fixed.
-- **C4.1** — an initial count found media-type response examples on only 6 of 44 operations. Inspecting the render tree and nested row schemas showed the reference renders worked samples from schema-level `example` values (102 `code-sample` nodes, 51 `response` nodes; e.g. `ProspectCallRow` 15/15 properties carry examples). Mark corrected upward from `partial` to `yes`.
-- **C2.6** — verification search added `GET /calls` ("newest first") as the one list endpoint documenting an order. Mark unchanged (`partial`).
-- **C4.3** — verification added `https://docs.rentengine.io/mcp` as a live, maintained AI-retrieval mechanism covering the full endpoint surface. Mark raised from `partial` (llms.txt alone) to `yes`.
-- No other source was added after provisional scoring, and no source was removed.
+Recorded by the tester in packet §9 (one controlled verification pass, 2026-11-27, 16:55–17:05 UTC). The grading runs added nothing.
+- V-1, C3.5: added the S1 mock-server entry and S19. There are 0 "sandbox" results, nothing about an API test account, and no staging server in the spec.
+- V-2, C2.9: no ETag, If-Match or version mechanism found. No source added.
+- V-3, C2.10: 30-day notice; no Deprecation or Sunset headers; S18 §18 says the Services may change "without notice". No source added.
+- V-4, C2.12: added S9 `/history/1` (monthly uptime and notice history).
+- V-5, C3.6: OAuth exists only for the MCP server, with identity scopes only. No source added.
+- V-6, C2.7: added S19. There is no bulk or export endpoint.
+- V-7 and V-8, checklist rows 2, 5, 14, 15, 17 and 18: re-read. No source added.
+- V-9, C5.2, and V-10, C2.2: re-reads. No source added.
+
+## Grading runs
+- Evidence session (tester: discovery, verification, live battery, packet frozen): 2026-11-27
+- Runs 1–3 (PLM; this prompt and the frozen packet only; no vendor-specific guidance): all on 2026-11-30, run at the same time as three separate, independent subagents
+- Final results by run:
+  - Run 1: A− 90
+  - Run 2: A− 90
+  - Run 3: A+ 97
+- Check-level agreement:
+  - 25 of 28 checks were unanimous. Every Category 2, 3, 4 and 5 check matched, and so did C1.4.
+  - C1.1, C1.2 and C1.3 differed only because the runs scored four checklist rows differently.
+  - 14 of 18 checklist rows were unanimous.
+
+| Check / row | Run 1 | Run 2 | Run 3 | Resolved | Basis |
+|---|---|---|---|---|---|
+| Row 5: Showing availability or schedules (important, 2) | 0.5 | 1.0 | 1.0 | **1.0** | Availability is readable (`GET /showings/availability`, S6.6). The settings that shape a unit's schedule are writable through `POST /units`: `earliest_showing_date`, `showing_method`, and `structured_access_instructions` with assigned agents and notice rules (S6.3; packet §8.3 row 5). The object is therefore not "materially read-only". No score effect. |
+| Row 14: Create or update a prospect (critical workflow, 3) | 0.5 | 0.5 | 1.0 | **0.5** | C1.2 counts a workflow as 1.0 only if it "can be performed as written". Create is complete (`POST /prospects`). Update is limited to profile attributes (`PATCH /prospects/{id}/profile`) and agent assignment (`Assign to User`). The packet records that "no documented operation updates a prospect's `name`, `email`, `phone` or `status` fields directly" (§8.3 row 14; S6.4, S6.5). So the workflow can be done only partly. Status is set aside, because row 17 scores it. **This is the only score-moving call** (see "Unresolved disagreements"). |
+| Row 17: Update a prospect's status (important, 2) | 0.0 | 0.5 | 0.5 | **0.5** | First-party documentation conflicts. The Scope section says lease stages can be posted to `POST /leasing_events` (S4.1). That operation's own schema allows only `Assign to User` and `Application Received` (S6.5; O-1; V-7). Status is readable through `GET /prospects` and `GET /leasing_events` and is pushed by the Prospects and Leasing-events webhooks (S6.4, S6.15). Under the item rules, even an alert-only item scores 0.5. Status here is both pushed and readable, so 0.0 is not supported. No score effect. |
+| Row 18: Confirm or complete a showing (important, 2) | 0.0 | 0.5 | 0.0 | **0.5** | No write operation exists. However, `Showing Confirmed` and `Showing Complete` can be read through `GET /leasing_events` and `/reporting/showings` and are pushed by the Leasing-events webhook (S6.5, S6.7, S6.15). The rubric gives alert-only items 0.5, and this item is pushed and readable, so it cannot score below 0.5. No score effect: with 0.0 the published score is still 90. |
+| C1.1 Object coverage | 88.64% | 93.18% | 93.18% | **93.18%** | Follows from row 5. |
+| C1.2 Write coverage | 83.33% | 83.33% | 100.00% | **83.33%** | Follows from row 14. |
+| C1.3 Lifecycle coverage | 37.50% | 62.50% | 50.00% | **62.50%** | Follows from rows 17 and 18. |
+
+- Unresolved disagreements: none left open. The score-sensitive call is row 14, resolved at 0.5 for the reason given above.
+  - If row 14 were scored 1.0 with the other resolved marks, capability coverage would be 88.46% and write coverage 100%. Gate 2 would then allow an A: 95 (A), then **97 (A+)** after the MCP step.
+  - Run 3 reached that alternate result.
+  - No other single disagreement changes the published score.
 
 ## API eligibility
-- Qualifying API: **yes**
-- API operator: RentEngine [OpenAPI `servers[0].url` = `https://app.rentengine.io/api/public/v1`, "Production environment"]
-- Access or credential issuer: RentEngine, self-serve [OpenAPI `info.description` § "Obtaining API Tokens": developer portal → "Create New API Key"]
-- Eligibility basis: a first-party OpenAPI 3.1 specification defines 44 authenticated operations over RentEngine's own leasing objects, and live calls with an operator-issued token returned RentEngine production data (`GET /accounts` → 200, account "RL Property Management").
+- Qualifying API: yes
+- Interface label: none. A public REST API exists, so "MCP only" does not apply.
+- API operator: RentEngine Technologies Inc, a Florida company, 66 W Flagler St, Suite 900 PMB 11531, Miami, FL 33130 [Documented, S18 opening section]
+- Access or credential issuer: RentEngine.
+  - Customers create keys themselves in the developer portal at `https://app.rentengine.io/developer/portal` [Documented, S4.2, S14].
+  - MCP access uses OAuth with `https://app.rentengine.io` as the authorization server [Documented, S10, S13, S15].
+- Eligibility basis: a REST API at `https://app.rentengine.io/api/public/v1` with 76 operations on 63 paths [Documented, S2 `servers`/`paths`; packet §8.1]. It answered authenticated reads with the supplied key [Live-tested, T1–T5].
 
 ## Context
-- Software category: **leasing / screening tool**
-- What the API is for and its core objects and workflows: RentEngine is a leasing platform for property managers, and its public API exposes the leasing funnel — units and their marketing state, prospects (leads), showings and lockbox access, leasing events, rental applications with screening status, and reporting. The API is built for pushing inventory in and pulling funnel and application data out. Its central workflows are syndicating and updating units, creating and tracking prospects, coordinating showings and lockbox codes, and reading application and screening outcomes.
+- Product type: Listings and showings tool
+- What the API is for and its core objects and workflows: RentEngine runs leasing from first lead to approved applicant. Its core objects are:
+  - unit listings and syndication
+  - prospects and their conversations
+  - showings and showing availability
+  - lockboxes
+  - rental applications and screening decisions
+
+  Leases, tenant ledgers, rent and owner accounting stay in the operator's PMS [S4.1].
 
 ## Provider and property-management fit
-- What this product is: an AI-assisted residential leasing and showing-coordination platform for property managers [`https://www.rentengine.io/` — "AI-Powered Leasing Platform for Property Managers"]
-- Bank status, when relevant: **N-A** — no banking or deposit product is offered or claimed in any reviewed first-party material.
-- Who provides any bank account or regulated banking service: **none**
-- What the customer actually receives: a software subscription to a leasing platform plus API credentials. RentEngine holds no operator or resident funds in any reviewed material. The one money-adjacent API behavior is a **charge to the customer**: `GET /market-tool/comps` is metered at $0.50 per successful call [`info.description` § Rate Limiting].
-- Property-management fit: **PM-specialized** [pricing-page feature list — premium marketing and syndication, full leasing CRM, prescreening and ID verification, secure self-guided showings, PMS sync; and the API's own object model of units, prospects, showings, applications]
-- Documented PM-specific workflows: unit marketing and syndication (`POST /units`, `GET /marketing/listings/{accountId}`); prospect and lead intake (`POST /prospects`); self-guided showing access via lockbox code generation (`POST /lockboxes/generate_code`); showing scheduling (`POST /showings/create`, `GET /showings/availability`); prescreening templates and prescreen outcomes (`GET /prescreening_templates`, `GET /reporting/prescreening`); rental application and screening review (`GET /rental_application_groups`, `GET /rental_applications/{id}`); leasing funnel reporting (nine `/reporting/*` endpoints)
-- Trust or fiduciary workflow support, when relevant: **not documented** — no trust, escrow, security-deposit, or client-fund workflow appears anywhere in the specification. `security_deposit_amount` on a unit is a marketing figure, not a held balance. This is expected for a leasing tool and is not a defect.
-- Operational role and dependencies: RentEngine fills and tracks the top of the leasing funnel. A property manager still needs a PMS or accounting system (RentEngine documents "PMS sync" as a product feature) for leases, ledgers, and trust accounting, plus a separate e-sign product, which RentEngine does not offer.
+- What this product is: an AI-powered leasing platform for property management teams. It covers marketing and syndication, lead response, showings with lockbox integrations, rental applications, and screening [Documented, S16].
+- Bank status, when relevant: N-A. Nothing in the evidence indicates banking, and the site describes RentEngine as a leasing technology platform [Documented, S16, S17; packet §3].
+- Who provides any bank account or regulated banking service: N-A, none.
+  - Screening reports come from TransUnion and Asurint [S16].
+  - Payroll income data can come from Argyle [S7 1.33.0].
+  - Fees are paid by card, PayPal or Stripe methods [S18 §5].
+- What the customer actually receives: leasing software, with the Open API and MCP included in one all-inclusive plan [Documented, S17, S14].
+- Property-management fit: PM-specialized [Documented, S16, S4.1]
+- Documented PM-specific workflows:
+  - Unit listings with rent, deposit, pet policy, fees, specials and syndication pause (`POST /units`, S6.3)
+  - Prospect intake with an acknowledgement text message (`POST /prospects`, S6.4)
+  - Showing booking and rescheduling (`POST /showings/create`, S6.6)
+  - Lockbox codes and events (S6.11)
+  - Prescreening (S6.12)
+  - Rental applications with approve, reject and conditional approval (S6.13)
+  - Leasing-stage timeline (`/leasing_events`, S6.5)
+  - Zillow-network and Craigslist syndication status (S6.7)
+  - Market comps (S4.6)
+- Trust or fiduciary workflow support: not documented. `security_deposit_amount` is a listing attribute only. No trust-account, deposit-holding, escrow or client-fund workflow appears [S6.2; packet §3].
+- Operational role and dependencies: RentEngine is the front-of-funnel leasing system. The operator still needs a PMS for leases, tenant ledgers, rent collection and owner accounting, and screening relies on TransUnion and Asurint.
 
 ## Coverage classification (fixed before inspection)
-Adopted **verbatim** from the methodology v1.1 default table for "Leasing/screening", with no deviation, and recorded to `coverage_classification_FIXED.md` before the API surface was analyzed.
+- Checklist: the methodology v1.2 published Listings and showings list, used as written. No deviation was recorded [packet §4].
+  - Disclosure D-1: the table was written into the record after some schemas had been read, but it matches the published list word for word.
+  - The vendor's rental-application and screening features have no rows on this list, apart from the optional "application hand-off links" row. The table was not changed for them.
+- Size, re-added from the item rows by code: 18 items, 39 total weight.
+  - Objects: 11 items, weight 22
+  - Workflows: 3 items, weight 9
+  - Lifecycle actions: 4 items, weight 8
+  - These match the packet's stated totals.
+- One missing critical item = 3/39 = 7.69% of capability coverage.
 
-| Object or workflow | Class | Weight | Present / read-only / absent |
-|---|---|---|---|
-| Applications | critical | 3 | Present, **read-only** |
-| Screening / decision | critical | 3 | Present, **read-only** |
-| Lease lifecycle | critical | 3 | Present, **materially read-only** (2 of 45 event types writable) |
-| Applicants | important | 2 | Present, **read-only** |
-| Documents / e-sign | important | 2 | Documents read-only (download); e-sign **absent** |
-| Marketing / listings | optional | 1 | Present; feed read-only, control writable via `POST /units` |
-| *Workflow:* submit an application | critical | 3 | **Absent** |
-| *Workflow:* obtain a screening decision | critical | 3 | **Absent** |
-| *Workflow:* advance a lease stage | critical | 3 | **Partial** (unit status only) |
-| *Lifecycle:* application approve / reject | critical | 3 | **Absent** |
-| *Lifecycle:* lease stage advance / status change | critical | 3 | **Partial** (unit status only) |
-| *Lifecycle:* cancel / withdraw a scheduled step | important | 2 | Present |
-| *Lifecycle:* archive / soft-delete | optional | 1 | Present |
+| # | Item | Kind | Class | Weight | State | Score |
+|---|---|---|---|---|---|---|
+| 1 | Listings | object | critical | 3 | Present: `GET`/`POST /units` (create, update, `status`, marketing fields), `GET /marketing/listings/{accountId}` [S6.2, S6.3, S6.8; T2a, T3d] | 1.0 |
+| 2 | Showings or tours | object | critical | 3 | Partial: create and reschedule through `POST /showings/create`. Reads come only from the `GET /reporting/showings` report, with windows of at most 32 days. There is no showings resource [S6.6, S6.7] | 0.5 |
+| 3 | Prospects or leads | object | critical | 3 | Present: `GET /prospects` (filters including `status` and `updated_after`), `POST /prospects`, `GET`/`PATCH /prospects/{id}/profile` [S6.4; T3c] | 1.0 |
+| 4 | Units/properties | object | important | 2 | Present: units, multifamily properties and floorplans, each with GET and POST [S6.2, S6.3; §8.1] | 1.0 |
+| 5 | Showing availability or schedules | object | important | 2 | Present: `GET /showings/availability`. Schedule settings are writable through `POST /units` [S6.6, S6.3] | 1.0 |
+| 6 | Prospect activity | object | important | 2 | Present: `GET /messages`, `POST /external-messages`, calls and recordings, notes and follow-ups (GET and POST), and feedback and prescreening through reports [S6.10, S6.7] | 1.0 |
+| 7 | Agents or users | object | important | 2 | Present: `GET`/`POST /users`, `PATCH /users/{user_id}`, `GET /subteams` [S6.9] | 1.0 |
+| 8 | Syndication to rental sites | object | important | 2 | Present: pause and resume through `block_syndication_to_ils` and `marketing_paused_until`. Status through `/reporting/syndication-status`, which covers the Zillow network and Craigslist only [S6.3, S6.7, S7 1.37.0] | 1.0 |
+| 9 | Access devices | object | optional | 1 | Present: lockbox create, notes update, delete, transfer, `generate_code`; lockbox events and installations [S6.11] | 1.0 |
+| 10 | Reporting | object | optional | 1 | Present: 13 `GET /reporting/*` endpoints [S6.7] | 1.0 |
+| 11 | Application hand-off links | object | optional | 1 | Present: `custom_application_url` read and write; `POST /rental_applications` [S6.2, S6.3, S6.13] | 1.0 |
+| 12 | Create or update a listing | workflow | critical | 3 | Present: `POST /units` creates or updates [S6.3] | 1.0 |
+| 13 | Schedule a showing | workflow | critical | 3 | Present: `POST /showings/create` [S6.6] | 1.0 |
+| 14 | Create or update a prospect | workflow | critical | 3 | Partial: create is complete. Update covers profile attributes and assignment only. No documented update of name, email or phone [S6.4, S6.5; §8.3] | 0.5 |
+| 15 | Cancel or reschedule a showing | lifecycle | important | 2 | Partial: reschedule through `rescheduleEvent`. There is no cancel operation [S6.6; V-7] | 0.5 |
+| 16 | Activate or deactivate a listing | lifecycle | important | 2 | Present: the `POST /units` `status` enum (`Available`, `On Hold`, `Withdrawn`, `Archived`, …) plus the marketing pause fields [S6.3; S15] | 1.0 |
+| 17 | Update a prospect's status | lifecycle | important | 2 | Partial: the documentation conflicts (S4.1 against the S6.5 request enum; O-1). Status is readable and pushed, but no write is confirmed [S6.4, S6.5, S6.15] | 0.5 |
+| 18 | Confirm or complete a showing | lifecycle | important | 2 | Partial: no write operation. Confirmations and completions are readable through leasing events and reports and pushed by webhook [S6.5, S6.7, S6.15] | 0.5 |
 
 ## Functional coverage map
-- **Core objects.** Applications (critical/3) — present, read-only: `GET /rental_application_groups`, `GET /rental_application_groups/{id}`, `GET /rental_applications/{id}`, `/documents/{documentId}`, `/income`; no create, update, or status write exists. Screening/decision (critical/3) — present, read-only: `RentalApplicationScreeningStatus` exposes `credit_status`, `criminal_status`, `eviction_status`; `GET /reporting/prescreening`; no decision can be recorded. Lease lifecycle (critical/3) — present but materially read-only: `LeasingEvent.event_type` carries **45** values including "Application Approved", "Lease Signed", "Moved In", but `POST /leasing_events` accepts only **2** ("Assign to User", "Application Received"). Applicants (important/2) — read-only (`RentalApplicantSummary`, `CoApplicant`, `PersonalDetails`). Documents/e-sign (important/2) — document download only; no e-sign capability exists in the product. Marketing/listings (optional/1) — `GET /marketing/listings/{accountId}` read-only, but the operational controls (`status`, `marketing_description`, `marketing_photos`) are writable via `POST /units`.
-- **Primary operational workflows.** Writable: unit upsert, prospect creation, showing creation, lockbox create/transfer/code-generation, lockbox events, notes, follow-ups, floorplans, multifamily properties. Not writable: application submission, screening decision, application approval or rejection, lease-stage advancement, messaging, e-sign.
-- **Principal lifecycle changes.** Writable: unit `status` (`Incomplete`, `Available`, `On Hold`, `Leased`, `Archived`, `Withdrawn`, `Withdrawal Requested`); `deleted` flag on floorplans and multifamily properties; `after_upsert_action: cancel_scheduled_bookings` to cancel scheduled showings. Not writable: any rental-application status transition. No `DELETE` verb exists anywhere in the API.
+- Core objects:
+  - Present: listings (critical), prospects (critical), units/properties, showing availability, prospect activity, agents/users and syndication (important), plus access devices, reporting and application hand-off links (optional).
+  - Partial: showings (critical). They can be created and rescheduled, but read only through a report.
+- Primary operational workflows:
+  - Create or update a listing: present
+  - Schedule a showing: present
+  - Create or update a prospect: partial (create is complete; update is limited)
+- Lifecycle actions:
+  - Activate or deactivate a listing: present
+  - Cancel or reschedule a showing: partial (reschedule only)
+  - Update a prospect's status: partial (read and push only; conflicting documentation)
+  - Confirm or complete a showing: partial (read and push only)
 
-> **Context that does not change the score.** The fixed leasing classification governs C1.1–C1.4, and by it this API is largely observational. RentEngine does have a substantial write surface *outside* the classified core — units, prospects, showings, lockboxes, notes, follow-ups, floorplans, multifamily properties. That capability is real and useful, but the methodology fixes the classification before inspection precisely so it cannot be re-weighted toward whatever an API turns out to offer.
+## Category 1: Functional Coverage and Usefulness (gate 2)
+- C1.1 Object coverage: **93.18%** (20.5 of 22) [Documented and Live-tested; S6.2–S6.13; T2–T3]
+- C1.2 Write coverage: **83.33%** (7.5 of 9) [Documented; `POST /units` S6.3, `POST /showings/create` S6.6, `POST /prospects` and `PATCH /prospects/{id}/profile` S6.4]
+- C1.3 Lifecycle coverage: **62.50%** (5 of 8) [Documented; S6.3, S6.5, S6.6; V-7]
+- C1.4 Change notification: **yes** [Documented; S2 `webhooks` (10 types), S6.15, packet §8.2]
+  - Webhooks cover:
+    - Units and listings: create, update, and status changes including archive
+    - Prospects
+    - Leasing events, including Showing Scheduled, Confirmed, Complete, Canceled and Reassign, and prospect statuses
+    - Text messages
+  - All three runs measured push coverage of critical-plus-important state changes at 86.1–94.4%, above the 0.85 threshold.
+    - The strictest reading counts showing availability and users as uncovered and syndication as half covered. That gives 31 of 36 = 86.1%.
+  - Incremental polling with `updated_after` is also documented and was observed working [T3a–T3c].
 
-## Category 1: Functional Coverage and Usefulness: 5.6/15
-- **C1.1 Object coverage: partial** — weighted coverage = **53.6%** (7.5 ÷ 14). Every critical object is present but each is read-only, so each scores 0.5: applications [`GET /rental_application_groups`], screening [`RentalApplicationScreeningStatus`], lease lifecycle [`LeasingEvent.event_type`, 45 values]; applicants 0.5, documents/e-sign 0.5, marketing/listings 1.0. No critical object is absent, and 53.6% falls in the 0.50–0.84 partial band.
-- **C1.2 Core operational actions: no** — weighted coverage = **12.5%** (2.5 ÷ 20). Two critical write workflows are entirely absent: application submission and screening decision. "Advance a lease stage" scores 0.5 on `UpsertUnitRequest.status` alone. Below 0.50 **and** critical write workflows absent — either condition alone forces `no`. [`POST /leasing_events` description: "Currently supported event types: Assign to User… Application Received"; no POST/PUT/PATCH on `/rental_applications*`]
-- **C1.3 Delete or lifecycle actions: no** — weighted coverage = **50.0%** (4.5 ÷ 9). Application approve/reject is a **critical lifecycle action and is absent**, which forces `no` regardless of the percentage. Present: unit status transitions [`UpsertUnitRequest.status`], showing cancellation [`after_upsert_action.cancel_scheduled_bookings`], soft-delete [`UpsertFloorplanRequest.deleted`, `UpsertMultifamilyPropertyRequest.deleted`]. Verified live: `POST /showings/cancel`, `/showings/approve`, and `/showings/confirm` all return **404** at 11:32 EDT on 2026-09-03, while the control `GET /showings/create` returns **405** (method not allowed), proving the probe distinguishes existing from absent routes.
-- **C1.4 Change notification: yes** — seven documented webhooks cover the critical and important state changes: `LeasingEvents` (45 event types, including "Application Received", "Application Approved", "Application Rejected", "Lease Signed", "Moved In", "Withdrawn"), `RentalApplicationGroups` (`group.state_changed` with a `changes.status` transition object), `RentalApplications` (`application.state_changed`), plus `UnitsEvents`, `ProspectsEvents`, `LockboxEvents`, `MarketToolLeads`. Efficient incremental polling is independently available and was verified live (`updated_after` honored on `GET /units`).
+Gate 2 math:
+- Capability coverage = 33.0 / 39 = 84.62% over 39 weight
+- Write coverage 83.33%; C1.4 yes
+- Critical item scored 0: none
+- Unverified weight: 0%
+- **Gate 2 allows B**, because 84.62% is below the 85% needed for an A.
+- Verification coverage = 4/4 = 100%
 
-Score math: earned 1.5 of 4 applicable checks; unrounded fraction = 0.37500; category points = **5.6/15**; verification coverage = 4/4 = **100%**
+What this means for you:
+- You can do these through the API:
+  - create and edit listings
+  - take units on and off the market and pause syndication
+  - add prospects and update their profile details
+  - book and reschedule showings
+- You get a webhook for nearly every change.
+- The published documentation shows no way to:
+  - cancel, confirm or complete a showing
+  - set a prospect's status
+  - correct a prospect's name, email or phone
+- You can only read those changes or receive them by webhook.
+- Showings can be read only through a report covering up to 32 days at a time.
 
-**What this means for you:** You can see everything and change almost nothing that matters most in a leasing tool. Reading is excellent — applications, screening status, the whole funnel, and rich webhooks that tell you the moment an application is approved or a lease is signed. But you cannot submit an application, record a screening decision, approve or reject an applicant, or move a prospect through a lease stage from your own code. RentEngine says this is deliberate and compliance-driven for screening, which is a fair reason, but the effect on what you can build is the same: your automations can watch and report, not decide and act.
+## Category 2: API Design, Reliability, and Operability (placement)
+- **C2.1 Modern API conventions: yes.** REST and JSON, using GET, POST, PATCH and DELETE, described in OpenAPI 3.1 [Documented, S2]. Live reads behaved as documented [Live-tested, T1–T3].
+- **C2.2 Consistent typing: partial.**
+  - Live rows showed 0 type mismatches against the spec, and identifiers and booleans keep one type [Live-tested, O-9].
+  - Limitations:
+    - Money fields (`target_rental_rate`, `security_deposit_amount`, `application_fee`, `commission_amount`, fee `amount`s) are JSON numbers in dollars, not integer cents or decimal strings. That caps this check at partial [Documented, S6.2, S6.3; V-10; O-8].
+    - The `security_deposit_amount` example contradicts the dollars convention (O-7).
+    - Prospect `updated_at` values have no timezone offset, while unit values do (O-5).
+- **C2.3 Structured errors: yes.**
+  - Documented: an `error` message plus a stable `code` table [Documented, S4.7].
+  - Observed [Live-tested, T4a–T4d; O-12]:
+    - T4a: 400 `validation_error`, with `details`
+    - T4b: 404 `not_found`
+    - T4c: 401 `unauthorized`
+    - T4d: 400 `validation_error`
+- **C2.4 Duplicate prevention: partial.**
+  - `Idempotency-Key` is supported on every Bearer POST, with 24-hour replay and 409/422 handling. `POST /prospects` is also naturally idempotent on phone number [Documented, S4.8, S2; §8.1].
+  - Limitation: `POST /showings/create`, the core schedule-a-showing write, does not honor the key and documents no other protection [S4.8].
+- **C2.5 Graceful handling under load: yes.**
+  - Documented: a 429 with code `rate_limited`, a `Retry-After` header and backoff advice [Documented, S4.6].
+  - Observed: `X-Ratelimit-Limit`, `X-Ratelimit-Remaining` and `X-Ratelimit-Reset` on ordinary reads [Live-tested, T1–T5].
+  - Caveats:
+    - The headers were absent on 400 and 401 responses (O-3).
+    - The help article states 20 requests per 5 seconds, while the guide and the live headers say 30 (O-2).
+  - No 429 was provoked.
+- **C2.6 Pagination for large collections: yes.**
+  - Documented: `limit`/`page_number` with a stated order per endpoint, plus `X-Has-More`/`X-Next-Page-Number` or a `page` envelope [Documented, S4.5].
+  - Both formats were paged in the documented order [Live-tested, T2a–T2d; O-10].
+  - Minor: calls and messages have no `id` tiebreaker in their sort order.
+- **C2.7 Bulk or incremental export: partial.**
+  - Incremental sync (`updated_after`/`updated_before` plus paging) is documented for units, prospects and application groups. Tasks use their own date filters [Documented, S5, S4.5, S6.2, S6.4; Live-tested, T3a–T3c].
+  - Limitations:
+    - There is no bulk or export endpoint [V-6; S19].
+    - Messages, calls, notes and leasing events are listed one prospect at a time.
+    - Showings come only through 32-day report windows.
+- **C2.8 Webhook security and delivery reliability: yes.** [Documented, S4.11]
+  - Standard Webhooks HMAC-SHA256 signatures, with secret rotation.
+  - A retry policy: up to 5 retries on a stated schedule.
+  - Duplicate-handling guidance: deduplicate on `webhook-id`, reject timestamps more than 5 minutes off, and make handlers idempotent per record.
+- **C2.9 Concurrency and conflict control: no.** No ETag, If-Match, version or sync-token mechanism is documented. The 409 codes are business-state or idempotency conflicts only [Documented, V-2; S4.7].
+- **C2.10 Versioning and backward compatibility: partial.**
+  - Present: the `/api/public/v1` path version and a written definition of breaking versus non-breaking changes [Documented, S8].
+  - Missing:
+    - The breaking-change notice is 30 days, short of the required 6 months [S4.10, S8].
+    - There are no `Deprecation` or `Sunset` headers and no dated endpoint deprecations [V-3; S7].
+    - The Terms allow changes to the Services "without notice" [S18 §18].
+- **C2.11 Request traceability: yes.**
+  - `X-Request-Id` is documented as the ID to quote to support [Documented, S4.9].
+  - It was present on every response, including errors. A valid client value was echoed and an invalid one was replaced [Live-tested, T5a, T5b; O-13].
+- **C2.12 Service availability and status transparency: yes.** [Documented, S9; V-4]
+  - A public status page shows 90-day component uptime (APIs 100.0%), a monthly uptime history and a notice history, with RSS and Atom feeds.
+  - No SLA is published, but the uptime data meets the check.
 
-## Category 2: API Design, Reliability, and Operability: 7.9/10
-- **C2.1 Modern API conventions: yes** — resource-oriented JSON REST over HTTPS with a published OpenAPI 3.1.0 document [`openapi: "3.1.0"`, 44 operations]. Live-confirmed standard status semantics (200 / 400 / 401 / 404 / 405 / 429).
-- **C2.2 Consistent typing: partial** — *Exact limitation:* `MarketingListing` types money and measurement fields as **strings** while the equivalent `Unit` fields are **numbers**, so the same concept carries two types across endpoints. Live-verified 2026-09-03: `Unit.bedrooms` = `3` (number) and `Unit.bathrooms` = `2` (number), while `MarketingListing.beds` = `"2"`, `baths` = `"2.5"`, `rentAmount` = `"1949"`, `depositAmount` = `"1949"`, `squareFootage` = `"1487"`, `applicationFee` = `"100"` (all strings) — yet `latitude` and `longitude` on that same object are numbers, so the inconsistency is also internal to the resource. Held at `partial` rather than `no` because the affected resource is classified **optional** in the pre-fixed map, the typing is accurately documented in the schema, and the core `Unit` contract is now type-correct and matches live responses. See "Unresolved evaluator disagreements".
-- **C2.3 Structured errors: yes** — live-verified populated, stable machine codes with correct status semantics: `401` → `{"error":"Unauthorized","code":"unauthorized"}`; `400` → `{"error":"Invalid query parameters","details":[{…"must match format \"uuid\""}],"code":"validation_error"}`; `404` → `{"error":"Rental application group not found","code":"not_found"}`; `429` → `{"error":"Too Many Requests","retryAfter":5,"code":"rate_limited"}`. Documented code table at `info.description` § Errors. *Caveat, not scored down:* an unrouted path under `/api/public/v1` returns the framework's HTML 404 page rather than JSON, matching the documented "unmapped statuses and non-JSON errors may omit `code`".
-- **C2.4 Duplicate prevention: yes** *(documentation-graded)* — optional `Idempotency-Key` on all Bearer POST endpoints, scoped to user + method + path, with 24-hour replay of the first 2xx; same key with a different body → `422`; concurrent retry in flight → `409`; store unavailable → `503` rather than risk a duplicate. Declared as a header parameter on the write operations and documented at `info.description` § Idempotency and in `llms.txt`. **Not observed live** — verifying it requires a POST, which was not authorized.
-- **C2.5 Graceful handling under load: yes** — live-verified. A 45-request concurrent burst against `GET /accounts` produced 31 × 200 and 14 × 429; the 429 carried `Retry-After: 5`, `X-RateLimit-Remaining: 0`, `X-RateLimit-Reset`, and a structured body with `retryAfter: 5`. Published numeric limits: 30 req/5 s standard, 10/5 s strict, 40/24 h market tool.
-- **C2.6 Pagination for large collections: partial** — *Exact limitation:* **no stable ordering guarantee is documented** for the paginated list endpoints. `limit`/`page_number` offset pagination and an end-of-data signal are both present and were verified live (`X-Has-More: true`, `X-Next-Page-Number: 1`; pages 0 and 1 returned disjoint ids `[4229, 5473]` and `[5474, 5475]`), and the newer envelope format exposes `page.has_more` and `page.next_page_number`. Order was repeatable across two immediate identical calls, but repeatability observed is not a guarantee published, and offset paging without a documented order can skip or duplicate rows while records are being written. Only `GET /rental_application_groups` offers `sort`/`direction`, and only `GET /calls` documents an order ("newest first").
-- **C2.7 Bulk or incremental export: partial** — *Exact limitation:* incremental sync works on standard list endpoints but **there is no dedicated bulk or export path**, and `updated_after` reaches only three of roughly twenty list endpoints. Live-verified on `GET /units`: `updated_after=2099-01-01` → 0 rows with `X-Has-More: false`; `updated_after=2026-08-01` → all `updated_at` on or after that date; `updated_after` + `updated_before` bounding January 2026 → all rows inside the window. Also available on `GET /prospects` and `GET /rental_application_groups`. Everything else must be swept by full pagination.
-- **C2.8 Webhook security and delivery reliability: partial** — *Exact limitation:* there is **no payload signature**. The only verification is an **optional, static** shared secret sent as `X-API-Key` and configured per subscription [`components.securitySchemes.ApiKeyAuth`]; the strings "signature" and "HMAC" appear **zero** times in the specification. A consumer therefore cannot verify payload integrity, only that a caller knew a secret. Retries are documented but thin — "QStash… retry delivery with exponential backoff" with no retry count, ceiling, or dead-letter behavior. Consumer replay guidance is present ("Implement idempotency in your webhook handlers"). Two of the three required elements are materially limited.
-- **C2.9 Concurrency and conflict control: partial** — *Exact limitation:* **no optimistic concurrency exists** — no `ETag`, `If-Match`, `If-None-Match`, or version field anywhere in the specification, and no `ETag` on live responses. Concurrent upserts to the same unit are last-write-wins with no lost-update protection. Credited at partial only because conflict behavior tied to concurrency *is* documented and declared: `409` is declared on all 11 Bearer POST operations for a concurrent same-key retry, and concurrency limits are published as rate limits. One prong of the check is met and the other is absent. See "Unresolved evaluator disagreements".
-- **C2.10 Versioning and backward compatibility: yes** — explicit `/api/public/v1` path version; `compatibility.md` defines what will not break on v1 (paths, method semantics, documented field names and types, auth, error shape, array-versus-envelope response type), what may be added without a new version, and that breaking changes ship under a new prefix; a breaking change to or removal of a production endpoint is announced **at least 30 days in advance**.
-- **C2.11 Request traceability: yes** — live-verified. `X-Request-Id` returned on every response including errors; a client-supplied `apigrader-cleanroom-20260903-abc123` was echoed exactly, and an over-length value was correctly ignored and replaced with the server's own id. Documented as "the id in RentEngine logs" and quotable to support, with a support address (`eng@rentengine.io`).
-- **C2.12 Service availability and status transparency: yes** — `https://status.rentengine.io` returns HTTP 200 and publishes six components (Application Availability, APIs, Databases, CDN, Scheduling Queues, Email Service), 90-day uptime figures, a notice history, and email / Slack / RSS / webhook subscription.
+Checks earned: 9.0 of 12 applicable (7 yes, 4 partial, 1 no). Verification coverage = 12/12 = 100%. Evidence parity was met: C2.3, C2.5, C2.6 and C2.11 are each `yes` with a live observation.
 
-Score math: earned 9.5 of 12 applicable checks; unrounded fraction = 0.79167; category points = **7.9/10**; verification coverage = 12/12 = **100%**
+What this means for you:
+- The API behaves predictably. Errors are clear, paging is reliable, rate-limit warnings come back on responses, every request has a support ID, and webhooks are signed and retried.
+- Things to watch:
+  - A retried showing booking can create a duplicate.
+  - Nothing stops two tools from overwriting each other's edits.
+  - There is no bulk export.
+  - Money is sent as plain dollar numbers.
+  - Breaking changes come with only 30 days' notice.
 
-**What this means for you:** This is the strongest part of the API and it is genuinely well built. Errors are machine-readable, rate limiting degrades cleanly with a `Retry-After` you can obey, every response is traceable to a log id you can quote to support, and the versioning promise is written down with a 30-day breaking-change notice. Three gaps will cost you engineering time: no documented ordering on paged lists, so a long sync while records change can miss or repeat rows; no bulk export, so a full extract means paging everything; and webhooks that are not cryptographically signed, so you cannot prove a payload is genuine or unaltered, only that the caller knew a static secret. Do not expose a RentEngine webhook receiver publicly without your own extra checks.
+## Category 3: Access Control and Safe Automation (placement)
+- **C3.1 Read-only credentials: yes.** A Read-only key level allows GET and HEAD only; writes return 403 `read_only_token` [Documented, S4.2, S4.3]. With the supplied key, the MCP server listed only the 43 GET tools [Live-tested, M3; O-15].
+- **C3.2 Scoped credentials: yes.** Custom keys are granted per resource at Read or Write, across 10 resource groups. Calls outside the grant return 403 `insufficient_permission` [Documented, S4.3].
+- **C3.3 Multiple keys: yes.** The portal has an API Keys table and a "Create New API Key" button, and the docs advise separate tokens for each integration or environment [Documented, S4.2, S4.4].
+- **C3.4 Rotation and revocation: yes.** Revoking a key is self-serve in the portal and permanent, after which calls return 401 `api_key_revoked`. An optional expiry can also be set [Documented, S4.4].
+- **C3.5 Test environment and isolation: no.**
+  - The published documentation shows no sandbox, test mode or test account [Documented, V-1; S19, where "sandbox" returns 0 results].
+  - The Redocly mock server (S1) is a documentation mock, with no documented credentials or isolated working data.
+  - Webhook "Send Test Event" (S4.11) does not isolate data.
+- **C3.6 Delegated access: partial.**
+  - The hosted official MCP server uses OAuth with PKCE: you sign in and click Allow, without pasting a key [Documented, S10, S13, S15].
+  - Limitations [S10; V-5]:
+    - Only identity scopes are advertised (`email`, `profile`, `offline_access`); there are no resource or action scopes.
+    - There is no OAuth flow for the REST API.
+    - Revoking a grant is not documented step by step.
 
-## Category 3: Access Control and Safe Automation: 4.0/5
-- **C3.1 Read-only credentials: yes** *(documentation-graded)* — the developer portal offers a **Read-only** checkbox at key creation; such keys carry a `read_only` JWT claim, may call GET and HEAD, and return `403` with `code: "read_only_token"` on POST / PUT / PATCH / DELETE [`info.description` § Token Permissions; `CHANGELOG.md` 1.4.1, 2026-09-03]. Not observed live — the supplied credential is a full-access key and creating a second key is an operator action. *Limitation disclosed in the vendor's own text:* "Direct Supabase REST is not gated", so the read-only claim constrains the public API surface but not that separate path.
-- **C3.2 Scoped credentials: partial** — *Exact limitation:* scoping is **role-level only, with no per-resource restriction**. A token inherits the creating user's account permissions, and the only additional axis is the binary read-only flag; there is no way to limit a key to one account, one property, or one endpoint. Account isolation is enforced by membership ("The token may only query accounts its user belongs to; requesting any other account yields 403"), which limits blast radius but is a property of the user, not a scope you choose per key.
-- **C3.3 Multiple keys: yes** — the portal presents an API Keys section listing tokens in a table, and the documentation directs operators to "Use separate tokens for different integrations or environments" [`info.description` § Token Security Best Practices, § Invalidating Tokens].
-- **C3.4 Rotation and revocation: yes** — self-serve revocation from the portal ("Click the 'Revoke Token' icon that looks like a trash can"); rotation is create-new-then-revoke-old, entirely self-serve. Revocation is irreversible by design.
-- **C3.5 Test and production isolation: partial** — *Exact limitation:* a staging environment is declared (`servers[1]` = `https://staging-app.rentengine.io/api/public/v1`, "Staging environment") and the host is live, but **credential isolation is nowhere documented** — no first-party material explains how to obtain a staging account or token, or whether production tokens are rejected there. Live probing also showed staging is not at parity: `GET /accounts` on staging returned an HTML 404 (that endpoint shipped 2026-09-02 per the changelog) while `GET /showings/create` returned 405, so staging serves only part of the current surface. This matches the "separate environments exist but credential isolation is unclear" definition exactly.
+Checks earned: 4.5 of 6 applicable. Verification coverage = 6/6 = 100%.
 
-Score math: earned 4.0 of 5 applicable checks; unrounded fraction = 0.80000; category points = **4.0/5**; verification coverage = 5/5 = **100%**
+What this means for you:
+- You can give an app or AI agent a read-only key, or a key limited to specific areas, keep separate keys for separate tools, and revoke any of them yourself.
+- The published documentation shows no test environment, so any write automation you test will touch your live account.
 
-**What this means for you:** The basics are covered — you can mint several keys, hand an integration a read-only one, and kill any of them yourself in seconds. Two things to plan around. First, a key is only ever as narrow as the user who made it, so create API keys from a purpose-built limited user rather than from your own admin login. Second, staging exists on paper but is not documented well enough to trust as a rehearsal space, and it is running behind production, so treat production as your only real environment and test carefully.
+## Category 4: Documentation and AI-Agent Readiness (placement)
+- **C4.1 Complete self-serve reference: yes.**
+  - The public Redocly reference covers all 76 operations, with parameters, schemas, and request and response examples.
+  - It also has guides on authorization, paging, errors, rate limits, idempotency and webhooks [Documented, S1, S4, S6].
+  - Minor contradictions noted: O-1 (leasing-event types), O-6 (whether two endpoints need a key), O-7 (deposit example).
+- **C4.2 Reliable machine-consumable integration path: yes.**
+  - A public OpenAPI 3.1 spec (v1.38.0), CI-linted and published on merge [Documented, S2, S3].
+  - The official MCP server is also documented as able to read and act [S13, S15].
+  - No SDKs were found.
+- **C4.3 AI-readable documentation: yes.**
+  - `llms.txt`, an API-specific index [Documented, S5].
+  - `llms-full.txt`, 395 KB covering every endpoint, parameter, field, example and webhook payload [Documented, S6].
+  - A documentation MCP endpoint also exists [S12].
+- **C4.4 Kept current: yes.** The changelog has 48 versioned, dated entries labeled by kind. The latest, 1.38.0 on 2026-11-26, matches the spec's `info.version` [Documented, S7, S2].
+- AI agent path: official MCP (read-write).
+  - The docs say it can edit listings, schedule showings, create prospects and generate lockbox codes [S13, S15].
+  - Only read tools were observed, because the supplied key is read-only [M3].
+  - An OpenAPI 3.1 specification is also available. No SDKs were found.
+  - MCP standard version checked: `2025-06-18` [Live-tested, M1].
 
-## Category 4: Documentation and AI-Agent Readiness: 5.0/5
-- **C4.1 Complete self-serve reference: yes** — public, no login required. Authentication is documented end to end (obtaining, using, securing, permissions, revoking); all 44 operations carry parameter definitions and descriptions; request bodies carry worked examples on 11 of 12 operations; response samples render from schema-level examples across the reference (102 `code-sample` and 51 `response` render nodes; `ProspectCallRow` 15/15, `NoteRow` 12/12, `ReportingUnitRow` 20/27 properties carry example values). Cross-cutting behavior — pagination in both response formats, rate limits, errors, idempotency, tracing, compatibility, webhooks, status — is documented in prose with tables and payload samples. Building against it required no reverse-engineering during this run.
-- **C4.2 Reliable machine-consumable integration path: yes** — a complete, maintained OpenAPI 3.1.0 document, downloadable as both JSON and YAML, covering all 44 operations, 7 webhooks, and 110 schemas, suitable for code and client generation. *Noted, not additionally credited:* a first-party documentation MCP server also exists, and there are **no official SDKs**. *Minor defect:* the document's global `security` is `[{ApiKeyAuth: []}]` (the webhook key) rather than `BearerAuth`; harmless in practice because all 44 operations override it with `BearerAuth`, but a naive generator reading only the global default would emit the wrong auth.
-- **C4.3 AI-readable documentation: yes** — `https://app.rentengine.io/llms.txt` (HTTP 200, `text/plain`) comprehensively covers auth, pagination, incremental sync, errors with the full code list, idempotency, tracing, and compatibility, and points to the machine-readable spec. Endpoint-level coverage is served by the first-party documentation MCP server at `https://docs.rentengine.io/mcp`, which exposes `listApis`, `getEndpoints`, `getEndpointInfo`, `getSecuritySchemes`, `getFullApiDescription`, and full-text `search`; it responded live and reports `serverInfo.version` `2026-09-03`. Between them the API is comprehensively represented for AI retrieval. *Noted:* `llms.txt` alone would be `partial`, since it does not enumerate endpoints; the MCP server is what makes this a `yes`.
-- **C4.4 Kept current: yes** — `CHANGELOG.md` runs 1.1.1 → **1.4.1 dated 2026-09-03**, with dated entries for every change in the preceding week and precise descriptions of behavior; the served spec reports `info.version` 1.4.1, matching; the documentation MCP server reports a same-day version; and `compatibility.md` supplies deprecation and breaking-change guidance. Currency is graded here; the versioning contract itself is graded in C2.10 and is not double-counted.
+Checks earned: 4 of 4 applicable. Verification coverage = 4/4 = 100%.
 
-Score math: earned 4.0 of 4 applicable checks; unrounded fraction = 1.00000; category points = **5.0/5**; verification coverage = 4/4 = **100%**
+What this means for you: a developer, or an AI coding tool like Claude, can learn the whole API from the spec or the full text reference and build against it without guesswork.
 
-**What this means for you:** Documentation is this API's standout strength, and it is the reason a project here is predictable to scope. Everything a developer or an AI coding tool needs is public, current, and machine-readable — a real OpenAPI file you can generate a client from, an `llms.txt`, and a live documentation server an AI agent can query directly. The changelog was updated the morning this was run. If you hand this API to a contractor or to an AI coding assistant, they will not be guessing.
+## Category 5: Accessibility and Cost (gate 1)
+- **C5.1 Self-serve API key: yes.** You create keys yourself in the developer portal with "Create New API Key", with no ticket or approval step [Documented, S4.2, S14].
+- **C5.2 Not commercially gated: yes.**
+  - API access is included with the subscription [Documented, S14].
+  - The single "Everything included" plan lists "Open API & MCP" [Documented, S17].
+  - There is no API tier or add-on.
+  - Two things carry a per-use charge, which all three runs treated as usage pricing rather than a gate on API access:
+    - `GET /market-tool/comps` is metered at $0.50 per successful call [S4.6].
+    - Screening calls start paid screening [S5].
 
-## Category 5: Accessibility and Cost: 15.0/15
-- **C5.1 Self-serve API key: yes** — documented self-serve creation with no sales call, ticket, or approval step: log in to the developer portal, click "Create New API Key", name it, optionally tick Read-only, click Create, copy the token [`info.description` § Obtaining API Tokens]. Corroborated operationally: the operator holds a self-issued token that authenticated successfully during this run.
-- **C5.3 Not commercially gated: yes** — "Open API" is listed as an included feature of the single RentEngine platform offering on the pricing page, with no tier structure and no premium or add-on gate on API access. The reviewed materials describe one platform plan plus a one-time onboarding fee, not a tiered ladder with the API at the top.
+Gate 1 allows **A** (both yes). Verification coverage = 2/2 = 100%.
 
-Score math: earned 2.0 of 2 applicable checks; unrounded fraction = 1.00000; category points = **15.0/15**; verification coverage = 2/2 = **100%**
+What this means for you: if you're a RentEngine customer, you can make API keys today at no extra subscription cost. Only market-comps lookups and screening have per-use charges.
 
-**What this means for you:** No barrier at the door. If you are a RentEngine customer, the API is part of what you already pay for, and you can issue yourself a key in under a minute without asking anyone. This is the cleanest possible result on access, and it is worth noting that this category carries the same 15-point weight as functional coverage.
+## Grade
+- Gate 1, open access: allows A (C5.1 yes, C5.2 yes)
+- Gate 2, documented capability: allows B. Capability coverage is 84.62%, just under the 85% needed for an A. Write coverage is 83.33%, C1.4 is yes, and no critical item scored 0.
+- Letter from the gates: B; binding gate: gate 2
+- Placement share: 17.5 of 22 Category 2–4 checks = 79.55% (Category 2: 9.0/12; Category 3: 4.5/6; Category 4: 4/4)
+- Score math: 80 + round(9 × 0.795455) = 80 + round(7.159) = 87 (B+)
+- Official MCP server (one-step bump): yes.
+  - The vendor runs it at `https://app.rentengine.io/mcp` (`serverInfo` `rentengine-public-api` 1.0.0). It reads the vendor's data, and the docs say it can also act on it [Live-tested, M1, M3; Documented, S13, S15].
+  - After the step: 90 (A−).
+- **Published numeric score: 90 / 100**
+- **Letter grade: A−**
+- Evidence tier: baseline verified
+- Overall verification coverage: 100% (28/28)
+  - No group is Unable to verify.
+  - Unverified checklist weight is 0%.
+  - Overall coverage is above 80%.
+- Partial-result flag: no
+- Unresolved evaluator disagreements: none left open (see "Grading runs").
+  - The closest call is checklist row 14. If it were scored 1.0, the published score would be 97 (A+), the result of Run 3.
+- All arithmetic was computed with code, and the weights were re-added from the 18 item rows.
 
-## Total
-- Raw: **37.54 / 50**
-- Normalized before rounding: **75.08 / 100**
-- Published numeric score: **75 / 100**
-- Letter grade: **C**
-- Evidence tier: **Baseline verified**
-- Overall verification coverage: **100%** — 27 of 27 applicable checks verified, 0 unverified, 0 N-A (gate: no category Unable to verify ✓; overall ≥ 80% ✓; battery steps 1–5 complete ✓)
-- Partial-result flag: **yes.** Four checks are documentation-graded rather than observed (C2.4, C2.8, C3.1, and the write halves of C1.2 / C1.3). Resolving them requires either a sandbox with write access or recorded operator authorization for controlled live-data writes. Note that observing them could only *lower* the score, since each is already credited at its documented value.
-- Unresolved evaluator disagreements:
-  - **C2.2 (partial versus no)** — the methodology triggers `no` when "types vary across endpoints", which is literally true here (`Unit.bedrooms` number versus `MarketingListing.beds` string). It was held at `partial` because the affected resource is classified optional in the pre-fixed map and the typing is accurately documented. A second evaluator marking this `no` would move Category 2 from 7.9 to 7.5 and the published score from **75 to 74** (grade C either way).
-  - **C2.9 (partial versus no)** — the documented `409` covers concurrent retries of the same idempotency key, not conflicting writes to the same resource, so it does not prevent the lost updates the check is aimed at. A second evaluator marking this `no` would move Category 2 from 7.9 to 7.5 and the published score from **75 to 74** (grade C either way). Both moving to `no` would give **73**, still grade C.
-  - No other check was close to a boundary.
+## Good for / Not built for
+- Good for:
+  - syncing listings and units
+  - taking units on and off the market and pausing syndication
+  - capturing leads
+  - booking and rescheduling showings
+  - managing lockbox codes
+  - driving rental-application decisions
+  - pulling leasing reports
+  - running webhook-driven automations or AI assistants on scoped, revocable keys
+- Not built for (per the published documentation):
+  - cancelling, confirming or completing showings
+  - setting prospect status or correcting contact details
+  - bulk data export
+  - testing writes in a sandbox
+  - anything involving leases, ledgers, deposits or trust money
 
 ## Bottom line for a property manager
-Today you can build reliable read-and-report automation on RentEngine and very little else: pull your units, prospects, showings, applications and screening outcomes, receive webhooks the moment an application is approved or a lease is signed, and push units, prospects, showings, lockbox codes and notes back in. What you cannot do from your own code is the part that decides anything — submit an application, obtain or record a screening decision, or approve, reject, or advance an applicant. RentEngine says the screening path is deliberately closed for compliance, which is a legitimate reason, but the practical result is that your automations can watch and report while a human still clicks the buttons that matter. The API's biggest strength is craftsmanship everywhere except coverage — genuinely excellent documentation, a current OpenAPI spec, machine-readable errors, honest rate limiting, request ids you can quote to support, a written 30-day breaking-change promise, and no cost or sales barrier to getting a key. Its biggest limitation is that it is observational at its core, compounded by unsigned webhooks and no bulk export.
+RentEngine has one of the more buildable leasing APIs:
+- It is included with the subscription, and you create keys yourself.
+- Keys can be read-only or limited to specific areas.
+- Errors, paging, rate-limit signals and request IDs were all confirmed live.
+- An official MCP server lifts the grade one step to A−.
+
+Its biggest gap is the showing and prospect lifecycle:
+- The published documentation shows no way to cancel, confirm or complete a showing, or to set a prospect's status, through the API.
+- Showings can be read only through a report.
+- There is no sandbox, so testing write automations means touching your live account.
+
+RentEngine is leasing software, not a bank or a PMS. It documents no trust, security-deposit or escrow workflows, so you still need your property management system for leases, tenant ledgers, rent and owner accounting.

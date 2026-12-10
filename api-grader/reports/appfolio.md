@@ -1,133 +1,222 @@
-# API Report Card: AppFolio Property Manager (AppFolio Database API)
+# API Report Card: AppFolio Property Manager (Database API) — Grade withheld
 
-**Published result: 48/100, grade F — reconciled across three independent grading runs** (run 1: evidence-collecting evaluator, 50; runs 2–3: independent graders over the same frozen packet with no visibility into run 1's marks, 45 and 48). 21 of 27 checks were unanimous; the six split checks were resolved against the frozen evidence (details in "Three-run reconciliation" below). The grade is F under every defensible resolution of the remaining ambiguities (plausible band 45–56).
+> **Result in one line.** All three grading runs scored every check the same way, apart from three checklist rows, but they split on one rule. Most of the evidence (the API reference, changelog and credential pages) reached the packet because the tester signed in to AppFolio's developer portal partway through the session, not by attaching that material to the launch prompt as methodology v1.2 requires (Step 9, Core rules 4 and 9). Under the rule as written that material can't be used, the verification-coverage gate fails, and **the numeric score and letter are withheld**. If the same pages are attached to the launch prompt in a rerun, every run's marks give **77 / C+**: a C (75) held there by plan gating, raised one step by AppFolio's official MCP server.
 
 ## Run metadata
-- Methodology version: 1.1
-- Evaluating model: Claude Fable 5 (claude-fable-5)
-- Date run: 2026-09-01
-- Provisional evidence-packet version or ID: appfolio-2026-09-01-v0.1
-- Final evidence-packet version or ID: appfolio-2026-09-01-v2.1 (frozen 2026-09-01; v2.0 after operator supplied authenticated Developer Space access; v2.1 after operator supplied the in-product Reports API documentation)
-- Evidence-discovery mode: tool-enabled discovery (+ operator-authorized authenticated browser session for login-gated documentation)
-- Evidence tier: **Baseline verified** — read-path battery (steps 1–5) complete against production; write-path steps (6–8) not run pending operator review of the dry-run plan, so write-dependent checks are graded from first-party documentation and flagged below
-- Live-write method and safety: none — writes documentation-graded (controlled-live plan drafted, awaiting operator approval; upgrade to "Fully verified — controlled live" available)
-- Minimum live-test battery: steps 1–5 complete; step 6 pending operator; step 7 N-A→pending (idempotency IS documented — live retry test moves to the write plan); step 8 pending operator
-- Live tests performed: authenticate; read+paginate properties (3 pages, distinct IDs, next_page_path); incremental filter honored (LastUpdatedAtFrom mandatory); deliberate errors (404/400, structured); header signals (x-request-id on every response; no rate headers on 200s); object read sweep across 28 candidate endpoints
-- Live tests not possible this session: fixture write, idempotent retry, webhook trigger (operator authorization steps outstanding)
-- Documentation-graded checks (baseline verified): C1.2, C1.3, C2.4, C2.8
+- Methodology version: 1.2
+- Evaluating model: Claude Opus 5.5 (`claude-opus-5-5`), high effort, for all three runs
+- Date run: 2026-11-18
+- Provisional evidence-packet version or ID: AF-EP-2026-11-18-P1
+- Final evidence-packet version or ID: AF-EP-2026-11-18-F1 (frozen 2026-11-18)
+- Evidence-discovery mode: supplied final packet (three independent grading runs; no discovery, no added sources, no links opened, no API calls)
+- Assessment tier: partially verified (effective). The live battery itself is complete (steps 1–5, packet §7). The grade is withheld because the verification-coverage gate fails once the mid-session material is excluded, not because of the battery.
+- Reason grade withheld: group(s) Unable to verify (Categories 1, 2, 3 and 5); gate 1 unverified (C5.1); gate 2 Unable to verify (unverified checklist weight 68.1% > 30%); overall verification coverage 39.3% < 80%
+- Credential: the operator's own OAuth 2.0 client-credentials key, with developer ID and database ID. The tester used it for read calls only, plus the documented token request.
+- Documentation-graded checks: C1.2, C1.3, C2.4, C2.8, C2.9 (write path), plus C1.1, C1.4, C2.7, C2.10, C2.12, C3.1–C3.6, C4.1–C4.4, C5.1, C5.2
 
 ## Final evidence packet manifest
-1. https://developer.appfolio.com/api_documentation/database — authenticated Database API reference (operator-authorized session, 2026-09-01). Single-page reference, ~479KB text: API Overview; HTTP Basic Authentication (+ OAuth Client Credentials flow referenced); Rate Limits; Error Codes; Best Practices (ISO 8601, deprecation, filtering/pagination, Retry-After semantics, user roles, **Idempotency**); Troubleshooting; Webhooks Overview + Getting Started + Topics table; 61 GET + 101 write operations (POST/PATCH/PUT/DELETE) with typed schemas (`string <uuid>`, `string <decimal>`, enums) and worked cURL/request/response samples per endpoint.
-2. https://developer.appfolio.com/api_changelog/database — authenticated Database API Changelog: 104 dated entries, 10/30/2023 → 8/28/2026, monthly cadence, deprecation and breaking-change annotations.
-3. https://developer.appfolio.com/customers/{developer-id}/credentials — Developer Space Dashboard, "Access Credential Management" (product-interface observation 2026-09-01): one credential pair per customer database, Show Client Id, Age of Client Secret, self-serve **Regenerate Client Secret**, Date Data Last Read/Written audit fields. Portal also exposes AUDIT LOG and WEBHOOKS LOG views.
-4. https://www.appfolio.com/stack/partners/api — public Stack API catalog. Accessed 2026-09-01.
-5. https://www.appfolio.com/pricing — Core (no API), Plus ("AppFolio API (read only)"), Max ("AppFolio API (read/write)").
-6. https://www.appfolio.com/stack/become-a-partner — partner application process; partner sandbox.
-7. https://engineering.appfolio.com/appfolio-engineering/2022/12/19/building-apis-that-delight-customers-and-developers — rate-limit philosophy, OpenAPI-adherence claim, version-transition support.
-8. https://status.appfolio.com — public status page incl. "AppFolio Database APIs" component, 90-day uptime, incident history.
-9. https://github.com/appfolio/stack-webhook-jws-examples — official webhook JWS verification examples (archived 2025-10-16).
-10. https://api.appfolio.com/.well-known/jwks.json — live JWKS, RSA, PS256.
-11. https://www.appfolio.com/llms.txt — marketing corpus (not API docs). developer.appfolio.com/llms.txt → 404.
-12. Live API observations 2026-09-01, api.appfolio.com/api/v0, operator production credential (read-only). Request-ids on file (e.g. 7b6ba8a3-c16c-4e0f-a287-303062514fda).
-13. Operator support-history: request-ids submitted in a 2026-06 ticket led to /leases endpoint grant (evidence that request-ids are support-usable and that endpoint entitlements are vendor-mediated).
-14. https://croskey.appfolio.com/api_credentials/basic_auth_credentials?selected_tab=documentation — in-product **AppFolio Reports API (2.0.0)** documentation (operator-authorized session, 2026-09-01): 163 read-only report endpoints at `https://{vhost}.appfolio.com/api/v2/reports/{endpoint}.json` incl. General Ledger, Cash Flow (+Detail/12-Month), Income Statements, Tenant/Vendor/Homeowner Ledgers, Balance Sheets, Aged Payables, Bill Detail, Owner 1099s/Withholdings, **Trust Account Balance, Trust Account Detail, Security Deposit Funds Detail, Deposit Register**; saved-report execution by UUID (`GET /saved/{uuid}.json`); documented rate limits (7 requests per 15 seconds; `next_page_url` exempt); `next_page_url` pagination; v1→v2 migration guide.
+- S-01 `https://www.appfolio.com/llms.txt` [Documented]
+- S-02 `https://www.appfolio.com/stack/partners/api` ("Explore AppFolio Stack™ APIs") [Documented]
+- S-03 `/stack/become-a-partner`, S-04 `/stack/partner-application`, S-05 `/services/stack`, S-06 `/pricing` [Documented]
+- S-07, S-08, S-09: AppFolio press releases and blog on the Realm-X connector for Claude (June 9 and 16, 2026) [Documented]
+- S-10 `https://mcp.appfolio.com/.well-known/oauth-protected-resource` and `/oauth-authorization-server` [Documented]
+- S-11 `https://status.appfolio.com/`, `/history/1`, `/api/v2/summary.json` [Documented]
+- S-12 `https://api.appfolio.com/.well-known/jwks.json` [Documented]
+- S-13 `https://github.com/appfolio` (repo `stack-webhook-jws-examples`) [Documented]
+- S-14 `https://www.appfolio.com/terms`, `/terms/max` [Documented]
+- S-15 `https://www.appfolio.com/sitemap.xml` [Documented]
+- S-20 `developer.appfolio.com/api_documentation/database`, the Database API (v0) reference [Discovered (supplied): login-only, read after the tester signed in mid-session. **Excluded from the gated result; see "Grading runs."**]
+- S-21 `developer.appfolio.com/api_changelog/database` [same status as S-20]
+- S-22 Developer-portal credential pages (Basic Auth, OAuth list, "New API Credential" form step 1, one credential's detail page) [same status as S-20]
+- L-01 to L-14b: read-only live calls to `api.appfolio.com`, 2026-11-18 17:49:00–17:50:04 UTC [Live-tested]
+- Gated and not supplied: G-01 (knowledge.appfolio.com "Connecting Claude to AppFolio Realm-X", HTTP 401), G-02 (`mcp.appfolio.com` endpoint, HTTP 403; MCP tool list and protocol version not determinable), G-03 (portal Getting Started, Audit Log and Webhooks Log, not opened)
+- Third-party sites (packet §3.4) were used only to locate first-party addresses and are not evidence.
+- Standard locations checked (packet §4.2, 2026-11-18):
+  - `/llms.txt`: 200 on www only (a product and marketing index, no API content); 404 on developer and api hosts
+  - `/llms-full.txt`, `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/changelog`, `/release-notes`: 404 on www, developer and api hosts (a changelog exists only behind sign-in)
+  - `/sitemap.xml`: 200 on www only
+  - Status page `status.appfolio.com`: 200
+  - MCP server page: no public documentation page; hosted endpoint `https://mcp.appfolio.com/mcp` (from S-10); MCP protocol version not determinable
+  - `/.well-known/api-catalog`: 404 on all three hosts
+- Documentation-home sequence (D-01 to D-14) completed and dated 2026-11-18. The documentation home is `developer.appfolio.com` (D-03), a sign-in shell.
 
 ## Evidence-amendment log
-- Post-provisional, operator supplied authenticated Developer Space access (methodology §"Request login-gated documentation"): sources 1–3 added. Checks amended: C1.1–C1.4, C2.2–C2.6, C2.8–C2.11, C3.1–C3.5, C4.1–C4.4, C5.1. All amendments recalculated before freeze v2.0.
-- C2.8: sources 9, 10 added during controlled verification pass (signature scheme).
-- C1.1: owner_contributions / owner_distributions / gl_transactions rechecked at path variants — 404; absent from the v0 reference (superseded by gl_details/journal_entries reads).
-- C4.2: GitHub org sweep — no public SDK/OpenAPI; no spec URL loaded by the reference SPA (network-resource probe); no download link in the portal.
-- Post-v2.0, operator supplied source 14 (in-product Reports API docs). Checks recalculated: C1.1 reconciliation item 0.0 → 0.5 (present, materially read-only via Trust Account Detail / Deposit Register reports) — weighted coverage 88.2% → 90.8%, mark unchanged (yes). Provider-fit trust/fiduciary finding upgraded from "not documented" to "documented, read-only". No category score or published-score change. Also confirmed: owner_contributions / owner_distributions appear in NEITHER doc set nor the changelog — removed from the v0 API without a changelog entry (noted; does not alter C4.4's mark, which grades overall currency signal).
+- As recorded in packet §6 (A-1 to A-10). S-14, S-11 `/history/1`, S-10 and the S-22 form and detail pages were added during the controlled verification pass. No grading run added anything.
+
+## Grading runs
+- Evidence session (tester: discovery, verification, live battery, packet frozen): 2026-11-18
+- Runs 1–3 (PLM; methodology prompt and frozen packet only; no vendor-specific guidance; run at the same time as three separate agents): 2026-11-18
+
+| Run | Treatment of S-20 to S-22 | Result as reported by the run |
+|---|---|---|
+| Run 1 | Admitted as Discovered (supplied) | 77 / C+ (75 C before the MCP step); flagged that a strict reading withholds the grade |
+| Run 2 | Admitted as Discovered (supplied) | 77 / C+ (75 C before the MCP step); flagged that a strict reading withholds the grade |
+| Run 3 | Excluded (primary); also graded fully with them admitted | **Withheld** (primary); 77 / C+ on the admitted reading |
+
+**Check-level agreement.** With S-20 to S-22 admitted, **26 of 28 checks are unanimous.** All 22 Category 2–4 checks, C1.2, C1.4, C5.1 and C5.2 match exactly. C1.1 and C1.3 differ because of three checklist rows. With S-20 to S-22 excluded (Run 3's primary reading), 17 checks become unverified; the 11 checks still verified carry the same marks in all three runs, apart from C1.1.
+
+| Check / item | Run 1 | Run 2 | Run 3 | Resolved | Basis |
+|---|---|---|---|---|---|
+| **Admissibility of S-20 to S-22** | admit | admit | exclude (primary) | **exclude** | Step 9: "If a source is behind a login, use it only if the tester attached it to the launch prompt, and otherwise follow Core rule 4." Core rule 9: the tester's "only input is the launch prompt … plus anything they attach to it." Core rule 4 sends material not attached to the launch prompt to `unverified: could not access` and asks that it be named "so it can be supplied before the next rerun." The packet records that the tester signed in mid-session instead (§1 note 1). The no-removal rule (Steps 4–5) stops sources being pruned to move marks; it does not make inadmissible input admissible. Admitting it would be a vendor-specific exception, and Step 14 says clarifications go into the next methodology version. |
+| O4 Tenants (critical, 3) | 0.5 | 0.5 | 1.0 | **0.5** | S-20: GET /tenants, PATCH /tenants/bulk, PATCH /tenants/{id} (custom fields only), notes. There is no operation to create a tenant (§5.11.1), so a move-in can't be recorded through the API. |
+| O5 Lease ledgers / transactions (critical, 3) | 0.5 | 0.5 | 1.0 | **0.5** | S-20: the ledger "contains the charges, payments, and credits," but only charges can be posted (POST /charges). Payments and credits can't be written and nothing can be voided (§5.11.1). Run 3 counted payments only under O10, but credits have no other row and the ledger object itself is only partly writable. |
+| L1 Change lease status through move-out (critical, 3) | 0.5 | 0.5 | 1.0 | **0.5** | S-20: tenant `MoveOutOn` "dictates whether the 'notice' or 'past' option is displayed in the status field," and lease `EndOn` can be set. The lease `Status` and `RenewalStatus` fields are not writable and no move-out operation is documented, so the evidence shows a date that drives a displayed status, not a full lease-status transition. |
+| C1.1 Object coverage | 71.74% | 71.74% | 78.26% | **71.74%** | Follows from O4 and O5 |
+| C1.3 Lifecycle coverage | 14.29% | 14.29% | 25.00% | **14.29%** | Follows from L1 |
+| Gate 2 (admitted reading) | C | C | B | **C** | Capability coverage 59.42% resolved (Run 3: 65.94%) |
+| Binding gate (admitted reading) | both | both | gate 1 | **both** | Follows from gate 2 |
+
+**Unresolved disagreements and their score effect.**
+- The admissibility ruling is resolved above but carries the whole outcome, so its effect is stated plainly. **If PLM instead rules that tester sign-in material obtained mid-session counts as Discovered (supplied), or reruns with S-20 to S-22 attached to the launch prompt, the result is 77 / C+**, the same in all three runs. Not published here.
+- The three item disagreements (O4, O5, L1) have **no score effect.** Even at Run 3's values, gate 1 (C5.2 = no) holds the letter at C, the placement share is unchanged, and the score stays 75 before the MCP step and 77 after it.
+
+**Procedural notes no mark depends on.**
+- Two unauthenticated GETs (D-11, D-12) were sent during discovery under Core rule 1 step 1. The Verification section says never to call endpoints without the supplied credential. Both were read-only, and no run relied on them alone.
+- The single question the session asked was for approval to read the secret store holding the credential. All three runs accepted this as the one question Core rule 9 allows for a missing credential.
 
 ## API eligibility
-- Qualifying API: **yes**
-- API operator: AppFolio, Inc. [source 1: base URL https://api.appfolio.com/api/v0/{endpoint}; server: appfolio]
-- Access or credential issuer: AppFolio, under customer plan entitlement (Plus read-only / Max read-write); credentials generated self-serve per customer database (Admin → Developer ID; Generate a Client Secret); per-endpoint and per-field access is agreed with AppFolio ("If the example response contains fields that AppFolio has not previously agreed to send to you, they will be omitted") [sources 1, 3, 5, 13]
-- Eligibility basis: authenticated first-party reference documenting 162 operations plus a working production credential [1, 12]
-
-## Context
-- Software category: Accounting/PMS platform. **PM-specialized.**
-- What the API is for: reading and (selectively) writing a customer's AppFolio Property Manager database — the full PM object graph (properties, units, leases, tenants, owners, vendors, ledgers, GL, bank accounts, work orders, applications, leasing pipeline, inspections, inventories, purchase orders, community associations) — with signed webhooks over 20 topics. Two first-party interfaces share the same credential: the **Database API** (v0, record-level CRUD) and the **Reports API** (v2, 163 read-only report datasets incl. trust-account and 1099 reports, with saved-report execution). [1, 14]
+- Qualifying API: **yes**. AppFolio publicly lists API objects and operations (S-02, Documented) and sells API access by plan (S-06, Documented), and the operator's own credential authenticated and read properties, units and work orders at `https://api.appfolio.com/api/v0` (L-01 to L-07, Live-tested).
+- Interface label: none (an API exists, so "MCP only" does not apply)
+- API operator: AppFolio, Inc. [S-02; S-06; L-02 `server: appfolio`]
+- Access or credential issuer: AppFolio, through its OAuth token endpoint `https://api.appfolio.com/oauth/token` [L-01]
 
 ## Provider and property-management fit
-- What this product is: cloud property-management platform; the API exposes the customer's own database. [1]
-- Bank status: not a bank (payment processing is a product service; no bank claim in reviewed materials). [8]
-- Bank service provider: not determined from reviewed materials (N-A to score).
-- What the customer receives: software + a per-database API entitlement gated by plan tier. [5]
-- Documented PM-specific workflows: work orders (create/update incl. WorkOrderStatus), bills & charges (create/bulk/async), rental-application decisioning (status enum approved/denied/canceled/…), lease term updates (EndOn/IsMtm/RenewedOn), showings, leads, inspections, unit pricing matrices, marketing photos. [1]
-- Trust or fiduciary workflow support: **documented, read-only** — the Reports API exposes Trust Account Balance, Trust Account Detail, Security Deposit Funds Detail, and Deposit Register reports; no API surface manages trust accounts, initiates payments, or performs reconciliation. [14, 1, 12]
-- Operational role and dependencies: system of record; operator supplies own webhook receiver/middleware; some enablement (webhooks, endpoint/field entitlements, batching) requires an AppFolio representative. [1]
+- What this product is: property-management software combining accounting, leasing, maintenance and resident tools for residential and commercial property managers [S-01 "[AppFolio Performance Platform]", Documented]
+- Bank status: N-A (a software vendor; the packet holds no first-party evidence about any bank or regulated provider, and none is inferred from product names)
+- Who provides any bank account or regulated banking service: unclear (not evidenced in the packet)
+- What the customer actually receives: a subscription to AppFolio Property Manager, with "AppFolio API (read only)" on the Plus plan and "AppFolio API (read/write)" on the Max plan; Core lists no API [S-06, Documented]
+- Property-management fit: **PM-specialized** [S-01, Documented]
+- Documented PM-specific workflows: tenant ledgers, charges and recurring charges; owners and owner groups; work orders and vendors; leasing (leads, showings, rental applications); community associations [S-02, Documented; S-20 navigation, Discovered (supplied)]
+- Trust or fiduciary workflow support: **limited.** Bank accounts, the general ledger, owner `HoldPayments` and owner-group `ReserveFunds` are exposed. The reference shows no security-deposit, bank-reconciliation or owner-distribution/statement endpoint [S-20 §5.11.1–5.11.2, Discovered (supplied)].
+- Operational role and dependencies: AppFolio is the operator's system of record and trust-accounting tool. The API lets outside tools read it and push a subset of writes; payments, voids, deposits, reconciliation and archiving stay in the AppFolio app.
 
-## Coverage classification (fixed before inspection — default Accounting/PMS; unchanged)
-As recorded in packet v0.1 (see table in prior section of packet history). Weights: critical=3, important=2, optional=1.
+## Coverage classification and map
+- Checklist: the published Accounting/PMS list, used as written; no deviation (packet §2)
+- Size, re-added with code: **32 items, total weight 69.** Objects 22 items, weight 46 (critical 21, important 20, optional 5). Workflows 3 items, weight 9. Lifecycle actions 7 items, weight 14. This matches the packet's stated totals.
+- One missing critical item = 3 / 69 = **4.35%** of capability coverage
 
-## Category 1: Functional Coverage and Usefulness: 5.6/15 (reconciled)
-- C1.1 Object coverage: **partial** (reconciled; run 1 scored yes) — weighted coverage ≈ **84–87%** depending on two contestable half-points, straddling the 85% yes-line; no critical object absent. All 7 critical objects live-read (200s), but leases score 0.5 as an object (3-field PATCH, no create — both independent graders held this and it is the better reading of "operations its role requires"); payments 0.5 (read-only via payables/reports); reconciliation 0–0.5 (no reconciliation resource; trust/deposit reports arguably count read-only); communications 0.0; custom fields 0.5. Resolved to partial: two of three graders, and the mark should not hinge on a contestable half-point. [1, 12, 14]
-- C1.2 Core operational actions: **partial** *(documentation-graded)* — weighted 14/19 = **73.7%**. Read core records 1.0 (live); post ledger charges & payments 0.5 (POST /charges + /journal_entries documented; tenant payments/receipts cannot be posted); create/update leases 0.5 (PATCH /leases/{id} — EndOn, IsMtm, RenewedOn — but no lease create); owners 1.0, bills 1.0 (incl. bulk/async), applicants 1.0, work orders 1.0 (POST + PATCH incl. WorkOrderStatus per 8/28/2026 changelog); payments 0.0. [1, 2]
-- C1.3 Delete or lifecycle actions: **no** *(documentation-graded)* — weighted 4/10 = **40%**, and move-out (critical) is absent from the API (no MoveOut on tenant PATCH; no occupancy end operation). Present: work-order status transitions 1.0, application decisioning 1.0 (approved/denied/canceled/in_review/…); absent: void/reverse of ledger transactions, archive. DELETEs exist only for inspections, inventories, photos, WO attachments. [1]
-- C1.4 Change notification: **partial** (reconciled; run 1 scored yes) — 20 signed webhook topics with create/update/destroy events; the mark turns on the denominator: over objects *present*, push coverage is 89.7% (only bank accounts lack a topic) → yes; over the full predetermined critical+important set (counting absent payments/reconciliation as undetectable) it is 78.8% → partial. Two of three graders used the full-set denominator; published mark is partial with the definitional disagreement disclosed below. Mandatory-filter incremental polling (live-verified), self-serve "Send Test Event", opt-in batching. [1, 12]
-Score math (reconciled): earned 1.5 of 4 → 0.375 × 15 = **5.625 → 5.6/15**; verification coverage 4/4 = 100%.
-What this means for you: you can read everything and get notified about nearly everything, and you can run maintenance, billing, and application-decision automations — but the leasing money-cycle (lease creation, move-out, payment posting, voids, reconciliation) stays in the AppFolio UI.
+Scores below are the resolved marks with S-20 to S-22 admitted (the "admitted" column). The "gated" column shows which rows can be verified without them; U = unverified: could not access.
 
-## Category 2: API Design, Reliability, and Operability: 7.9/10 (reconciled)
-- C2.1 Modern conventions: **yes** — resource-oriented JSON REST, standard verbs incl. DELETE, worked samples. [1, 12]
-- C2.2 Consistent typing: **yes** — reference schemas are typed (`string <uuid>`, `string <decimal>`, `boolean`, enums; money documented as decimal-string by design; ISO 8601 mandated) and live reads matched them. [1, 12]
-- C2.3 Structured errors: **partial** — documented status table incl. custom codes (533 Data Unavailable, 701 Invalid Credential) and structured `{code, message}` bodies (live-confirmed, actionable); limitation: `code` mirrors the HTTP status rather than identifying the specific error cause (message parsing required), and the 404 shape differs (`{status, error}`). [1, 12]
-- C2.4 Duplicate prevention: **yes** *(documentation-graded; live retry in write plan)* — full `Idempotency-Key` support on POST: SHA-256 body fingerprint, `Idempotent-Replayed: true` replay header, same-key/different-body → 422, in-flight → 409 + Retry-After, 24 h TTL, machine-readable error codes. [1 §Idempotency]
-- C2.5 Graceful handling under load: **yes** — documented 429 with `Retry-After` header and exact semantics (8 req/s, 256/min, 4096/hr; per-limit Retry-After values; stricter 5-per-15 s on /gl_details and /jobs); exponential backoff guidance for 503. [1 §Rate Limits, §Best Practices]
-- C2.6 Pagination: **partial** — documented `page[number]/page[size]` (default 1000) + `next_page_path` on every list endpoint, live-traversed; limitation: no stable-ordering guarantee documented and no total-count signal. [1, 12]
-- C2.7 Bulk or incremental export: **yes** — mandatory `LastUpdatedAtFrom` incremental pattern documented as the sync method (1970-01-01 initial import + watermarks), live-verified; plus bulk and async-bulk write endpoints and a /jobs status endpoint. [1, 12]
-- C2.8 Webhook security and delivery reliability: **partial** *(documentation-graded)* — JWS PS256 detached signatures with public JWKS (documented + live key set) and duplicate-delivery guidance via `event_id`/`batch_id`; limitation: no documented retry policy (webhook logs record attempts and response codes, but no redelivery contract). [1, 9, 10]
-- C2.9 Concurrency and conflict control: **yes** — documented 409 ("conflicts with the current state of the resource — resolve and retry"), documented simultaneous-PATCH behavior (second write fails; stagger/queue guidance), documented concurrency/rate behavior. No ETag/version fields, but the check accepts documented conflict semantics + concurrency behavior. [1 §Error Codes, §Troubleshooting]
-- C2.10 Versioning and backward compatibility: **partial** (reconciled; run 1 scored yes, both independent graders partial) — explicit path versioning (`/api/v0`, Reports `/v2`) and deprecation notices exist, but the check's yes requires a compatibility policy *defining breaking vs non-breaking changes* and deprecation *windows* — neither is documented ("removed entirely when a new API version is released", no timelines). [1 §Best Practices, 2, 14]
-- C2.11 Request traceability: **partial** — unique `x-request-id` on every live response and demonstrably usable with AppFolio support (2026-06 ticket); limitation: the identifier is not documented in the reference. [12, 13]
-- C2.12 Status transparency: **yes** — public status page, per-component 90-day uptime + incident history incl. "AppFolio Database APIs". [8]
-Score math (reconciled): earned 9.5 of 12 → 0.7917 × 10 = **7.917 → 7.9/10**; verification coverage 12/12 = 100%. (C2.9 stays yes on the 2-of-3 majority and the mechanical reading of the check; run 3's stricter partial is disclosed below.)
-What this means for you: this is a well-engineered, predictable API — typed schemas, real idempotency, exact rate-limit semantics, signed webhooks — with only minor gaps (no domain error codes, no ordering guarantee, undocumented request-id, no webhook retry contract).
+| Item | Kind | Class | Wt | State (admitted) | Admitted | Gated | Basis |
+|---|---|---|---|---|---|---|---|
+| O1 Properties | object | critical | 3 | present | 1.0 | U | GET, POST bulk, PATCH [S-20]; live read L-02 |
+| O2 Units | object | critical | 3 | present | 1.0 | 1.0 | "Get and update units" [S-02]; POST/PATCH bulk, PATCH [S-20]; L-07 |
+| O3 Leases | object | critical | 3 | partial | 0.5 | U | GET; PATCH limited to EndOn, IsMtm, RenewedOn; no create; Status not writable [S-20] |
+| O4 Tenants | object | critical | 3 | partial | 0.5 | U | GET, bulk PATCH, notes; no create [S-20] |
+| O5 Lease ledgers / transactions | object | critical | 3 | partial | 0.5 | U | Ledger read; charges postable; payments and credits not [S-20] |
+| O6 General ledger | object | critical | 3 | present | 1.0 | U | gl_details, gl_accounts, journal entries GET/POST/PATCH/bulk [S-20] |
+| O7 Bank accounts | object | critical | 3 | present | 1.0 | 1.0 | "Returns all bank accounts" [S-02]; POST bulk [S-20] |
+| O8 Owners | object | important | 2 | present | 1.0 | 1.0 | "Get, create, and update owners" [S-02, S-20] |
+| O9 Bills | object | important | 2 | present | 1.0 | 1.0 | Get, create, bulk create, update [S-02, S-20] |
+| O10 Payments | object | important | 2 | read-only | 0.5 | U | Inside ledger data and GET /payables; no tenant payment write [S-20] |
+| O11 Applicants | object | important | 2 | present | 1.0 | U | rental_applications GET/PATCH; leads GET/POST/PATCH [S-20] |
+| O12 Work orders / tasks | object | important | 2 | present | 1.0 | 1.0 | "Get, create or update work orders" [S-02]; L-06 |
+| O13 Reconciliation | object | important | 2 | absent | 0.0 | U | No endpoint [S-20 §5.11.1] |
+| O14 Vendors | object | important | 2 | present | 1.0 | 1.0 | "Get, create or update vendors" [S-02, S-20] |
+| O15 Recurring charges | object | important | 2 | present | 1.0 | 1.0 | Get, create, update [S-02, S-20] |
+| O16 Security deposits | object | important | 2 | absent | 0.0 | U | Only `Deposit` amount attributes [S-20 §5.11.1] |
+| O17 Owner distributions or statements | object | important | 2 | absent | 0.0 | U | Only owner-group distribution settings [S-20] |
+| O18 Files | object | optional | 1 | present | 1.0 | U | Attachments, folders [S-20] |
+| O19 Communications | object | optional | 1 | absent | 0.0 | U | Internal notes only [S-20] |
+| O20 Custom fields | object | optional | 1 | present | 1.0 | U | GET /custom_fields; writable CustomFields [S-20] |
+| O21 Associations | object | optional | 1 | partial | 0.5 | U | Read-only except violations [S-20] |
+| O22 Inventory | object | optional | 1 | present | 1.0 | U | Inventories and locations GET/POST/PATCH/DELETE [S-20] |
+| W1 Read core records | workflow (read-only) | critical | 3 | present | 1.0 | 1.0 | L-02 to L-07 |
+| W2 Post ledger charges and payments | workflow | critical | 3 | partial | 0.5 | U | Charges yes, payments no [S-20] |
+| W3 Create and update leases | workflow | critical | 3 | partial | 0.5 | U | No create; narrow update [S-20] |
+| L1 Change lease status through move-out | lifecycle | critical | 3 | partial | 0.5 | U | Tenant `MoveOutOn` drives displayed status; lease status not writable [S-20] |
+| L2 Void/reverse a lease-ledger transaction | lifecycle | important | 2 | absent | 0.0 | U | No void; journal-entry reversal is GL only [S-20] |
+| L3 Record a returned or refunded payment | lifecycle | important | 2 | absent | 0.0 | U | None [S-20 §5.11.1] |
+| L4 Void a bill | lifecycle | important | 2 | absent | 0.0 | U | No void or status field [S-20] |
+| L5 Finalize or undo a bank reconciliation | lifecycle | important | 2 | absent | 0.0 | U | None [S-20] |
+| L6 Deactivate or archive a property, unit, tenant or owner | lifecycle | important | 2 | absent | 0.0 | U | `HiddenAt` read-only [S-20] |
+| L7 Delete or archive optional records | lifecycle | optional | 1 | partial | 0.5 | U | Photos and work-order attachments deletable; notes not [S-20] |
 
-## Category 3: Access Control and Safe Automation: 1.9/5 (reconciled)
-- C3.1 Read-only credentials: **no** — read-only exists only as a plan tier (Plus), not as an issuable credential type; the credential UI offers no read-only option. [3, 5]
-- C3.2 Scoped credentials: **partial** — per-endpoint and per-field scoping demonstrably exists but is administered by AppFolio agreement, not operator-configurable (live 403→grant history; "fields AppFolio has not previously agreed to send… omitted"). [1, 13]
-- C3.3 Multiple keys: **no** — one credential pair per customer database; the credential UI shows a single pair with no option to create more ("You'll need separate credentials for each customer database" — separation is per-database, not per-integration). [1, 3]
-- C3.4 Rotation and revocation: **yes** — self-serve "Regenerate Client Secret" in the Developer Space dashboard (product-interface observation; secret age displayed). [3]
-- C3.5 Test and production isolation: **N-A** (reconciled; run 1 scored no, both independent graders N-A per the check's own instruction "mark N-A when no sandbox or separate test environment exists" — none exists for operators; the partner-only sandbox is not part of the operator offering). The practical consequence — operators test against production with the sole all-powerful credential — is captured in C3.1–C3.3. [3, 6]
-Score math (reconciled): earned 1.5 of 4 applicable → 0.375 × 5 = **1.875 → 1.9/5**; verification coverage 4/4 applicable = 100%.
-What this means for you: one all-or-nothing production key per database. You can rotate it yourself, but you cannot mint a read-only key for a reporting tool, a scoped key for an AI agent, or a second key you can revoke independently — and there is no sandbox for you to test in.
+(The gated column follows Run 3's strict table. Run 3 credited O5 at 1.0 from S-02 alone. On the resolved reading O5's partial mark depends on S-20, so O5 would also be unverified, raising unverified weight from 68.1% to 72.5%. Either way it is far above the 30% limit.)
 
-## Category 4: Documentation and AI-Agent Readiness: 1.3/5 (reconciled)
-- C4.1 Complete self-serve reference: **partial** — the reference is complete and example-rich (162 operations, typed schemas, worked requests/responses, guides for auth/errors/webhooks/idempotency), but it is login-gated to customers/partners, not publicly accessible. [1]
-- C4.2 Machine-consumable path: **no** — no published OpenAPI/Swagger spec (none served to the docs SPA, none downloadable, none public), no official SDKs, no MCP server. [1, amendment log]
-- C4.3 AI-readable documentation: **no** — no API-focused llms.txt/Markdown corpus; the reference is a client-rendered SPA that returns an empty shell to non-browser retrieval. [10, 11]
-- C4.4 Kept current: **partial** (reconciled; run 1 scored yes, both independent graders partial — and they are right) — the changelog is rich (104 dated entries, monthly cadence through 8/28/2026, deprecation/breaking annotations), but this run *demonstrated* a silent breaking change: the removal of the owner_contributions/owner_distributions endpoints (live 404s) appears nowhere in it. A currency signal with a proven gap on a breaking removal is "incomplete or otherwise unreliable" → partial. [2, 12]
-Score math (reconciled): earned 1.0 of 4 → 0.25 × 5 = **1.25 → 1.3/5**; verification coverage 4/4 = 100%.
-What this means for you: a human developer with your login has excellent docs; your AI coding tools do not — no spec to generate a client from, no SDK, and nothing they can retrieve without a browser session.
+## Provisional per-category findings (not a published score)
 
-## Category 5: Accessibility and Cost: 7.5/15 (reconciled)
-- C5.1 Self-serve API key: **partial** — once entitled, credential generation and rotation are self-serve in-product (documented steps + observed UI); but usable access is not: per-endpoint/per-field entitlements require AppFolio agreement (proven by this account's /leases support-ticket history), and webhooks/batching require contacting a representative. [1, 3, 13]
-- C5.3 Not commercially gated: **partial** (reconciled; run 1 scored no, both independent graders partial) — the check's partial bucket ("some meaningful capabilities are tier-gated") fits the evidence more precisely than its no bucket ("the API requires a premium plan"): a read-only API is available at the mid tier (Plus), while all writes require the top-tier Max plan and Core has no API. [5]
-Score math (reconciled): earned 1.0 of 2 → 0.50 × 15 = **7.5/15**; verification coverage 2/2 = 100%.
-What this means for you: the API is a premium-plan feature, and even then AppFolio decides endpoint-by-endpoint (and field-by-field) what your key can see.
+Marks are the resolved marks with S-20 to S-22 admitted, so the full picture is on record. The verification-coverage line for each group is given under the gated (as-written) reading, which is the one that decides publication.
 
-## Total (reconciled across three runs)
-- Raw: 5.625 + 7.917 + 1.875 + 1.25 + 7.5 = **24.17 / 50**
-- Normalized before rounding: 48.33 / 100
-- Published numeric score: **48 / 100**
-- Letter grade: **F**
-- Evidence tier: **Baseline verified** (write checks C1.2, C1.3, C2.4, C2.8 documentation-graded; upgrade path: approved controlled-live write plan)
-- Overall verification coverage: 26/26 applicable = 100% (C3.5 N-A; gate passed: no category Unable to verify; ≥ 80%)
-- Partial-result flag: yes — write-path battery pending operator authorization; executing it would firm up (not likely change) C1.2/C1.3 and could confirm C2.4 idempotency live
+### Category 1: Functional Coverage and Usefulness (gate 2)
+- C1.1 Object coverage: **71.74%** (33 / 46) [S-02 Documented; S-20 Discovered (supplied); L-02 to L-07 Live-tested]
+- C1.2 Write coverage: **50.0%** (3 / 6; W2 0.5, W3 0.5) [S-20 Create Charges, Update Lease]
+- C1.3 Lifecycle coverage: **14.29%** (2 / 14) [S-20 §5.11.1–5.11.2]
+- C1.4 Change notification: **partial.** Webhook topics cover properties, units, leases, tenants, charges, GL details, journal entries, owners, bills, rental applications, leads, work orders, vendors and recurring charges. There are none for tenant payments, bank accounts, deposits, reconciliation or distributions. Weighted push coverage of critical and important objects is 28.5 / 41 = 69.5%, inside the 0.50–0.84 band. Webhooks "can be enabled by reaching out to an AppFolio representative." `LastUpdatedAtFrom` polling was confirmed live (L-06 to L-08) [S-20 Webhook Topics].
+- Gate 2 (admitted): capability coverage 41 / 69 = **59.42%**; write coverage 50%; C1.4 partial; no critical item at 0 → allows **C**
+- Gate 2 (gated): unverified checklist weight 68.1% > 30% → **Unable to verify**. Group verification coverage 1/4 = 25% → **Unable to verify**.
 
-## Three-run reconciliation (methodology step 12)
-Three grading runs: run 1 (evidence-collecting evaluator) 50/100; runs 2 and 3 (independent graders over the frozen packet v2.1, blind to run 1's marks, one neutral and one instructed to take the strictest defensible readings) 45/100 and 48/100. **21 of 27 checks unanimous.** Check-level resolution of the six splits:
-- **C1.1** (R1 yes; R2/R3 partial) → **partial.** The independent graders' 0.5 for the leases *object* (3-field PATCH, no create) is the better reading of "operations its role requires"; the remaining spread (82.9–86.8%) straddles the 85% line on contestable half-points (reconciliation-via-reports, communications-as-notes). A mark should not hinge on those.
-- **C1.2** (R1/R3 partial; R2 no) → **partial.** R2 read "critical write workflow absent" to cover lease-create alone; but the fixed workflow is "create AND update leases," and update exists — partially present is not absent. 2-of-3 agree. Noted for reproducibility: the three runs constructed the mutable-item set differently (weighted coverages 59.1–73.7%) yet all land in the partial band except via R2's absent-clause reading.
-- **C1.4** (R1 yes; R2/R3 partial) → **partial**, disagreement disclosed. Pure definition question: whether absent objects (payments, reconciliation) count in the push-coverage denominator (78.8% → partial) or are excluded as N-A within the sub-map since their absence is already penalized in C1.1/C1.2 (89.7% → yes). Unresolvable from evidence; majority published; score effect if yes: +1.9 raw (+3.7 normalized).
-- **C2.10** (R1 yes; R2/R3 partial) → **partial.** The yes-conjunction requires breaking-vs-non-breaking definitions and deprecation windows; neither is documented. Run 1 conceded.
-- **C3.5** (R1 no; R2/R3 N-A) → **N-A** per the check's own instruction when no test environment exists for the evaluated access. Score effect vs no: +0.4 raw.
-- **C4.4** (R1 yes; R2/R3 partial) → **partial.** Both independent graders correctly weighed the demonstrated silent breaking change (owner_contributions/owner_distributions removed with no changelog entry) against the otherwise-strong changelog. Run 1 conceded.
-- **C5.3** (R1 no; R2/R3 partial) → **partial.** "Some meaningful capabilities are tier-gated" fits the evidence (read-only API at mid-tier Plus; writes top-tier only) more precisely than "requires a premium plan." Run 1 conceded. Largest single mover (+3.75 raw vs run 1's mark).
-- **Remaining minority readings (disclosed, not adopted):** R3's C2.9 partial (no ETags; −0.4 raw if adopted); R3's C1.1 payments 0.0 (−0.3 raw within an already-partial check).
-- **Robustness:** across every defensible resolution of the disclosed ambiguities the published score stays in the 45–56 band — the letter grade is **F under all of them**.
+### Category 2: API Design, Reliability, and Operability (placement)
+| Check | Mark | Basis |
+|---|---|---|
+| C2.1 Modern conventions | yes | RESTful JSON with GET/POST/PATCH/PUT/DELETE [S-20 API Overview]; resource reads live (L-02) |
+| C2.2 Consistent typing | partial | Most money is `string <decimal>`, but `Tenants.CurrentRent` is documented `number <float>`: float money on a core field caps this at partial. `Deposit` type varies by endpoint; `NsfFee` and Units `Deposit`/`ApplicationFee` are documented as numbers but returned as strings (L-02, L-07) [S-20] |
+| C2.3 Structured errors | partial | JSON `{"code": <int>, "message"}`, but `code` only repeats the HTTP status; some endpoints use `{"errors":[{}]}`; the wrong-token 401 is plain text (L-12) [S-20 Error Codes; L-09 to L-14b] |
+| C2.4 Duplicate prevention | yes | `Idempotency-Key` on POST/PATCH/PUT, replay with `Idempotent-Replayed: true`, 409/422 on conflicts, 24-hour TTL [S-20 Idempotency; S-21 7/1 and 10/12/2026] |
+| C2.5 Graceful handling under load | partial | 429 with `Retry-After` and numeric limits are documented, but no rate-limit header or 429 was observed (evidence parity cap) [S-20 Rate Limits; §7 step 5] |
+| C2.6 Pagination | partial | `next_page_path` traversal worked live with no overlap, but there's no ordering guarantee, no total count, page-size defaults vary, and Tenant Ledgers' `next_page_path` is "Always null" [S-20; L-02 to L-05] |
+| C2.7 Bulk or incremental export | yes | Documented full-then-incremental sync via `LastUpdatedAtFrom` plus paging, honored live [S-20 Filtering and Pagination; L-05 to L-08] |
+| C2.8 Webhook security and delivery | partial | JWS detached signatures (PS256, public JWKS) and duplicate guidance via `event_id`/`batch_id`, but no retry policy documented (A-1) [S-20; S-12] |
+| C2.9 Concurrency control | no | No ETag, If-Match or version token; simultaneous-PATCH failure and 533 locks don't reject stale writes [S-20 Troubleshooting, Outages] |
+| C2.10 Versioning | partial | `/api/v0` path version, but no breaking-change definition, no minimum notice period (immediate and two-month deprecations in S-21), no Deprecation/Sunset headers, and terms reserve the right "to modify the Services … from time to time" [S-20; S-21; S-14 Documented] |
+| C2.11 Request traceability | partial | `x-request-id` on every API response including errors (L-02 to L-13), but undocumented and absent from the token response (L-01) |
+| C2.12 Status transparency | yes | Public status page with an "AppFolio Database APIs" component, monthly uptime and dated incident history [S-11 Documented] |
+
+Admitted: **7.5 of 12.** Gated verification coverage 4/12 = 33.3% → **Unable to verify**.
+
+### Category 3: Access Control and Safe Automation (placement)
+| Check | Mark | Basis |
+|---|---|---|
+| C3.1 Read-only credentials | yes | "Specify which endpoints and attributes this credential will have access to" [S-20 OAuth]; Plus-plan API is read-only [S-06] |
+| C3.2 Scoped credentials | yes | "Scoped granular access per credential, restricting the endpoints and attributes," per-database, assignable to a user [S-20; S-22] |
+| C3.3 Multiple keys | yes | "Ability to generate multiple credentials"; two OAuth credentials listed [S-20; S-22] |
+| C3.4 Rotation and revocation | yes | Self-serve [Regenerate Secret] buttons; a credential shown as DELETED [S-22] |
+| C3.5 Test environment | no | The sandbox is for approved software partners only [S-03 Documented]; 0 matches for sandbox or test environment in the reference |
+| C3.6 Delegated access | partial | The official MCP server signs in by OAuth authorization code with PKCE [S-10 Documented], but the only data scope is a broad `af.property:any`, grant revocation isn't documented (G-01 gated), and the Database API itself offers only client credentials |
+
+Admitted: **4.5 of 6.** Gated verification coverage 1/6 = 16.7% → **Unable to verify**.
+
+### Category 4: Documentation and AI-Agent Readiness (placement; Documented sources only)
+| Check | Mark | Basis |
+|---|---|---|
+| C4.1 Complete self-serve reference | no | The only public API material is S-02 (object names and one-line descriptions, no endpoints, auth or examples); the full reference is login-only |
+| C4.2 Machine-consumable path | partial | No OpenAPI at any standard location, no official SDK (D-10; third-party npm packages only). AppFolio's own hosted MCP server is announced with "Read & Write capabilities" for Plus and Max [S-08, S-10], but its tool list can't be read (G-02) |
+| C4.3 AI-readable documentation | no | `llms.txt` is a product/marketing index with no API content [S-01]; no `llms-full.txt` or Markdown corpus |
+| C4.4 Kept current | no | The only API changelog is login-only; no public changelog or release notes (all 404) |
+
+- AI agent path: official MCP (read-write on Plus and Max, read-only on Core, per S-08), hosted at `https://mcp.appfolio.com/mcp` behind an OAuth sign-in; no OpenAPI specification; no official SDK. MCP standard version checked: not determinable (G-02) [S-07, S-08, S-10 Documented]
+
+**0.5 of 4** under either reading. Verification coverage 4/4 = 100%.
+
+### Category 5: Accessibility and Cost (gate 1)
+- C5.1 Self-serve API key: **yes** with S-20 to S-22 admitted ("Select New API Credential to generate your OAuth Credential"; S-21 11/12/2026 "All customers now have access"; S-22 self-serve form). **Unverified** when gated, because credential creation is documented only in those sources.
+- C5.2 Not commercially gated: **no.** Core lists no API; Plus has "AppFolio API (read only)"; read/write is only on the top Max plan [S-06 Documented].
+- Gate 1 (admitted): allows **C**. Gate 1 (gated): **unverified** → grade withheld. Gated verification coverage 1/2 = 50% → **Unable to verify**.
+
+### Calculation (code: `scratchpad/final/score.py`)
+```
+items 32, total weight 69; objects 22/46; workflows 3/9; lifecycle 7/14
+one missing critical item = 3/69 = 4.3478%
+Run 1:         capability 41.0/69 = 59.4203% | C1.1 71.7391% | C1.2 50.0% | C1.3 14.2857%
+Run 2:         capability 41.0/69 = 59.4203% | C1.1 71.7391% | C1.2 50.0% | C1.3 14.2857%
+Run 3 (admit): capability 45.5/69 = 65.9420% | C1.1 78.2609% | C1.2 50.0% | C1.3 25.0000%
+RESOLVED:      capability 41.0/69 = 59.4203% | C1.1 71.7391% | C1.2 50.0% | C1.3 14.2857%
+critical items scored 0 (resolved): none
+C1.4 push coverage 28.5/41 = 69.5122%
+Cat2 7.5/12, Cat3 4.5/6, Cat4 0.5/4; share 12.5/22 = 0.568182
+score = 70 + round(9 x 0.568182) = 70 + round(5.1136) = 75  -> MCP step C -> C+ = 77   [not published]
+gated: C1 1/4 = 25.0%, C2 4/12 = 33.3%, C3 1/6 = 16.7%, C4 4/4 = 100%, C5 1/2 = 50.0%
+gated overall 11/28 = 39.3%; unverified checklist weight 47/69 = 68.1% (72.5% with O5 unverified)
+```
+
+## What would resolve it
+- **Rerun the grading with the login-only pages attached to the launch prompt.** Export or screenshot the Database API reference (S-20), the changelog (S-21) and the credential pages (S-22) and attach them when the evidence session starts, as Core rule 4 describes. The content is AppFolio's own documentation and already in hand, so a rerun should reproduce the resolved marks above, which give **77 / C+**.
+- Or PLM can decide, in the next methodology version, that tester sign-in material obtained mid-session counts as Discovered (supplied). That would need to apply to every vendor, not just AppFolio (Step 14).
+- Optional, to firm up C3.6 and C4.2: attach the "Connecting Claude to AppFolio Realm-X" help article (G-01) and the MCP server's tool list and protocol version (G-02).
+
+## Good for / Not built for
+- Good for: syncing properties, units, tenants, leases, ledgers, the GL, owners, vendors and work orders into your own reports or warehouse; posting charges, recurring charges, bills and journal entries; creating and updating work orders, leads, showings, owners and vendors; giving each tool its own narrowly scoped key.
+- Not built for: recording tenant payments, creating leases or tenants, voiding or reversing transactions or bills, handling security deposits, reconciling bank accounts, producing owner distributions or statements, archiving records, or testing against a sandbox.
 
 ## Bottom line for a property manager
-AppFolio's Database API is a well-engineered read-and-notify platform with a genuinely strong operational core: every object your business runs on is readable with typed schemas, incremental sync is the documented design, webhooks across 20 topics are cryptographically signed, idempotency keys and exact rate-limit semantics are documented, and a monthly changelog keeps it current. Its score is dragged down by the other half of the question — what an operator is *allowed* to build: the API is locked to premium plans, endpoint and field access is negotiated with AppFolio rather than self-serve, there is one all-powerful production key per database with no read-only or scoped option and no operator sandbox, AI tooling gets no spec, SDK, or retrievable docs, and the leasing money-cycle (lease creation, move-out, payment posting, voids, reconciliation) is absent from the API entirely. The F reflects this rubric's heavy weighting of access, control, and workflow completeness, not engineering quality — on design alone it scores 7.9/10, and the 48/100 was confirmed by three independent grading runs (50, 45, 48) that agreed on 21 of 27 checks and on the letter grade under every resolution. Practical read: if you're on the Max plan, AppFolio is an excellent system of record to sync from and to automate maintenance, billing, and application decisions against — and the Reports API lets you pull trust-account, ledger, and 1099 reports programmatically. It is not a platform you can fully run your business through: managing trust accounts, posting payments, and reconciliation stay in the UI.
+AppFolio has a real, property-management-specific API, and all three graders read it the same way: broad read access, documented incremental sync, safe retries on writes, signed webhooks, and keys you can scope and rotate yourself. Its limits come from cost and coverage. There's no API on the entry-level Core plan, Plus is read-only, and writing data needs the top Max plan. The published documentation shows no way to record tenant payments, create leases, void transactions or bills, reconcile bank accounts, or handle security deposits and owner distributions through the API. All developer documentation sits behind a customer sign-in, with no public OpenAPI file, SDK or test environment. AppFolio is not a bank; it stays your system of record and trust-accounting tool, and the API extends it rather than replacing any accounting workflow. No official grade is published from this session, because the key documentation came in by a mid-session sign-in rather than with the launch prompt. A rerun with those pages attached should land at **77 / C+**.

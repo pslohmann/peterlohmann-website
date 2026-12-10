@@ -1,166 +1,295 @@
-# API Report Card: Property Meld — Property Meld API (Version 2)
+# API Report Card: Property Meld — Property Meld maintenance platform, REST API v2
 
 ## Run metadata
-- Methodology version: 1.1
-- Evaluating model: Claude Fable 5.1 (claude-fable-5-1), Claude Code
-- Date run: 2026-09-01 (evidence accessed 23:30–23:59 UTC)
-- Provisional evidence-packet version or ID: PM-CLEANROOM-B-2026-09-01-prov1 (all sources below except those listed in the amendment log)
-- Final evidence-packet version or ID: PM-CLEANROOM-B-2026-09-01-final2 — frozen copy at `evidence\meld-cleanroom-B-2026-09-01\` (`sha256-manifest.txt`; OpenAPI JSON sha256 `1c6f1140c5e2c87abec8a72f64d81256d5d6399359658a3a38062b02f35bd0bb`, YAML sha256 `55d68ca7ef793797bdaf03afaced854943219a6c7e5fe0389a12d55e3f1ea5e5`). final1 (read-only) was superseded by final2 after the operator authorized controlled live writes in the same session; no documentary source changed between them.
-- Evidence-discovery mode: tool-enabled discovery (fresh session; no prior run material was read or reused)
-- Evidence tier: fully verified — controlled live
-- Live-write method and safety: controlled live — operator authorization recorded in chat (2026-09-01: "yes", then Tier 1 + Tier 2 approved, Tier 3 declined); fixtures = API-created `APITEST-DELETE` property, `APITEST-DELETE-UNIT` unit and `APITEST-DELETE-n` tags; every write stayed inside those fixtures; no meld, chat, invoice, estimate, assignment or notification-bearing call was made; cleanup verified by GET 404 and by list counts (properties 620, units 749, tags 9 — identical to pre-test). Plan: `live\01-controlled-live-write-plan.md`; results: `live\02-controlled-live-write-results.md`.
-- Minimum live-test battery: steps 1–7 complete; step 8 N-A (no webhooks)
-- Live tests performed: authenticate (token endpoint, `/check_token/`, `/ping/`); read and page `/meld/` plus 16 other list endpoints and one meld detail; page-size cap and ordering probes; incremental filters (`updated__gte`, `updated__lte`, `last_updated_gte`, `status`, `created__gte` in ISO and unix-ms); 12 deliberate error probes; header inspection on 419+ responses; two rate-limit bursts (120 requests at 31 req/s, 240 requests at 272 req/s); controlled writes — tag create/rename (PATCH and PUT)/delete, property create/update/deactivate, unit create/update/deactivate; idempotent double-send with both documented header spellings on tags and with `X-Idempotency-Key` on a property
-- Live tests not possible: meld create/assign/complete (Tier 3 declined by the operator because a meld cannot be deleted or canceled via the API and may notify staff); vendor/technician assignment (would notify a real person)
-- Documentation-graded checks (baseline verified): none — but within C1.2 and C1.3 the meld-specific items (create meld, assign, complete, cancel) remain graded from the OpenAPI schema and Permissions guide; property, unit and tag items were observed
+- Methodology version: 1.2
+- Grading model (fixed for this version): Claude Opus 5.5 (`claude-opus-5-5`), high effort
+- Date run: 2026-11-30
+- Provisional evidence-packet version or ID: PMELD-EP-2026-11-30-P1
+- Final evidence-packet version or ID: PMELD-EP-2026-11-30-F1 (frozen 2026-11-30)
+- Evidence-discovery mode: supplied final packet. Three independent grading runs, then reconciliation. There was no new discovery, no sources were added, and no API calls were made.
+- Evidence tier: baseline verified
+- Credential: an account OAuth client-credentials pair the tester labeled "Read Only". It was used for read calls only (packet header; L01).
+- Minimum live-test battery: complete (packet Part 7, steps 1–5). L24 was the one request sent without an Authorization header. All three runs disregarded it and relied on L23 (a deliberately wrong key), which returns the same 401.
+- Live tests performed:
+  - L01 token; L02/L05 check_token; L04 management; L06 ping
+  - L07–L10 meld paging, deep offset and limit cap
+  - L11–L19 updated-since, window, status and ordering filters
+  - L20–L27 deliberate errors
+  - L28–L47 resource reads
+  - L48 OpenAPI retrieval
+- Documentation-graded checks:
+  - Write-path checks: C1.2, C1.3, C2.4 and C2.9. C2.8 is N-A.
+  - C1.4: no events exist, so it was graded from documentation; the polling filter was live-tested.
+  - C2.10, C2.12, C3.1–C3.6, C4.1–C4.4, C5.1–C5.2
+- Checks applicable: 27 of 28. N-A: C2.8 (no webhooks or events). Unverified: none.
 
 ## Final evidence packet manifest
-Developer hub (ReadMe-hosted, public)
-- https://docs.propertymeld.com/ — home; "API Version 1 Deprecation" notice; "If you need Version 2 API credentials, please contact Property Meld Support"
-- https://docs.propertymeld.com/llms.txt — index of guides, 94 reference pages, recipes, changelog
-- https://docs.propertymeld.com/v1.0/llms.txt — v1 (path `/api/v0.0.1/`) index
-- https://docs.propertymeld.com/docs/getting-started.md
-- https://docs.propertymeld.com/docs/making-your-first-api-request.md
-- https://docs.propertymeld.com/docs/openapi-schema.md
-- https://docs.propertymeld.com/docs/idempotent-requests.md
-- https://docs.propertymeld.com/docs/rate-limitingthrottling.md
-- https://docs.propertymeld.com/docs/permissions.md (updatedAt 2026-08-20)
-- https://docs.propertymeld.com/reference/*.md — all 94 reference pages listed in llms.txt (each embeds the operation's OpenAPI definition)
-- https://docs.propertymeld.com/recipes/*.md — 9 recipes (first request, paginate, filter, idempotency key, unit create/update/delete, vendor invites, media upload, deprecated media, custom report)
-- https://docs.propertymeld.com/changelog — 2 entries ("Welcome", created 2021-06-01; "List and Detail Vendor Invite Endpoint", created 2024-04-26)
-- https://api.propertymeld.com/api/v2/schema/ — OpenAPI 3.0.3, public and unauthenticated; YAML by default, JSON via `Accept: application/json` or `?format=json`; 60 paths, 94 operations, 140 schemas; single server `https://api.propertymeld.com/` "Property Meld Production Application"
-
-Vendor site and help center
-- https://propertymeld.com/ — product positioning ("Property Maintenance Software"; Communication, Scheduling, Oversight & Data, MAX Intelligence, TrueCost)
-- https://propertymeld.com/pricing/ — Core $1.60/unit/mo, Ops $2.00/unit/mo; "Miscellaneous — API access for customer-built agent interactions — Ops only"
-- https://propertymeld.com/property-meld-integration-partners/ — accounting and inspection integrations, Partner Nexus
-- https://propertymeld.com/terms-of-use/ — "provided by Property Meld, Inc."; API mentioned in warranty disclaimer
-- https://propertymeld.com/privacy-policy/
-- https://propertymeld.com/sitemap_index.xml and child sitemaps (523 URLs; no developer/API pages beyond integrations and pricing)
-- https://help.propertymeld.com/hc/en-us — categories (Coordinators/Property Managers, Residents, Maintenance Techs, Vendors, Admin/Executives, Accounting, Property Owners/Investors, Nexus, Help and Support)
-- https://help.propertymeld.com/hc/en-us/search?query=… — searches: API (13), webhook (0), API key (48), Nexus API (21), sandbox (0), release notes (239), client credentials (7), API credentials (16), Create API Key (19), Nexus partner API (9), integration credentials (105), developer (2), custom integration (159) — every API-related hit concerns Propertyware/Rentvine/Yardi/Rent Manager PMS integrations, none the Property Meld API
-- https://help.propertymeld.com/hc/en-us/sections/45583077692563-Integrations-Partner-Nexus, …/categories/44512819122067-Admin-Executives
-- https://help.propertymeld.com/hc/en-us/articles/46505599019923-Property-Meld-101-Let-s-Get-Set-Up
-
-Status
-- https://status.propertymeld.com/ — Atlassian Statuspage; 11 components (System, Search, Email and Text Notifications, File Upload and Download, Meld Chat, Propertyware/AppFolio/Buildium/Rent Manager Integration, Workflows, MAX on Call) with per-component uptime percentages (99.98 %, 100.0 %)
-- https://status.propertymeld.com/history, https://status.propertymeld.com/uptime, https://status.propertymeld.com/history.atom — 25 incident entries, latest updated 2026-09-01
-
-Live observations (operator-supplied production credential)
-- `evidence\meld-cleanroom-B-2026-09-01\live\live-log-2026-09-01.jsonl` (all calls, Authorization redacted), `00-live-battery-summary.md`, `list-endpoint-summary.json`, `01-controlled-live-write-plan.md`, `02-controlled-live-write-results.md`, `tier1-tags-notes.txt`, `tier1b-tags-recheck-notes.txt`, `tier2-property-unit-notes.txt`
+- S01 https://propertymeld.com/ [Documented]
+- S02 https://docs.propertymeld.com/ (ReadMe hub, v2.0) [Documented]
+- S03 https://docs.propertymeld.com/llms.txt [Documented]
+- S04 Making your first API request (.md, updatedAt 2026-04-13) [Documented]
+- S05 OpenAPI Schema guide (.md, 2026-04-13) [Documented]
+- S06 Idempotent requests (.md, 2025-09-15) [Documented]
+- S07 Rate Limiting/Throttling (.md, 2026-11-03) [Documented]
+- S08 Permissions (.md, 2026-08-20) [Documented]
+- S09 Managing API Keys (.md, 2026-11-05, with an embedded screenshot of the API Keys page) [Documented]
+- S10–S18 Recipes (2025-09-15) [Documented]
+- S19 Changelog https://docs.propertymeld.com/changelog [Documented]
+- S20 API reference, 94 per-operation .md pages (packet Appendix A–C) [Documented]
+- S21 OpenAPI 3.0.3 at https://api.propertymeld.com/api/v2/schema/ [location Documented (S05); retrieval Live-tested, L48]
+- S22 https://propertymeld.com/pricing/ [Documented]
+- S23 https://propertymeld.com/terms-of-use/ [Documented]
+- S24 https://status.propertymeld.com/ [Documented]
+- S25 Integration Partners page [Documented]
+- S26 Nexus pages [Documented]
+- S27 Who We Help [Documented]
+- S28 Help Center searches [Documented]
+- S29 github.com/Property-Meld [Documented]
+- S30 Verification-pass searches (docs site and corpus) [Documented]
+- L01–L48 live-test log, 2026-11-30 [Live-tested]
+- Standard locations checked (packet Part 4, 2026-11-30):
+  - llms.txt: 404 at the root, 200 on the docs host
+  - llms-full.txt: 404 on both
+  - openapi.json, openapi.yaml, swagger.json: 404 on both
+  - sitemap.xml: root 301 to an index with no developer pages; docs host 404
+  - /changelog: root 404; docs host 200, with one entry from "over 3 years ago"
+  - /release-notes: 404 on both
+  - status.propertymeld.com: 200 (Atlassian Statuspage)
+  - MCP server page: none (/.well-known/mcp.json 404; no MCP Registry listing)
+  - OpenAPI at its documented location: 200 with the credential
+- Documentation-home sequence (packet Part 3), completed before any documentation-dependent mark:
+  1. Vendor pointers: no API link in the header, footer or help center; the API root redirects to login; /.well-known/api-catalog 404; no MCP Registry listing.
+  2. Common hosts: docs.propertymeld.com found.
+  3. Searches: no first-party results beyond the docs; the GitHub org has no SDK or MCP server; npm has nothing.
 
 ## Evidence-amendment log
-Controlled verification pass (one targeted first-party search per no/partial/unverified finding; same procedure for every finding):
-- C1.4, C2.8 — site-restricted search "webhooks / event notifications / callback URL" (propertymeld.com, docs, help): no first-party source found; marks unchanged.
-- C3.5 — site-restricted search "sandbox / test environment / staging": none found; N-A unchanged.
-- C4.2 — search for SDK / client library / MCP: added https://github.com/Property-Meld (14 public repositories: Heroku buildpacks and forks of django/graphene/zeep; no API SDK); mark unchanged.
-- C2.10, C2.11, C2.12 — search "breaking changes / deprecation policy / request id / SLA": added https://propertymeld.com/frequently-asked-questions/, https://propertymeld.com/nexus/, https://propertymeld.com/property-meld-customer-support/ (no API, SLA or uptime content); marks unchanged.
-- C4.4 — extracted entry dates from the changelog HTML (2021-06-01, 2024-04-26); supports partial.
-- C3.1–C3.4, C5.1 — login-gated product interface: added **https://app.propertymeld.com/317/n/317/nexus/api-keys/** ("Nexus API Keys"), read in the operator's own logged-in Chrome session (read-only; nothing clicked, created or revoked; page text saved as `app-ui\nexus-api-keys-page-text-2026-09-01.txt`). Effect: C3.3 unverified → yes; C3.4 unverified → yes; C5.1 provisional partial → yes; C3.1 and C3.2 stay no (no scope, role or read-only control on the key list).
-- C5.1 — added help-center sections Account Settings, User Management, Account Management (no article on API keys); no further change.
-- C1.2, C1.3, C2.3, C2.4 — controlled live writes (same session, after operator authorization): added `02-controlled-live-write-results.md`. Effect: C2.4 yes (documentation-graded) → **partial** (observed: the guide's `X-IdempotencyKey` header is not honored, retry returned 500; the recipe's `X-Idempotency-Key` replays correctly); C2.3 partial confirmed with an additional unhandled 500 on a duplicate tag name; C1.2 and C1.3 marks unchanged, now observation-backed for property/unit/tag operations.
+- A1–A11 (packet Part 8): S30 searches were added during the tester's controlled verification pass for:
+  - C1.4 and C2.8 (webhooks)
+  - C3.5 (sandbox)
+  - Items 3, 16 and 19 (assignment) and item 18 (cancel)
+  - C2.9 (concurrency)
+  - C2.10 and C4.4 (versioning and changelog)
+  - C2.11 and C2.5 (traceability and backoff)
+  - C3.2, C3.4 and C3.6 (OAuth and keys)
+  - C4.2, C4.3 and the MCP step (MCP and SDK)
+- A10 was a web search, which found no first-party pages. A11 checked that the docs navigation was complete (C4.1). Nothing was removed.
+- Nothing was added during the three grading runs or the reconciliation.
+
+## Grading runs
+- Evidence session (tester: discovery, verification, live battery, packet frozen): 2026-11-30
+- Runs 1–3 (PLM; this prompt and the frozen packet only; no vendor-specific guidance): all 2026-11-30, run at the same time as three separate, independent subagents. Each got only methodology v1.2 and packet PMELD-EP-2026-11-30-F1, was told which run it was, and graded once.
+- Run results: Run 1 **86 (B)** · Run 2 **86 (B)** · Run 3 **86 (B)**. The letter, score, binding gate (gate 2) and placement share (13.5/21) were the same in all three.
+- Check-level agreement: **24 of 27 applicable checks unanimous**. The three that differ are the computed percentages C1.1–C1.3, which move only because of the checklist-item differences below. C1.4 and all 24 marks in Categories 2–5 were identical, and every run marked C2.8 N-A. Checklist items: 16 of 20 unanimous.
+
+| Check | Run 1 | Run 2 | Run 3 | Resolved | Basis |
+|---|---|---|---|---|---|
+| Item 10 Links to PMS records (important, 2) | 0.5 | 0.5 | 1.0 | **0.5** | `integration_partner_id` is **read-only** on melds, properties, units, vendors, residents and owners, including on meld/unit/property create (App. C). Only invoice `external_invoice_id` is writable. An operator who creates melds or units from their own system cannot stamp the PMS ID on them, so the object is "materially read-only where writes are operationally expected." |
+| Item 16 Assign it (critical workflow, 3) | 0.0 | 0.5 | 0.5 | **0.5** | Meld create and update (App. C) accept a write-only `maintenance` field (array<object>). The same reference defines the `maint` filter as the "assigned maintenance id (1=vendor/external, 2=internal)" (App. B). So a documented write path exists, but its item structure is not documented and there is no guide or endpoint for assigning (S30). That fits the methodology's definition of partial: "present but … only partly documented." Run 1's 0.0 treated the undocumented structure as absence. |
+| Item 19 Reassign vendor/technician (important lifecycle, 2) | 0.0 | 0.5 | 0.5 | **0.5** | The same `maintenance` field is accepted on PUT/PATCH `/meld/{id}/` (App. C), with the same partial documentation. Resolved together with item 16 for consistency. |
+| Item 20 Approve/reject estimate or invoice (important lifecycle, 2) | 0.5 | 0.0 | 0.5 | **0.5** | `PATCH /estimates/{id}/accept/` and `/reject/` are documented operations (App. A, C), but S08 grants accept/reject only to the Vendor access level, and there is no invoice approve/reject operation. The action exists in the API but is only partly available to an operator. That is the same treatment all three runs gave items 5, 12 and 13, where the endpoints exist but S08 limits writes to other access levels. |
+| C1.1 Object coverage | 78.57% | 78.57% | 82.14% | **78.57%** | Follows item 10 |
+| C1.2 Write coverage | 66.67% | 83.33% | 83.33% | **83.33%** | Follows item 16 |
+| C1.3 Lifecycle coverage | 14.29% | 14.29% | 28.57% | **28.57%** | Follows items 19 and 20 |
+
+- Unresolved disagreements: **none that affect the result.** The judgment call with the most room is items 16 and 19, if the undocumented `maintenance` field were given no credit (run 1's view). Taking the lowest disputed mark on every item (10 = 0.5, 16 = 0, 19 = 0, 20 = 0) gives the worst case:
+  - Capability coverage: 63.64%
+  - Write coverage: 66.67%
+  - Gate 2: still B
+  - Placement share: still 13.5/21
+  - Score: still **86 (B)**
+
+  Taking the highest disputed marks gives 73.86% coverage and also 86 (B). The published score is the same under every combination the runs produced.
 
 ## API eligibility
 - Qualifying API: yes
-- API operator: Property Meld, Inc. [terms-of-use: "provided by Property Meld, Inc."; OpenAPI `info.title` "Property Meld API", `contact.email` support@propertymeld.com]
-- Access or credential issuer: Property Meld — OAuth2 client-credentials pairs created on the "Nexus API Keys" screen of the operator's account (`Create API Key`, per-key `Revoke`) [app.propertymeld.com Nexus API Keys page, observed 2026-09-01]; docs also state "If you need Version 2 API credentials, please contact Property Meld Support" [docs home]
-- Eligibility basis: first-party REST API at `https://api.propertymeld.com/api/v2/` exposing melds (work orders), properties, units, residents, vendors, owners, invoices, estimates and more, with a public OpenAPI 3.0.3 schema and developer hub [OpenAPI `paths`; docs home "The Property Meld API is a REST-based set of services…"]. Live: token issued, `GET /meld/` returned 25,716 records for the operator's tenant, and a property, unit and tags were created, updated and deleted under the controlled protocol.
+- Interface label: none
+- API operator: Property Meld Inc. [S21 OpenAPI info: "Property Meld API", version "2", server api.propertymeld.com "Property Meld Production Application"; S20] [Documented]
+- Access or credential issuer: Property Meld, through the self-serve API Keys page in the customer's Nexus hub [S09; OAuth token endpoint S04] [Documented]
+- Eligibility basis: a documented REST API v2 with 94 operations exposes Property Meld's own work-order, property, resident, vendor, estimate and invoice functions. Access is OAuth client-credentials issued by Property Meld [S04, S09, S20; live L01–L48].
 
 ## Context
-- Software category: maintenance or operations tool
-- What the API is for and its core objects and workflows: The API gives programmatic access to a management company's Property Meld account — its maintenance requests ("melds"), the properties, units, residents, owners and vendors attached to them, work logs, invoices, expenditures and estimates. Core workflows are creating melds, moving them through status (assignment, scheduling, completion), and exchanging chat, files and financial documents on them. It is designed for "bespoke system integrations, maintenance analytics, automated custom workflows" [docs home].
+- Product type: Maintenance/operations
+- What the API is for and its core objects and workflows: the API reads and writes Property Meld's maintenance system of record. Its core objects are "Melds" (work orders) and their status, vendor and technician assignment, scheduling, residents, units and properties, files, chat, estimates and invoices. Its core workflows are creating a work order, assigning it, and moving it to completion.
 
 ## Provider and property-management fit
-- What this product is: Property Meld is maintenance-operations software for residential property managers that tracks work orders from resident intake through vendor or technician completion. [propertymeld.com home: "Property Maintenance Software"; help-center categories]
-- Bank status, when relevant: N-A (not a financial product)
-- Who provides any bank account or regulated banking service: none [no banking content on any first-party page]
-- What the customer actually receives: a per-unit subscription to hosted maintenance software (resident portal, coordinator dashboard, vendor/technician apps, MAX AI intake) plus this API on the Ops plan [pricing page]
-- Property-management fit: PM-specialized [home page; help-center audiences: Coordinators / Property Managers, Residents, Maintenance Techs, Vendors, Property Owners / Investors; integration pages for AppFolio, Buildium, Propertyware, Rent Manager, Rentvine, Yardi]
-- Documented PM-specific workflows: resident maintenance request intake and triage (MAX), coordinator assignment and scheduling, vendor acceptance and invoicing, owner approval of repairs, turns and renovation projects, expenditure export to the accounting PMS [pricing feature table; help-center "Accounting" and "Property Owners / Investors" categories; Permissions guide]
-- Trust or fiduciary workflow support, when relevant: N-A (no funds are held or moved; invoices/expenditures are documents exported to the PMS)
-- Operational role and dependencies: Property Meld runs the maintenance workflow and hands invoices and expenditures to a separate property-management/accounting system (AppFolio, Buildium, Propertyware, Rent Manager, Rentvine or Yardi) for ledgers, owner statements and payments.
+- What this product is: property maintenance software that runs each repair from request to resolution for property-management operators [S01, S27] [Documented]
+- Bank status, when relevant: N-A (no banking product described) [packet Part 1; S22]
+- Who provides any bank account or regulated banking service: N-A
+- What the customer actually receives: a maintenance work-order platform with resident, vendor, technician and owner portals. Invoices and bills sync to the operator's accounting system [S25, S28] [Documented]
+- Property-management fit: PM-specialized [S01, S27, S22] [Documented]
+- Documented PM-specific workflows [S22, S25, S27, S28]:
+  - Resident repair intake and triage (MAX)
+  - Vendor dispatch and scheduling
+  - Owner/investor approval of repairs and estimates
+  - Technician scheduling and work logs
+  - Turns and projects
+  - Invoice and bill sync to AppFolio, Buildium, Rent Manager, Propertyware, Yardi and Rentvine
+- Trust or fiduciary workflow support, when relevant: N-A (the product does not hold or move client funds)
+- Operational role and dependencies: Property Meld is the maintenance system of record. Portfolio and contact data come from the operator's PMS, and approved invoices and bills flow back to it [S25, S28].
 
 ## Coverage classification (fixed before inspection)
-Default maintenance/operations classification, applied without deviation. "Present" states below were filled in after inspection and are scored against the **Property Manager** access level (the operator's own level; Permissions guide) because that is the access a PM operator receives.
+- Checklist: Maintenance/operations published list, no deviation (packet Part 2, frozen 2026-11-30 before inspection; all three runs used it unchanged)
+- Size (re-added by code from the item rows): 20 items, total weight 44. Objects: 14 items, weight 28. Workflows: 3 items, weight 9. Lifecycle actions: 3 items, weight 7. These match the packet's stated totals.
+- One missing critical item = 3/44 = **6.82%** of capability coverage
 
-| Object or workflow | Class | Weight | Present / read-only / absent |
-|---|---|---|---|
-| Work orders (melds) | critical | 3 | present — GET list/detail, POST, PUT, PATCH |
-| Status transitions | critical | 3 | present, materially limited — complete only; no cancel path; accept/reject are vendor-level |
-| Vendor/technician assignment | critical | 3 | present, limited — only an undocumented write-only `maintenance` array on create/update; assignment requests read-only |
-| Vendors | important | 2 | present — GET, PUT, PATCH, DELETE; create via POST /vendor_invite/ |
-| Scheduling/appointments | important | 2 | present, read-only for PM level — schedule/reschedule/cancel endpoints are vendor-level writes |
-| Residents | important | 2 | present — full CRUD |
-| Units/properties | important | 2 | present — full CRUD (create, update, deactivate observed live) |
-| Estimates | optional | 1 | read-only for PM level (create/accept/reject exist for vendor level) |
-| Invoices | optional | 1 | present — list/detail; create/update via POST/PATCH /meld/{id}/invoice/ |
-| Owner approval | optional | 1 | present — `owner_approval_status` writable on meld; owners full CRUD |
-| Tags | optional | 1 | present — full CRUD (create, rename, delete observed live) |
-| Workflow: create a work order | critical | 3 | present — POST /meld/ |
-| Workflow: assign it | critical | 3 | partial — write-only `maintenance` array, no item schema or description |
-| Workflow: transition to completion | critical | 3 | present — PATCH /meld/{id}/complete/ |
+| Item | Kind | Class | Weight | State | Score |
+|---|---|---|---|---|---|
+| 1 Work orders | object | critical | 3 | present (GET/POST meld, GET/PUT/PATCH meld/{id}; Property Manager meld write per S08; L07–L19, L28) | 1.0 |
+| 2 Status transitions | object | critical | 3 | partial: `status` is read-only on create/update; only completion (`/complete/`) and vendor accept/reject change status; no cancel or free transition (App. C; L15) | 0.5 |
+| 3 Vendor/technician assignment | object | critical | 3 | partial: assignment can be read (`vendor_assignment_requests`, `in_house_servicer_ids`, `assigned_technicians`; L07, L28); the only write path is the write-only `maintenance` array, whose item structure is undocumented (App. C; S30) | 0.5 |
+| 4 Vendors | object | important | 2 | present: vendor list/detail/PUT/PATCH/DELETE; new vendors are added via `POST /vendor_invite/` (App. A; S10; L35, L46) | 1.0 |
+| 5 Scheduling/appointments | object | important | 2 | partial: appointments can be read on melds (L28, L31); schedule/reschedule/cancel endpoints exist, but S08 grants them only to the Vendor access level, not Property Manager | 0.5 |
+| 6 Residents | object | important | 2 | present: full create, read, update and delete (App. A; L36) | 1.0 |
+| 7 Units/properties | object | important | 2 | present: full create, read, update and delete on property and unit (App. A; S11; L33, L34) | 1.0 |
+| 8 Photos or attachments | object | important | 2 | present: signed upload URL plus add-media; file lists (App. A; S15; L32, L47) | 1.0 |
+| 9 Messages or comments | object | important | 2 | present: GET/POST meld chat with visibility flags (App. A, C; S16; L29) | 1.0 |
+| 10 Links to PMS records | object | important | 2 | partial: `integration_partner_id` can be read on meld, property, unit, vendor, resident and owner but cannot be written, even on create; only invoice `external_invoice_id` is writable (App. C; L33–L35, L39) | 0.5 |
+| 11 Entry permission and access instructions | object | important | 2 | present: writable `permission_to_enter`, `tenant_presence_required`, `maintenance_notes`, pets; filters `pte`, `tpr` (App. B, C; L28) | 1.0 |
+| 12 Estimates | object | optional | 1 | partial: can be read (L38); create/accept/reject documented, but S08 lists estimates as read-only for Property Manager | 0.5 |
+| 13 Invoices | object | optional | 1 | partial: can be read (L39, L40); create/update documented, but S08 lists invoices as read-only for Property Manager | 0.5 |
+| 14 Owner approval | object | optional | 1 | present: writable `owner_approval_status` enum; filters `owner_approval`, `ack_approval` (App. B, C; L07) | 1.0 |
+| 15 Create a work order | workflow | critical | 3 | present: `POST /api/v2/meld/` (App. A, C; S08) | 1.0 |
+| 16 Assign it | workflow | critical | 3 | partial: no documented assign endpoint or guide; the write-only `maintenance` field on meld create/update, read with the `maint` filter definition, is the assignment path, but its structure is undocumented (App. B, C; S30) | 0.5 |
+| 17 Transition its status to completion | workflow | critical | 3 | present: `PATCH /meld/{id}/complete/` (is_complete, date, reason); Property Manager write per S08 | 1.0 |
+| 18 Cancel a work order | lifecycle | critical | 3 | absent: `status` is read-only; no meld-cancel endpoint; the S30 "cancel" search finds only appointment cancel and the Vendor-level `/meld/canceled/` list (L30 returned 400 for this key) | 0.0 |
+| 19 Reassign the vendor or technician | lifecycle | important | 2 | partial: the same undocumented `maintenance` write field via PUT/PATCH; vendor-side `/reject/` only (App. C; S30) | 0.5 |
+| 20 Approve or reject an estimate or invoice | lifecycle | important | 2 | partial: `PATCH /estimates/{id}/accept/` and `/reject/` are documented, but S08 grants them only to the Vendor level; no invoice approve/reject endpoint (App. A, C; S08) | 0.5 |
 
 ## Functional coverage map
-- Core objects: melds (critical, 3, present); status transitions (critical, 3, present-limited); assignment (critical, 3, present-limited); vendors (important, 2, present); scheduling (important, 2, read-only at PM level); residents (important, 2, present); units/properties (important, 2, present); estimates (optional, 1, read-only); invoices (optional, 1, present); owner approval (optional, 1, present); tags (optional, 1, present). Also exposed: owners, projects (read), property groups (read), work logs (read), expenditures (read), files (read), meld chat (read/write), management agents (read), vendor invites.
-- Primary operational workflows: create meld → assign (write-only `maintenance` field) → complete (`/complete/`); create/update units, properties, residents, owners, tags; invite and update vendors; attach media via signed S3 upload; post meld chat; create meld invoice.
-- Principal lifecycle changes: complete meld (PM); cancel meld (absent — no endpoint, `status` read-only on all write schemas, `MANAGER_CANCELED` exists only as an enum value); reassign (write-only `maintenance` field, partial); vendor accept/reject assignment and appointment schedule/reschedule/cancel (vendor level only); deactivate vendor/resident/unit/property/owner/tag (DELETE, present — unit, property and tag deletes observed live); estimate accept/reject and invoice approve/decline (vendor level / not writable at PM level); owner-approval status change (present).
+- Core objects:
+  - Present: work orders (3), vendors (2), residents (2), units/properties (2), photos/attachments (2), messages (2), entry permission (2), owner approval (1)
+  - Partial: status transitions (3), vendor/technician assignment (3), scheduling (2), PMS links (2), estimates (1), invoices (1)
+- Primary operational workflows:
+  - Present: create a work order, transition to completion
+  - Partial: assign it
+- Lifecycle actions:
+  - Absent: cancel a work order (critical, 3)
+  - Partial: reassign vendor/technician (2), approve/reject estimate or invoice (2)
 
-## Category 1: Functional Coverage and Usefulness: 5.6/15
-- C1.1 Object coverage: **partial** — weighted coverage = 79 % (16.5/21; no critical object absent). Melds 3×1.0 [OpenAPI `/api/v2/meld/` GET/POST, `/api/v2/meld/{id}/` GET/PUT/PATCH; Permissions guide "Melds — read, write"]; status transitions 3×0.5 [`/meld/{id}/complete/` PATCH; `WriteMeld.status` and `PatchedWriteMeld.status` are `readOnly`; no cancel operation among the 60 paths; `/meld/canceled/` is a vendor read list and returned 400 "…or have access to this url" live]; assignment 3×0.5 [`WriteMeld.maintenance` `{"type":"array","items":{},"writeOnly":true}` with no description; `in_house_servicer_ids`, `assigned_technicians`, `vendor_assignment_requests` all `readOnly`]; vendors 2×1.0 [`/vendor/{id}/` PUT/PATCH/DELETE, `/vendor_invite/` POST]; scheduling 2×0.5 [Permissions guide: PM "Meld actions — write (complete, invoice, media, upload URL)"; Vendor "…schedule/reschedule/cancel"]; residents 2×1.0 [`/resident/` GET/POST and `{id}` GET/PUT/PATCH/DELETE]; units/properties 2×1.0 [observed live: `POST /property/` 201 id 1761925, `POST /unit/` 201 id 1978373, PATCH 200 on both, DELETE 204 on both]; estimates 1×0.5 [Permissions: PM "Invoices, expenditures, estimates — read"]; invoices 1×1.0 [`/meld/{id}/invoice/` POST/PATCH; PM "Meld actions — write (… invoice …)"]; owner approval 1×1.0 [`WriteMeld.owner_approval_status` writable; `/owner/` CRUD]; tags 1×1.0 [observed live: POST 201, PATCH/PUT 200, DELETE 204].
-- C1.2 Core operational actions: **partial** (controlled live for property, unit, tag; documentation for meld items) — weighted coverage = 79 % (16.5/21; no critical write workflow absent). Create meld 3×1.0 [POST `/meld/`, `WriteMeld`]; assign 3×0.5 [write-only untyped `maintenance` array, above]; complete 3×1.0 [PATCH `/meld/{id}/complete/`, `PatchedMeldComplete{is_complete, completion_notes, …}`]; vendors 2×1.0; scheduling 2×0.0 [PM level cannot write schedules, Permissions guide]; residents 2×1.0; units/properties 2×1.0 [live: create 201, PATCH `maintenance_notes` 200 and persisted on GET]; estimates 1×0.0 [PM read]; invoices 1×1.0; owner approval 1×1.0; tags 1×1.0 [live: create 201, PATCH and PUT rename 200 and persisted].
-- C1.3 Delete or lifecycle actions: **no** (controlled live for deactivations; documentation for meld items) — weighted coverage = 55 % (10.5/19), but a critical lifecycle action (cancel a work order) is absent. Complete 3×1.0 [`/complete/`]; cancel 3×0.0 [no endpoint; `status` read-only in `WriteMeld`/`PatchedWriteMeld`/`PatchedMeldComplete`; `Status5c6Enum` lists `MANAGER_CANCELED` but no operation sets it]; reassign 3×0.5 [`maintenance` write-only field]; appointment schedule/cancel/reschedule 2×0.0 [vendor-level only, Permissions guide]; vendor deactivate 2×1.0 [DELETE `/vendor/{id}/`]; resident/unit/property/owner deactivate 2×1.0 [live: `DELETE /unit/1978373/` 204 → GET 404; `DELETE /property/1761925/` 204 → GET 404]; estimate accept/reject 1×0.0 [Vendor: "accept/reject — write"; PM: read]; invoice approve/decline 1×0.0 [PM: read]; owner-approval status change 1×1.0; tag delete 1×1.0 [live: DELETE 204 → GET 404, list back to baseline].
-- C1.4 Change notification: **partial** — no webhooks or events exist [OpenAPI: 0 occurrences of "webhook"; llms.txt index has none; help-center search "webhook" = 0 results; verification search none]. Efficient incremental polling exists and was verified live: `GET /meld/?updated__gte=2026-08-25T00:00:00Z` → 516 records, 0 violations, plus `status`, `completed__gte`, `marked_complete__gte`, `scheduled__gte`, `vendor_scheduled__gte` filters [OpenAPI `meld_list` parameters]; `updated__gte` on `/unit/`, `/property/`; `last_updated_gte` on `/vendor/`, `/resident/`, `/invoice/`, `/estimates/` [live step 3]. Not available on work logs, expenditures, projects, owners, tags, files.
-Score math: earned 1.5 of 4 applicable checks; unrounded fraction = 0.375; category points = 5.625 → 5.6/15; verification coverage = 100 % (4 of 4).
-What this means for you: You can read everything about your maintenance operation and you can create work orders, complete them, and manage units, properties, residents, owners, vendors and tags. Creating, updating and deactivating a property and a unit worked exactly as documented in the live test. You cannot cancel a work order through the API. Assigning a vendor or technician is possible only through an undocumented field. Scheduling, estimate approval and invoice approval are vendor-side actions in this API. There are no webhooks, so your automations must poll with the `updated__gte` filter.
+## Category 1: Functional Coverage and Usefulness (gate 2)
+- C1.1 Object coverage: **78.57%** (22.0 / 28) [Documented + Live-tested] [App. A–C; S08; L07–L47]
+- C1.2 Write coverage: **83.33%** (7.5 / 9; all three workflow rows write or act) [Documented] [POST /meld/; PATCH /meld/{id}/complete/; `maintenance` field, App. C]
+- C1.3 Lifecycle coverage: **28.57%** (2.0 / 7) [Documented] [S30 cancel search; estimates accept/reject, S08]
+- C1.4 Change notification: **partial** [Documented + Live-tested]
+  - There are no webhooks or events anywhere: S20 and S21 have no `webhooks` member, and the S30 search for "webhook" found 0 results.
+  - The meld list documents `updated__gte/lte`, `status`, `completed__*` and `last_closed_date__*` filters (App. B).
+  - Live tests confirmed that the updated-since filter is honored (L11, L17, L19) and that status filtering works (L15). Efficient incremental polling can detect the critical changes.
 
-## Category 2: API Design, Reliability, and Operability: 5.0/10
-- C2.1 Modern API conventions: **yes** — resource-oriented REST over HTTPS with GET/POST/PUT/PATCH/DELETE, JSON bodies, path version `/api/v2/`, action sub-resources (`/complete/`, `/accept/`) [OpenAPI paths; live 200/201/204 semantics on reads and writes].
-- C2.2 Consistent typing: **no** — types vary between the published schema and live responses on core fields, and between schemas for the same field. Live meld detail: `assigned_technicians` returned an array, schema says `string`; `merged_meld` returned an object, schema says `string` [`MeldSerializerDetail`; live `GET /meld/13755005/`]. Estimates: `total` declared `string` but returned as a JSON number, while `total_w_markup` is declared `number` and `pm_fee` is a decimal string in the same record [`EstimateSerializerList`; live `GET /estimates/?limit=1`]. `maintenance_limit` is `string` in `ReadProperty` but `number/double` in `WriteProperty` [OpenAPI components]. Six `Project` fields (`created`, `updated`, `coordinators`, `unit`, `prop`, `melds`) and `Vendor.allow_assignments` are returned live but absent from the schema. Several non-nullable declared fields return `null` (`integration_partner`, `integration_partner_id`, `Owner.user`, `MeldInvoice.payment`). Query params use `true/false` strings on some filters but `integer` on others (`exp`, `has_estimates`, `recurring`) [OpenAPI `meld_list` parameters].
-- C2.3 Structured errors: **partial** — correct HTTP statuses (401, 404, 405, 400) and JSON bodies with a usable message, but no machine-readable error code and three different shapes: `{"detail": "Not found."}`, `{"error": "X-Multitenant-Id is missing"}`, `{"status": ["Select a valid choice…"]}` [live step 4]. Invalid `limit`, `offset` and unknown parameters are silently ignored with 200. Posting a tag whose name already exists returns an unhandled **500** `{"status_code":500,"detail":"An internal server error occurred."}` instead of a 400/409 [controlled live T1b]. The OpenAPI documents only 200/201/204 responses (no 4xx schemas).
-- C2.4 Duplicate prevention: **partial** (controlled live) — the mechanism exists and works: a repeated `POST /tag/` and a repeated `POST /property/` with the same `X-Idempotency-Key` returned the stored 201 with the same id and no duplicate [controlled live T3, P1; recipe "How to use idempotency key"]. Limitation: the canonical Idempotent-requests guide documents the header as `X-IdempotencyKey`, and that spelling is **not honored** — the repeated POST with it hit the duplicate-name constraint and returned 500 on two separate attempts [controlled live T2, T1b]. A developer following the guide gets no protection; the header is also absent from the OpenAPI parameters. State-transition PATCH actions (`/complete/`, `/accept/`) cannot create duplicates.
-- C2.5 Graceful handling under load: **partial** — limits documented (50 read req/s, 30 write req/s) and "you may receive a 429 Too Many Requests… we recommend implementing exponential backoff or retry logic", but no `Retry-After` header and no numeric backoff guidance [Rate Limiting/Throttling guide]. Live: no rate-limit headers on any response; 272 req/s on `/ping/` and 31 req/s on `/meld/` produced no 429 [live step 5].
-- C2.6 Pagination for large collections: **partial** — `limit`/`offset` with `count`, `next` and `previous` URLs on every list endpoint [OpenAPI `Paginated*List` schemas; recipe "How to paginate results"; live step 2], `ordering`/`order_by` parameters. Limitations: undocumented hard cap of 500 rows per page (`limit=1000` silently returns 500) and no documented default or stable ordering guarantee (`ordering=bogusfield` silently ignored) [live page-size and ordering probes; `limit` description "Number of results to return per page." only].
-- C2.7 Bulk or incremental export: **partial** — no bulk or async export path; incremental sync is possible on the main list endpoints via `updated__gte` (melds, units, properties) and `last_updated_gte` (vendors, residents, invoices, estimates) plus pagination [OpenAPI parameters; live step 3], but not on work logs, expenditures, projects, owners, tags, files or management agents [OpenAPI: those list operations expose only `limit`, `offset`, `ordering`].
-- C2.8 Webhook security and delivery reliability: **N-A** — no webhooks or events (already penalized in C1.4).
-- C2.9 Concurrency and conflict control: **no** — no ETag, `If-Match`, version field or 409 semantics documented or observed [OpenAPI: 0 occurrences of "ETag"/"If-Match"/"409"; no `ETag` header on any live response, including write responses; docs guides silent]. Observed but not scored here: a sub-second read-after-write lag (a GET immediately after PATCH showed the old name; a GET immediately after DELETE returned 200; both were correct seconds later) [controlled live T4, T5, T1b].
-- C2.10 Versioning and backward compatibility: **partial** — explicit path versioning (`/api/v2/`, prior `/api/v0.0.1/`) and a dated deprecation notice for v1 ("May 31, 2026: Version 1 entered its deprecation period. December 31, 2026: Support for Version 1 ends") [docs home; v1.0 llms.txt], but no published policy defining breaking vs non-breaking changes or a standing deprecation window [docs guides; verification search].
-- C2.11 Request traceability: **partial** — every response carries a unique Cloudflare `CF-RAY` identifier (e.g. `a34816bd6adf7619-ORD`) but no vendor request-id header, and the identifier is not documented or referenced for support anywhere in the docs [live step 5; docs grep for "request id/correlation": none].
-- C2.12 Service availability and status transparency: **yes** — public Atlassian Statuspage with 11 components, per-component uptime percentages (99.98 %, 100.0 %), an incident history page with 25 entries (latest 2026-09-01) and Atom/RSS feeds [status.propertymeld.com, /history, /history.atom]. Limitation noted: no API-specific component.
-Score math: earned 5.5 of 11 applicable checks (C2.8 N-A); unrounded fraction = 0.5; category points = 5.0/10; verification coverage = 100 % (11 of 11).
-What this means for you: The API is a clean, predictable REST design and it has a real status page. But your code must defend itself. Field types do not always match the schema, error bodies come in three shapes with no error code, a duplicate name crashes with a 500, page size is capped at 500 without warning, and there is no way to detect a concurrent edit. Idempotency keys work, but only with the header name in the recipe (`X-Idempotency-Key`), not the one in the guide.
+Gate 2 math:
+- Capability coverage: **71.59%** (31.5 / 44)
+- Write coverage: 83.33%
+- C1.4: partial
+- Critical item scored 0: Cancel a work order
+- Unverified weight: 0%
+- Gate 2 allows: **B** (coverage is at least 0.60 but below 0.85, and the zero-scored critical item also caps it at B)
+- Verification coverage: 100% (4/4)
 
-## Category 3: Access Control and Safe Automation: 2.5/5
-- C3.1 Read-only credentials: **no** — every token is issued with `scope: "read write"` [live token response]; the API-key screen has no scope, permission or read-only control (columns Name, Date Created, Client ID, Actions) [Nexus API Keys page, observed 2026-09-01]; access levels are assigned per company by Property Meld, not per key ("To find out which access level your company has, contact support@propertymeld.com") [Permissions guide].
-- C3.2 Scoped credentials: **no** — a credential cannot be restricted to resources, actions or a role by the operator; the only differentiation is the company-wide access level (Property Manager / Vendor / Inspection Partner) set by the vendor [Permissions guide; API-key screen shows no per-key options].
-- C3.3 Multiple keys: **yes** — five distinct client-credential pairs coexist on the operator's account, each with its own Client ID and creation date (3/10/2026 … 9/1/2026) [Nexus API Keys page].
-- C3.4 Rotation and revocation: **yes** — self-serve: `Create API Key` button plus a `Revoke` action on every key row [Nexus API Keys page]; access tokens expire after 36,000 s [live token response].
-- C3.5 Test and production isolation: **N-A** — no sandbox or test environment exists [OpenAPI `servers`: only "Property Meld Production Application"; docs, help-center search and verification search: none].
-Score math: earned 2 of 4 applicable checks (C3.5 N-A); unrounded fraction = 0.5; category points = 2.5/5; verification coverage = 100 % (4 of 4).
-What this means for you: You can make separate keys for separate tools and you can revoke any of them yourself. But every key has full read-and-write power over your whole account. You cannot hand an AI agent a read-only or limited key, and there is no sandbox to test against — this run had to use labeled fixtures inside the live account.
+What this means for you: you can create work orders, add entry instructions, post chat messages, upload photos, mark jobs complete, and keep properties, units and residents in sync. The published documentation shows no way to cancel a work order. Assigning or reassigning a vendor depends on a field whose format is not explained. You can read your PMS's IDs on Property Meld records but can't set them yourself. There are no push alerts, so your tool has to check for changes on a schedule.
 
-## Category 4: Documentation and AI-Agent Readiness: 3.8/5
-- C4.1 Complete self-serve reference: **partial** — public developer hub with authentication guide (curl walk-through), all 94 operations in the reference, an OpenAPI schema, and nine recipes with worked curl examples (first request, paginate, filter, idempotency, unit CRUD, vendor invites, media upload, custom report) [docs.propertymeld.com guides, reference, recipes]. Limitations: reference pages are auto-generated schema dumps — 93 of 94 operations have no worked request/response example and most have no description [OpenAPI: 1 operation with an inline example; `/complete/`, `/accept/`, `/schedule/`, `PUT/PATCH /meld/{id}/` have empty descriptions]; the assignment field `maintenance` is undescribed and untyped; no 4xx responses are documented; the filter recipe's "Response Example" is a placeholder `{"success":true}`; the idempotency guide names a header that does not work [controlled live].
-- C4.2 Reliable machine-consumable integration path: **yes** — a complete, server-generated OpenAPI 3.0.3 specification is public in JSON and YAML (60 paths, 94 operations, 140 schemas, security schemes) and suitable for code or tool generation [api.propertymeld.com/api/v2/schema/; "OpenAPI Schema" guide]; the unit and property create payloads generated from it were accepted live. No official SDK and no MCP server exist [GitHub org Property-Meld: buildpacks and forks only; docs grep "SDK/MCP": none]. Schema defects noted in C2.2 require some manual correction but do not remove the path.
-- C4.3 AI-readable documentation: **yes** — `llms.txt` indexes every guide, reference page, recipe and changelog entry with descriptions; every page has a `.md` version ("Append .md to any documentation page URL"); reference `.md` pages embed the endpoint's OpenAPI definition [docs.propertymeld.com/llms.txt; docs home banner "For AI agents…"]. No `llms-full.txt` (404).
-- C4.4 Kept current: **partial** — the OpenAPI schema is generated live from the server, guide pages carry `updatedAt` stamps (Permissions 2026-08-20, first-request 2026-04-13, reference pages 2026-08-04), and the v1 deprecation is dated [docs]. But the changelog has only two entries in five years (2021-06-01 and 2024-04-26) and does not record the v2 endpoints, the deprecated `/media/` endpoint or the 2026 v1 deprecation [docs.propertymeld.com/changelog]; help-center release notes cover the product UI, not the API.
-Score math: earned 3 of 4 applicable checks; unrounded fraction = 0.75; category points = 3.75 → 3.8/5; verification coverage = 100 % (4 of 4).
-What this means for you: A coding assistant can load this API well. There is a public OpenAPI file and an llms.txt index with Markdown for every page. What is missing is human explanation. Most endpoints have no description or example, one guide documents a header that does not work, and the changelog will not tell you when something changes.
+## Category 2: API Design, Reliability, and Operability (placement)
+- C2.1 Modern API conventions: **yes** [Documented + Live-tested]. Resource-oriented REST with GET/POST/PUT/PATCH/DELETE, JSON, and OpenAPI 3.0.3 (App. A; S21; L07–L47).
+- C2.2 Consistent typing: **partial** [Documented + Live-tested]. Core meld fields are type-consistent. The exceptions:
+  - Management `multitenant_id` is documented as `string` but returned as an integer (L04), and the header is typed integer (packet Part 6 item 5).
+  - Estimate line-item `amount` comes back as a JSON number (`420.0`) next to a string `unit_cost`, and estimate `total` is returned as a number (L38). That is binary floating-point money on estimates.
+  - Property `maintenance_limit` is number:double on create and string on read (App. C).
+  - Core invoice and expenditure money uses decimal strings (L39, L40), so the inconsistencies are confined to non-core fields.
+- C2.3 Structured errors: **partial** [Live-tested + Documented]. HTTP statuses are correct and the messages are readable (L20, L22, L23, L25, L26). However, there is no machine-readable error code, the error shapes vary (`detail`, field-keyed, `error`), one 404 comes back as an HTML page (L27), and the reference documents no error schema (S20).
+- C2.4 Duplicate prevention: **yes** [Documented]. Per S06, all POST requests accept an idempotency key, and the stored result is returned for 24 h; PUT/PATCH/DELETE are naturally idempotent. Limitation noted: the header is spelled `X-IdempotencyKey` in S06 and `X-Idempotency-Key` in S16 (packet Part 6 item 1).
+- C2.5 Graceful handling under load: **partial** [Documented]. S07 documents 50 req/s for reads, 10 req/s for writes, and a 429 with exponential-backoff advice. No `Retry-After` or rate-limit headers are documented, and none appeared on the 48 responses (packet Part 6 item 10). Evidence parity caps this at partial.
+- C2.6 Pagination: **partial** [Live-tested + Documented]. limit/offset with `count`, `next` and `previous` works (S14; L07–L09). However, `limit=1000` was silently capped at 500, an undocumented cap (L10); an invalid limit was silently ignored (L21); and no stable ordering is documented.
+- C2.7 Bulk or incremental export: **partial** [Documented + Live-tested]. Updated-since filters plus pagination exist on meld, property and unit, and `last_updated_gte` on several other resources (App. B; L11, L17, L19). There is no dedicated bulk or export path, and work_log, tag, file and vendor_invite have no updated-since filter.
+- C2.8 Webhook security and delivery: **N-A**. There are no webhooks or events (S20, S21, S30); their absence is already counted in C1.4.
+- C2.9 Concurrency and conflict control: **no** [Documented]. The reference has no ETag, If-Match or version field and no 409/412 semantics (S20, S30).
+- C2.10 Versioning and backward compatibility: **partial** [Documented]. There is a `/api/v2/` path version and info.version "2" (S20, S21). However, there is no definition of breaking changes and no deprecation notice period, and the two deprecated operations carry no dates (S20). The terms allow changes "often without prior notice" (S23).
+- C2.11 Request traceability: **partial** [Live-tested]. Every response carried a unique `CF-RAY` header (48/48), but it is not documented or described as usable with support (packet Part 6 item 10; S30).
+- C2.12 Service availability and status transparency: **yes** [Documented]. The public Statuspage has a Past Incidents history, an incident feed with 50 incidents, and 90-day uptime figures (System 100%, integrations 99.99%) (S24). There is no SLA and no separate API component.
 
-## Category 5: Accessibility and Cost: 7.5/15
-- C5.1 Self-serve API key: **yes** — an entitled account creates credentials itself with the `Create API Key` button on the Nexus API Keys screen; five keys were created this way between 3/10/2026 and 9/1/2026 [Nexus API Keys page, observed 2026-09-01]. Noted: the docs home also says "If you need Version 2 API credentials, please contact Property Meld Support", which applies to obtaining entitlement, scored under C5.3.
-- C5.3 Not commercially gated: **no** — "API access for customer-built agent interactions" is listed under Miscellaneous as "Ops only"; Ops is the top tier at $2.00/unit/month versus Core at $1.60/unit/month [propertymeld.com/pricing feature comparison table].
-Score math: earned 1 of 2 applicable checks; unrounded fraction = 0.5; category points = 7.5/15; verification coverage = 100 % (2 of 2).
-What this means for you: If you are on the Ops plan, you can make a key in seconds without talking to anyone. If you are on Core, the API is not included, and you must upgrade every unit to Ops to get it.
+Checks earned: 6.5 of 11 applicable; verification coverage = 100% (11/11)
 
-## Total
-- Raw: 24.38 / 50 (5.625 + 5.0 + 2.5 + 3.75 + 7.5)
-- Normalized before rounding: 48.75 / 100
-- Published numeric score: 49 / 100
-- Letter grade: F
-- Evidence tier: fully verified — controlled live (fixtures: API-created `APITEST-DELETE` property, unit and tags; operator authorization recorded; cleanup verified)
-- Overall verification coverage: 100 % (25 verified of 25 applicable checks; gate: no category Unable to verify; overall ≥ 80 %) — passed
-- Partial-result flag: no. Remaining documentation-graded items sit inside C1.2/C1.3 (meld create, assign, complete, cancel) because the operator declined a test meld — it cannot be deleted or canceled via the API and may notify staff. Observing them would not change either mark: the cancel gap and the undocumented assignment field are structural.
-- Unresolved evaluator disagreements: none within this run; judgment calls that a second run could mark differently, with score effect: (1) C1.3 no → partial if "cancel a work order" is not treated as a critical lifecycle action: +1.9 raw, score 52, still F. (2) C1.2 partial → yes if the write-only `maintenance` array is accepted as full assignment support: +1.9 raw. (3) C2.2 no → partial: +0.5 raw. (4) C3.2 no → partial (vendor-assigned company role counted as role scoping): +0.6 raw. (5) C2.4 partial → yes if the working recipe header is deemed sufficient documentation: +0.5 raw. (6) C2.11 partial → no (CF-RAY not vendor-supplied): −0.5 raw. All five favorable changes together give 59, still F; the unfavorable change gives 48, F.
+What this means for you: this is a normal, modern REST API with safe retries on create calls and a public status page. Expect rough edges:
+- Errors don't carry codes your automation can branch on.
+- Nothing stops two tools from overwriting each other's changes.
+- Requests for more than 500 records per page are silently cut to 500.
+- The vendor's terms allow changes without prior notice.
+
+## Category 3: Access Control and Safe Automation (placement)
+- C3.1 Read-only credentials: **yes** [Documented]. S09 documents creating read-only keys ("Create Read-Only API Key" in the screenshot). Note: the token for the tester's read-only key reported `"scope": "read write"` (L01). Writes were not attempted, so enforcement was neither confirmed nor contradicted.
+- C3.2 Scoped credentials: **partial** [Documented]. Each key is either read-only or full access (S09), and there are broad access levels (Property Manager / Vendor / Inspection Partner) set through support (S08). There is no scoping by resource or action, and the screenshot shows no scope picker.
+- C3.3 Multiple keys: **yes** [Documented]. The S09 screenshot lists two keys ("Showing 1-2 of 2 API Keys").
+- C3.4 Rotation and revocation: **yes** [Documented]. Each key has a self-serve Revoke action (S09 text and screenshot).
+- C3.5 Test environment and isolation: **no** [Documented]. The docs, help center and web search show no sandbox or test mode (S28, S30, A2, A10), and the OpenAPI server list is production only (S20).
+- C3.6 Delegated access: **partial** [Documented]. Operators get only client-credentials keys (S04; S30 found no authorization_code). S08 describes Inspection Partner access "scoped to the management company that authorized the integration". Delegated access therefore exists for partners only and is not documented for operators.
+
+Checks earned: 4.0 of 6 applicable; verification coverage = 100% (6/6)
+
+What this means for you: you can create a separate read-only key for each tool and revoke any of them yourself, which is good practice for AI agents. You can't limit a key to particular properties or actions, and there's no sandbox, so testing touches live data. There's also no "Sign in with Property Meld" flow for connecting third-party apps.
+
+## Category 4: Documentation and AI-Agent Readiness (placement)
+- C4.1 Complete self-serve reference: **partial** [Documented]. The public ReadMe reference covers all 94 operations, with an auth guide and schemas (S02, S04, S20). However, only the token operation has a response example, no error responses are documented, the recipe examples are placeholders, and assignment is not explained (S20; packet Part 6 item 13).
+- C4.2 Machine-consumable integration path: **yes** [Documented]. There is an OpenAPI 3.0.3 document at the documented location (S05/S21; 94 operations), and the public reference pages carry complete per-operation OpenAPI definitions (S20). There is no SDK and no MCP server.
+- C4.3 AI-readable documentation: **yes** [Documented]. The docs `llms.txt` (S03) indexes every guide, every recipe and all 94 operations as per-endpoint Markdown pages, each holding that operation's full definition. This check credits llms.txt and the per-endpoint Markdown only; the OpenAPI document is credited in C4.2.
+- C4.4 Kept current: **partial** [Documented]. Page `updatedAt` stamps run up to 2026-11-05 (S04–S09, App. A), but the changelog has one substantive entry dated "over 3 years ago" and no release or deprecation notes (S19).
+- AI agent path: none found (no official MCP server). There is an OpenAPI 3.0.3 specification and no official SDKs. MCP standard version checked: N-A [packet Parts 3–4; S29; A9].
+
+Checks earned: 3.0 of 4 applicable; verification coverage = 100% (4/4)
+
+What this means for you: an AI coding tool can read Property Meld's docs well, because there is an llms.txt file and a full machine-readable spec. Human developers will miss worked examples and error documentation, and the changelog won't tell you what changed.
+
+## Category 5: Accessibility and Cost (gate 1)
+- C5.1 Self-serve API key: **yes** [Documented]. Per S09 (2026-11-05), customers create read-only or full-access keys themselves on the API Keys page of the Nexus hub. An older recipe (S17, 2025-09-15) says credentials come from support; the current, dated guide with a screenshot governs. Learning the account's access level goes through support (S08), but that does not block key creation.
+- C5.2 Not commercially gated: **yes** [Documented]. The single Ops plan ($2.00/unit/month) lists "API access for customer-built agent interactions". There is no separate API price, tier or add-on (S22).
+
+Gate 1 allows: A (both yes); verification coverage = 100% (2/2)
+
+What this means for you: if you're a Property Meld customer, API access is included in the standard plan and you can make your own keys.
+
+## Grade
+- Gate 1, open access: allows A (C5.1 yes, C5.2 yes)
+- Gate 2, documented capability: allows B (capability coverage 71.59%; the critical item "Cancel a work order" scored 0)
+- Letter from the gates: B; binding gate: **gate 2**
+- Placement share: 13.5 of 21 Category 2–4 checks = 64.29% (Cat 2: 6.5/11, Cat 3: 4.0/6, Cat 4: 3.0/4)
+- Score math: 80 + round(9 × 0.642857) = 80 + round(5.786) = 80 + 6 = **86 (B)**
+- Official MCP server (one-step bump): no. None was found in the MCP Registry, docs, help center, GitHub or npm (packet Parts 3–4, A9). Not applied.
+- Published numeric score: **86 / 100**
+- Letter grade: **B**
+- Evidence tier: baseline verified
+- Overall verification coverage: 100% (27/27 applicable checks scored). No group is Unable to verify, unverified checklist weight is 0% (limit 30%), and overall coverage is above 80%.
+- Partial-result flag: no
+- Unresolved evaluator disagreements: none with any score effect (see "Grading runs")
+
+Calculation (python3, at reconciliation):
+
+| Measure | Value |
+|---|---|
+| Objects | 22.0 / 28 = 0.785714 |
+| Workflows | 7.5 / 9 = 0.833333 |
+| Lifecycle | 2.0 / 7 = 0.285714 |
+| Capability coverage | 31.5 / 44 = 0.715909 |
+| One critical item | 3 / 44 = 0.068182 |
+| Placement share | 13.5 / 21 = 0.642857 |
+| 9 × share | 5.785714, rounds to 6 |
+| Score | 86 |
+
+Coverage for each run's own marks: run 1 0.659091, run 2 0.693182, run 3 0.738636. All give B and 86.
+
+## Good for / Not built for
+- Good for: syncing work orders, properties, units, residents and invoices into your own reports or PMS; creating work orders from your own intake tools; posting chat updates, uploading photos and marking jobs complete.
+- Not built for: canceling work orders, clearly documented vendor dispatch or reassignment, instant push alerts, or safe testing in a sandbox.
 
 ## Bottom line for a property manager
-Property Meld is a maintenance-only tool, and its API reflects that: you can build reporting, reminders, dashboards and intake automations on top of your work orders, units, residents and vendors today. You can also create work orders and mark them complete, and the live test confirmed that creating, updating and deactivating properties, units and tags works cleanly. You cannot cancel a work order, you cannot reliably assign a vendor (the only field for it is undocumented), and scheduling, estimate and invoice approvals belong to the vendor's side of the API. The biggest strengths are a public OpenAPI file, an llms.txt index that AI tools can read, working idempotency keys, and self-serve keys you can revoke. The biggest limitations are the missing webhooks, full-access-only keys with no sandbox, loose typing, a guide that documents the wrong idempotency header, and the fact that the API is sold only with the Ops plan. Property Meld is not a bank and holds no funds. You still need your property-management system for ledgers, owner statements and payments; Property Meld feeds invoices and expenditures into it.
+Property Meld is a maintenance platform built for property managers. It is not a PMS or a bank. Its API is included in the standard plan, and you can create keys yourself.
+
+Through the API you can:
+- Create and update work orders
+- Add entry notes, photos and chat messages
+- Mark jobs complete
+- Pull nearly all maintenance data for reporting or syncing
+
+The biggest strength is open, well-indexed documentation that AI tools can read, backed by a full OpenAPI spec and safe retries on create calls.
+
+The biggest limitation is the work-order lifecycle:
+- The published documentation shows no way to cancel a work order.
+- Vendor assignment depends on a field whose format is undocumented.
+- There are no webhooks and no sandbox.
+
+You will still need your PMS for leases, accounting and bank activity. You will also need a scheduled job that checks for changes, since the API sends no alerts.
