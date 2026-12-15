@@ -31,7 +31,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
 <link rel="stylesheet" href="styles.css?v=32" />
 <style>
-  .page-hero .hero-subscribe{ padding:22px; margin-top:26px; scroll-margin-top:90px; }
+  /* Beehiiv's card is a fixed ~600px wide and sits left inside its frame, so the lower frame is held to that width and centered (2026-12-15). */
+  .bh-form{ max-width:600px; margin:0 auto; }
+  /* Hero = one flowing section (Andrew, 2026-12-15): the hero background is the Beehiiv form's own card color
+     (#EFF4F8, set in Beehiiv), so the form has no visible box. Change both together. Beehiiv centers the form
+     inside its full-width card, so the "Subscribe free" lines are centered to match. */
+  .page-hero.nl-hero{ background:#EFF4F8; }
+  .nl-hero .hero-subscribe{ margin-top:30px; padding-top:26px; border-top:1px solid #d5dee6; scroll-margin-top:90px; text-align:center; }
+  .nl-hero .hero-subscribe h2{ font-size:clamp(22px,2.4vw,26px); margin:0 0 4px; }
+  .nl-hero .hero-subscribe p{ color:var(--muted); font-size:16px; margin:0; }
+  .nl-hero .bh-form{ max-width:none; margin:0 0 -48px; }
   /* Subheader under the page title (Andrew, 2026-12-15) */
   .page-hero .hero-sub{ font-family:var(--serif); color:var(--navy); font-size:clamp(21px,2.6vw,28px); line-height:1.25; margin:-4px 0 14px; }
   /* Contact modal (mirrors the digital media kit) */
@@ -99,7 +108,7 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
 
 <main id="main">
 
-  <header class="page-hero">
+  <header class="page-hero nl-hero">
     <div class="wrap">
       <div class="ticks" aria-hidden="true"><i></i><i></i><i></i></div>
       <h1>Peter Lohmann's Newsletter</h1>
@@ -107,10 +116,11 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
       <p class="lead">Twice a week, I send out what's working (and what's not), the tools we're testing, the M&amp;A deals hitting the market, and the industry shifts you should actually care about.</p>
       <!-- Beehiiv subscribe embed, in the hero in place of the old "Subscribe free" jump button
            (Andrew, 2026-12-15). Keep id="subscribe": course pages link to /newsletter#subscribe. -->
-      <div class="card hero-subscribe" id="subscribe">
-        <h3 style="margin-bottom:6px;">Subscribe free</h3>
-        <p style="color:var(--muted);font-size:16px;margin-bottom:14px;">Join 25,000+ property management professionals who read it every week.</p>
-        <iframe src="https://embeds.beehiiv.com/56635b3c-8cc3-4222-8b29-eaeae8b9a590" data-test-id="beehiiv-embed" width="100%" height="320" frameborder="0" scrolling="no" style="border-radius:4px;border:2px solid #e5e7eb;margin:0;background-color:transparent;" title="Subscribe to Peter Lohmann's newsletter"></iframe>
+      <div class="hero-subscribe" id="subscribe">
+        <h2>Subscribe free</h2>
+        <p>Join 25,000+ property management professionals who read it every week.</p>
+        <!-- Beehiiv form "peterlohmann.com newsletter page (with phone)" (new builder, optional Phone field, 2026-12-15). Old iframe embed: embeds.beehiiv.com/56635b3c-8cc3-4222-8b29-eaeae8b9a590 -->
+        <div class="bh-form"><script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="8b278c8b-5a92-4312-8163-3a03a325ac63"></script></div>
       </div>
     </div>
   </header>
@@ -169,8 +179,9 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
     <div class="wrap center">
       <h2 class="h-lead">Ready to join?</h2>
       <p class="sub" style="margin:8px auto 22px;">It's free, it's twice a week, and 25,000+ PM pros already read it.</p>
-      <div style="max-width:800px;margin:0 auto;">
-        <iframe loading="lazy" src="https://embeds.beehiiv.com/56635b3c-8cc3-4222-8b29-eaeae8b9a590" data-test-id="beehiiv-embed" width="100%" height="320" frameborder="0" scrolling="no" style="border-radius:4px;border:2px solid #e5e7eb;margin:0;background-color:transparent;" title="Subscribe to Peter Lohmann's newsletter"></iframe>
+      <div>
+        <!-- Beehiiv form "peterlohmann.com newsletter page (with phone)" (new builder, optional Phone field, 2026-12-15). Old iframe embed: embeds.beehiiv.com/56635b3c-8cc3-4222-8b29-eaeae8b9a590 -->
+        <div class="bh-form"><script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="8b278c8b-5a92-4312-8163-3a03a325ac63"></script></div>
       </div>
     </div>
   </section>
@@ -276,5 +287,7 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
   });
 })();
 </script>
+<!-- Beehiiv attribution: passes UTM tags to the subscribe forms above -->
+<script type="text/javascript" async src="https://subscribe-forms.beehiiv.com/attribution.js"></script>
 </body>
 </html>
