@@ -5601,12 +5601,14 @@ def main():
     checks_data = load_checks()
     html = PAGE.read_text(encoding="utf-8")
 
-    results_block = f"""      <h2 class="h-lead">The results.</h2>
-      <p class="sub" style="margin:10px 0 14px;">Scores are based on each platform&#x27;s API docs plus read-only live testing with a real account, as of the date it was checked. Click any platform to see how it did on each check and download its full report.</p>
+    # Results intro rewritten Dec 15, 2026 (Andrew): "Results" heading, leads with the v1.2 spirit
+    # (free and functional, MCP as a bonus), one disclosure note instead of two overlapping ones.
+    results_block = f"""      <h2 class="h-lead">Results</h2>
+      <p class="sub" style="margin:10px 0 14px;">Two questions set every letter grade: Is the API free, meaning you can get access yourself without paying extra? And is it functional, meaning it covers the work a platform like it actually does? The other checks fine-tune the score, and an official MCP server is a bonus on top. Scores come from each platform&#x27;s API docs plus read-only testing with a real account, as of the date it was checked. Click any platform to see every check and download its full report.</p>
 
-      <p class="sub" style="margin:0 0 18px;">Every grade on this page is produced by an AI analysis run against the same published grading file, which you can <a href="/files/methodology-v1.2.md" download>download and check here</a>. The scope is deliberately narrow: API and data access. A grade is not Peter Lohmann&#x27;s opinion of a company, and it does not reflect any financial interest in, or professional relationship with, it. It also says nothing about a platform&#x27;s features, reliability, interface, support, or standing in the industry.</p>
+      <p class="sub" style="margin:0 0 18px;">An AI analysis does the grading, using the same published grading file for every platform (<a href="/files/methodology-v1.2.md" download>download it here</a>). It covers API and data access only. It&#x27;s not my opinion of a company or of its features, reliability, interface, support, or standing in the industry.</p>
 
-      <p class="disclosure-note"><strong>Note:</strong> Peter may have consulting agreements with, or financial interests in, companies mentioned on this page. However, there are <strong>NO affiliate links</strong> on this page or the individual results pages. <a href="/financial-interest-disclosure">Click here for more information</a>.</p>
+      <p class="disclosure-note"><strong>Note:</strong> I may have consulting agreements with, or financial interests in, companies on this page. None of that affects the grades, and there are <strong>no affiliate links</strong> on this page or the individual results pages. <a href="/financial-interest-disclosure">More on my financial interests</a>.</p>
 
         {build_pills()}
         {build_pills("mcat", " pills-mob")}
