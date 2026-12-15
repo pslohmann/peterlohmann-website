@@ -511,7 +511,7 @@ def write_post(it, body_html, cover=None, podcast_vid=None):
     <div class="wrap center">
       <h2 class="h-lead">Get posts like this in your inbox.</h2>
       <p class="sub" style="margin:8px auto 20px;">Twice a week, read by 25,000+ property management professionals.</p>
-      <a class="btn btn-primary" href="../newsletter.html">Subscribe to the newsletter</a>
+      <div class="bh-form" style="max-width:560px;margin:0 auto;"><script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="8b278c8b-5a92-4312-8163-3a03a325ac63"></script></div>
     </div>
   </section>
 </main>

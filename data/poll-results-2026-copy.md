@@ -200,4 +200,4 @@ I'll keep running these, and I'll repeat the software and AI polls so we can see
 
 Got a question you want me to ask the industry? [Let me know](/contact).
 
-Want the results as they come in? [Subscribe to my newsletter](https://peter.beehiiv.com/subscribe). Polls run in the Tuesday Edition, and results land the following week.
+Want the results as they come in? [Subscribe to my newsletter](/newsletter). Polls run in the Tuesday Edition, and results land the following week.
