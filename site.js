@@ -79,7 +79,7 @@
     bar.setAttribute("aria-label", "Newsletter signup");
     bar.innerHTML =
       '<div class="sc-text"><strong>Get the newsletter</strong><span>Twice a week. Free.</span></div>' +
-      '<a class="btn btn-primary btn-sm" href="' + (onNewsletter ? "#subscribe" : "/newsletter#subscribe") + '">Subscribe free</a>' +
+      '<a class="btn btn-primary btn-sm" href="' + (onNewsletter ? "#subscribe" : "/newsletter") + '">Subscribe free</a>' +
       '<button class="sc-close" type="button" aria-label="Close newsletter bar">&times;</button>';
     document.body.appendChild(bar);
     document.body.classList.add("has-sticky-cta");
