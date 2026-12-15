@@ -39,8 +39,8 @@
   .page-hero.nl-hero{ background:#fff; }
   .nl-hero .hero-subscribe{ margin-top:8px; scroll-margin-top:90px; }
   .nl-hero .bh-form{ max-width:none; margin:0 0 -48px; }
-  /* Subheader under the page title (Andrew, 2026-12-15) */
-  .page-hero .hero-sub{ font-family:var(--serif); color:var(--navy); font-size:clamp(21px,2.6vw,28px); line-height:1.25; margin:-4px 0 14px; }
+  /* Subheader removed 2026-12-15 (Andrew); a little more room between the title and the intro instead. */
+  .nl-hero h1{ margin-bottom:22px; }
   /* Contact modal (mirrors the digital media kit) */
   .cmodal{ position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:24px;
            background:rgba(12,20,27,.86); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
@@ -110,7 +110,6 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
     <div class="wrap">
       <div class="ticks" aria-hidden="true"><i></i><i></i><i></i></div>
       <h1>Peter Lohmann's Newsletter</h1>
-      <p class="hero-sub">The Real-World Insights from the Trenches</p>
       <p class="lead">Twice a week, I send out what's working (and what's not), the tools we're testing, the M&amp;A deals hitting the market, and the industry shifts you should actually care about. Join 25,000+ property management professionals who read it every week.</p>
       <!-- Beehiiv subscribe embed, in the hero in place of the old "Subscribe free" jump button
            (Andrew, 2026-12-15). Keep id="subscribe": course pages link to /newsletter#subscribe. -->
