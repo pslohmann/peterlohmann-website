@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
 <link rel="stylesheet" href="styles.css?v=32" />
 <style>
+  .page-hero .hero-subscribe{ padding:22px; margin-top:26px; scroll-margin-top:90px; }
   /* Subheader under the page title (Andrew, 2026-12-15) */
   .page-hero .hero-sub{ font-family:var(--serif); color:var(--navy); font-size:clamp(21px,2.6vw,28px); line-height:1.25; margin:-4px 0 14px; }
   /* Contact modal (mirrors the digital media kit) */
@@ -104,30 +105,15 @@ document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.g
       <h1>Peter Lohmann's Newsletter</h1>
       <p class="hero-sub">The Real-World Insights from the Trenches</p>
       <p class="lead">Twice a week, I send out what's working (and what's not), the tools we're testing, the M&amp;A deals hitting the market, and the industry shifts you should actually care about.</p>
-      <div class="hero-jump" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;">
-        <a class="btn btn-primary" href="#subscribe">Subscribe free</a>
+      <!-- Beehiiv subscribe embed, in the hero in place of the old "Subscribe free" jump button
+           (Andrew, 2026-12-15). Keep id="subscribe": course pages link to /newsletter#subscribe. -->
+      <div class="card hero-subscribe" id="subscribe">
+        <h3 style="margin-bottom:6px;">Subscribe free</h3>
+        <p style="color:var(--muted);font-size:16px;margin-bottom:14px;">Join 25,000+ property management professionals who read it every week.</p>
+        <iframe src="https://embeds.beehiiv.com/56635b3c-8cc3-4222-8b29-eaeae8b9a590" data-test-id="beehiiv-embed" width="100%" height="320" frameborder="0" scrolling="no" style="border-radius:4px;border:2px solid #e5e7eb;margin:0;background-color:transparent;" title="Subscribe to Peter Lohmann's newsletter"></iframe>
       </div>
     </div>
   </header>
-
-  <!-- WHAT / WHY -->
-  <section class="band">
-    <div class="wrap">
-      <div class="split">
-        <div class="prose" style="max-width:none;">
-          <p class="lead">Join 25,000+ property management professionals who read it every week.</p>
-        </div>
-        <!-- Beehiiv subscribe embed -->
-        <div>
-          <div class="card" id="subscribe" style="padding:22px;">
-            <h3 style="margin-bottom:6px;">Subscribe free</h3>
-            <p style="color:var(--muted);font-size:14.5px;margin-bottom:14px;">Two emails a week. Unsubscribe anytime.</p>
-            <iframe src="https://embeds.beehiiv.com/56635b3c-8cc3-4222-8b29-eaeae8b9a590" data-test-id="beehiiv-embed" width="100%" height="320" frameborder="0" scrolling="no" style="border-radius:4px;border:2px solid #e5e7eb;margin:0;background-color:transparent;" title="Subscribe to Peter Lohmann's newsletter"></iframe>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- TWO EDITIONS -->
   <section class="band tight wash">
