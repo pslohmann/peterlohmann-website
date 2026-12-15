@@ -4,8 +4,8 @@
 
 - Author: [Peter Lohmann](https://www.peterlohmann.com/)
 - Interactive version (the original): https://www.peterlohmann.com/blog/ai-property-management-timeline/
-- Published October 27, 2026. Last updated December 8, 2026.
-- 154 events that have shipped, plus 3 announced but not shipped yet.
+- Published October 27, 2026. Last updated December 15, 2026.
+- 154 events that have shipped, plus 4 announced but not shipped yet.
 - Cite as: Peter Lohmann, "AI & Property Management: A Comprehensive Timeline", https://www.peterlohmann.com/blog/ai-property-management-timeline/
 
 ## How to read this
@@ -48,7 +48,7 @@ It is updated as news breaks; the "Last updated" date at the top of this file re
 
 ### Which property management software, and other tools property managers use, have an MCP server or AI connector?
 
-As of December 8, 2026, in date order:
+As of December 15, 2026, in date order:
 
 - Mar 2025: Xero, [Xero open-source MCP server](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/xero-mcp-server/)
 - Sep 10, 2025: Yardi, [Yardi Virtuoso Connectors for Claude (early access)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-virtuoso-connectors-claude/)
@@ -72,9 +72,13 @@ As of December 8, 2026, in date order:
 - Nov 2026: Yardi, [Yardi connectors add Microsoft Copilot and ChatGPT](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/yardi-connectors-copilot-chatgpt/)
 - Dec 2026: DoorLoop, [DoorLoop MCP connector](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/doorloop-mcp-connector/)
 
+Announced but not shipped yet:
+
+- No date yet: Showdigs, [Showdigs is building Claude and ChatGPT connectors](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/showdigs-mcp-connectors/)
+
 ### Which property management software, and other tools property managers use, have launched or opened an API?
 
-As of December 8, 2026, in date order:
+As of December 15, 2026, in date order:
 
 - By Mar 2024: AppFolio, [AppFolio Max plan adds read/write Database API](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/appfolio-max-database-api/)
 - By Jun 2024: Boom, [Boom public API docs](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/boom-api/)
@@ -88,7 +92,7 @@ As of December 8, 2026, in date order:
 
 ### Which vendors have cut off or restricted third-party access?
 
-As of December 8, 2026, in date order:
+As of December 15, 2026, in date order:
 
 - May 2025: Follow Up Boss, [Follow Up Boss pulls call recordings and texts from its API](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/follow-up-boss-api-cutoff/)
 - Oct 2025: Buildium / Vendoroo, [Buildium cuts off Vendoroo's access](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/buildium-vendoroo-cutoff/)
@@ -98,7 +102,7 @@ As of December 8, 2026, in date order:
 
 ### Which personal AI agents have launched?
 
-As of December 8, 2026, in date order:
+As of December 15, 2026, in date order:
 
 - Nov 2025: OpenClaw, [OpenClaw, the open-source personal agent](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/openclaw-launch/)
 - Aug 2026: xAI, [xAI launches Grok Bot (beta)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/grok-bot/)
@@ -109,7 +113,7 @@ As of December 8, 2026, in date order:
 
 ### Which AI agents can use websites and software through the screen, without an API?
 
-As of December 8, 2026, in date order:
+As of December 15, 2026, in date order:
 
 - Oct 2024: Anthropic, [Claude computer use (developer beta)](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/claude-computer-use/)
 - Jan 2025: OpenAI, [OpenAI launches Operator](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/openai-operator/)
@@ -122,7 +126,7 @@ As of December 8, 2026, in date order:
 
 ### When were the major frontier AI models released?
 
-As of December 8, 2026, in date order:
+As of December 15, 2026, in date order:
 
 - Nov 30, 2022: OpenAI, [ChatGPT launches](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/chatgpt-launch/)
 - Dec 2022: Perplexity, [Perplexity answer engine launches](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/perplexity-launch/)
@@ -334,6 +338,7 @@ These have been announced but aren't generally available yet. They move onto the
 - **Nov 2026** (Peter Lohmann Media; Report): [API Report Card: first re-score](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/plm-api-report-card-rerun/). Scores get re-run about 60 days after launch, then roughly every six months. Expected: Around late November 2026, then about every six months. Source: [Peter Lohmann's Newsletter, Tuesday Edition #35](https://peter.beehiiv.com/p/peter-lohmann-s-newsletter-tuesday-edition-35)
 - **Early 2027** (EliseAI; AI platform; medium confidence): [EliseAI is building its own property management system](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/eliseai-pms/). Reported Oct 27, 2026: EliseAI, best known for AI leasing and resident communication, is building an AI-first property management system (the system of record, books included) to launch in early 2027, based on interviews with multifamily executives who have seen it. It would compete directly with RealPage, Yardi and Entrata. Expected: Early 2027 (reported, not confirmed by EliseAI). Source: [Thesis Driven](https://www.thesisdriven.com/letters/exclusive-eliseai-is-building-a-property-management-system/)
 - **No date yet** (Rent Manager; AI feature; medium confidence): [More Orion AI features](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/rent-manager-orion-next/). Rent Manager still lists Express Help Summaries and History and Notes Summaries as coming soon, with no date. Expected: No date announced. Source: [Rent Manager](https://www.rentmanager.com/orion-ai-powering-the-next-generation-of-rent-manager/)
+- **No date yet** (Showdigs; MCP or connector; medium confidence): [Showdigs is building Claude and ChatGPT connectors](https://www.peterlohmann.com/blog/ai-property-management-timeline/e/showdigs-mcp-connectors/). Showdigs is building MCP connectors so property managers can bring their Showdigs leasing work into Claude and ChatGPT. Both are listed as submitted to the Claude and ChatGPT connector directories, not yet available. Expected: No date announced. Source: [Showdigs](https://showdigs.com/integrations/)
 
 ## Disclosure
 
