@@ -342,6 +342,18 @@ functional breaks. These are marked in each page.
   10.4 MB to 4.1 MB). publish-scheduled.py uses the thumbnail when it moves the old Latest
   post down to a card, and falls back to the full image if the thumbnail is missing.
 
+## Internal links for every new blog post (Andrew, 2026-12-21)
+- When adding ANY new post (hand-written, adapted from the newsletter, podcast, or scheduled), run
+  `python3 suggest-internal-links.py <slug>` before publishing and add the suggestions that read naturally.
+  Rules: 3 to 5 links max, spread through the body; never in headings, the opening paragraph, captions,
+  or existing links; never to the post itself; each target once; use words already in the post (no
+  rewriting to force a keyword); "priority" targets (articles averaging Google position 4 to 15) first.
+  Zero links is fine when nothing fits. Tell Andrew which links were added (post, words, target).
+- Targets live in `data/internal-link-targets.json` (each article's best search topic + natural anchor
+  phrases), built from Search Console. Refresh it every 2 to 3 months from a new 90-day export
+  (Search Console > Performance > Export; the Pages > [page] > Queries view gives exact page-query pairs).
+  First build: 2026-12-21 (Sep 1 to Dec 21 data), which also added 22 links to older posts (commit 7a619837).
+
 ## Writing rules
 - **No em dashes or en dashes** anywhere (Andrew's standing rule). Use commas, parentheses,
   hyphens, colons, or a sentence split instead.

@@ -1,0 +1,267 @@
+{
+ "_comment": "Internal-link targets for new blog posts. Built from Search Console (Sep 1 to Dec 21, 2026): each article's best-ranking search topic and natural ways to say it. suggest-internal-links.py reads this. Refresh every 2-3 months from a new 90-day export. 'priority' = article averages position 4-15, so links help it most.",
+ "refreshed": "2026-12-21",
+ "targets": [
+  {
+   "url": "/blog/valuing-a-property-management-company",
+   "topic": "how to value a property management company",
+   "priority": true,
+   "anchors": [
+    "value a property management company",
+    "valuing a property management company",
+    "property management valuation",
+    "valuation of a property management company",
+    "value your property management company",
+    "value a PM company",
+    "valuing a PM company"
+   ]
+  },
+  {
+   "url": "/blog/property-management-conference-calendar-2026-2027",
+   "topic": "property management conferences 2027",
+   "priority": true,
+   "anchors": [
+    "property management conferences",
+    "property management conference calendar",
+    "PM conferences",
+    "industry conferences"
+   ]
+  },
+  {
+   "url": "/largest-pm-companies",
+   "topic": "largest property management companies in the us",
+   "priority": true,
+   "anchors": [
+    "largest property management companies",
+    "biggest property management companies",
+    "largest PM companies",
+    "biggest PM companies"
+   ]
+  },
+  {
+   "url": "/blog/security-deposit-alternatives-tenant-screening-innovation",
+   "topic": "is leaselock a surety bond?",
+   "priority": true,
+   "anchors": [
+    "security deposit alternatives",
+    "security deposit alternative",
+    "deposit alternatives",
+    "deposit alternative"
+   ]
+  },
+  {
+   "url": "/blog/getting-added-as-additional-insured",
+   "topic": "additional insured (endorsement questions)",
+   "priority": true,
+   "anchors": [
+    "additional insured"
+   ]
+  },
+  {
+   "url": "/blog/comparison-of-property-management-franchises",
+   "topic": "real property management franchise",
+   "priority": true,
+   "anchors": [
+    "property management franchises",
+    "property management franchise",
+    "PM franchises",
+    "franchise brands"
+   ]
+  },
+  {
+   "url": "/blog/three-ways-to-organize-a-property-management-company",
+   "topic": "how to structure a property management company",
+   "priority": true,
+   "anchors": [
+    "structure a property management company",
+    "organize a property management company",
+    "organizational structure",
+    "org structure",
+    "company structure",
+    "pod structure",
+    "departmental structure"
+   ]
+  },
+  {
+   "url": "/blog/vc-backed-property-management-companies",
+   "topic": "vc property management",
+   "priority": true,
+   "anchors": [
+    "VC-backed property management",
+    "venture-backed property management",
+    "VC-backed",
+    "venture-backed"
+   ]
+  },
+  {
+   "url": "/blog/the-mini-berkshires-micro-pe",
+   "topic": "micro pe",
+   "priority": true,
+   "anchors": [
+    "micro private equity",
+    "micro PE",
+    "micro-PE",
+    "mini Berkshires",
+    "mini-Berkshires"
+   ]
+  },
+  {
+   "url": "/blog/revenue-ceiling-calculation",
+   "topic": "revenue ceiling",
+   "priority": true,
+   "anchors": [
+    "revenue ceiling",
+    "growth ceiling"
+   ]
+  },
+  {
+   "url": "/blog/my-top-5-property-management-podcasts",
+   "topic": "property management podcasts",
+   "priority": true,
+   "anchors": [
+    "property management podcasts",
+    "PM podcasts"
+   ]
+  },
+  {
+   "url": "/blog/book-recommendations-for-property-management-business-owners",
+   "topic": "property management books",
+   "priority": true,
+   "anchors": [
+    "property management books",
+    "books on property management",
+    "book recommendations",
+    "business books"
+   ]
+  },
+  {
+   "url": "/blog/group-rate-internet-property-management",
+   "topic": "group rate internet",
+   "priority": true,
+   "anchors": [
+    "group rate internet",
+    "group-rate internet",
+    "bulk internet"
+   ]
+  },
+  {
+   "url": "/blog/property-management-software-that-works-with-zapier",
+   "topic": "which integration platforms (zapier, integromat) work with property management software?",
+   "priority": true,
+   "anchors": [
+    "Zapier"
+   ]
+  },
+  {
+   "url": "/blog/rental-property-expense-turn-cost",
+   "topic": "turn cost",
+   "priority": true,
+   "anchors": [
+    "turn costs",
+    "turn cost",
+    "turnover costs",
+    "turnover cost"
+   ]
+  },
+  {
+   "url": "/blog/boom-rob-whiting-tenant-screening",
+   "topic": "boom tenant screening",
+   "priority": true,
+   "anchors": [
+    "Boom"
+   ]
+  },
+  {
+   "url": "/blog/how-many-property-management-companies",
+   "topic": "how many property management companies are there in the us",
+   "priority": true,
+   "anchors": [
+    "how many property management companies",
+    "number of property management companies",
+    "31,000 property management companies"
+   ]
+  },
+  {
+   "url": "/blog/appfolio-beagle-lawsuit-update",
+   "topic": "appfolio lawsuit",
+   "priority": true,
+   "anchors": [
+    "AppFolio lawsuit",
+    "lawsuit against AppFolio",
+    "Beagle lawsuit",
+    "sued AppFolio",
+    "AppFolio sued",
+    "Beagle"
+   ]
+  },
+  {
+   "url": "/blog/selling-property-management-data-to-ai-labs",
+   "topic": "selling data to ai labs",
+   "priority": true,
+   "anchors": [
+    "selling data to AI labs",
+    "sell data to AI labs",
+    "sell their data to AI labs",
+    "AI labs"
+   ]
+  },
+  {
+   "url": "/blog/exclusive-reseed-update-interview-with-brandon-laughridge",
+   "topic": "brandon laughridge",
+   "priority": true,
+   "anchors": [
+    "Brandon Laughridge"
+   ]
+  },
+  {
+   "url": "/blog/inside-crane-property-management-community",
+   "topic": "crane property management",
+   "priority": true,
+   "anchors": [
+    "Crane"
+   ]
+  },
+  {
+   "url": "/blog/revenue-opportunities-for-residential-property-managers-and-owners",
+   "topic": "how do property managers earn revenue from renters insurance programs?",
+   "priority": true,
+   "anchors": [
+    "ancillary revenue",
+    "ancillary income",
+    "renters insurance program",
+    "ancillary revenue streams",
+    "additional revenue streams"
+   ]
+  },
+  {
+   "url": "/blog/institutional-sfr-property-management-risk",
+   "topic": "who are the leading operators of single-family rental communities with professional property management?",
+   "priority": true,
+   "anchors": [
+    "institutional SFR",
+    "institutional single-family",
+    "institutional landlords",
+    "institutional owners"
+   ]
+  },
+  {
+   "url": "/blog/how-to-calculate-average-tenancy-length",
+   "topic": "length of tenancy",
+   "priority": true,
+   "anchors": [
+    "length of tenancy",
+    "tenancy length",
+    "average tenancy",
+    "average length of tenancy"
+   ]
+  },
+  {
+   "url": "/blog/peterbot-ai-for-property-managers",
+   "topic": "peterbot ai",
+   "priority": true,
+   "anchors": [
+    "PeterBot"
+   ]
+  }
+ ]
+}
