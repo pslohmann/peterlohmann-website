@@ -612,9 +612,8 @@ def write_index(posts):
   <header class="page-hero">
     <div class="wrap">
       <div class="ticks" aria-hidden="true"><i></i><i></i><i></i></div>
-      <span class="kicker">The Blog</span>
-      <h1>Property management, in plain English.</h1>
-      <p class="lead">Longer takes on the industry: software, M&amp;A, NARPM, fair housing, and the occasional honest rant. {len(posts)} posts and counting.</p>
+      <h1>Peter Lohmann's Blog</h1>
+      <p class="lead">Property management in plain English: longer takes on software, M&amp;A, NARPM, fair housing, and the occasional honest rant. {len(posts)} posts and counting.</p>
     </div>
   </header>
   <section class="band">
