@@ -464,6 +464,7 @@ DOORS_OVERRIDE = {                               # manual current-year door corr
 }
 
 EXEC_OVERRIDE = {                                # manual exec name/title corrections (lowercased name -> "Name, Title")
+    'home365': 'Ziv Ben-Barouch, CEO',            # CEO change, per Home365 + home365.co/about (Dec 22, 2026)
     "wrightdavis": "Joe Wright, Owner/Broker",   # Andrew, 08/18: was "CEO"
 }
 
