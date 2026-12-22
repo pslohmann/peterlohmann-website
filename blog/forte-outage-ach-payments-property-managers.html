@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://use.typekit.net" crossorigin />
+<title>The Forte Outage: Why Property Managers Need a Backup for ACH Payments &middot; Peter Lohmann</title>
+<meta name="description" content="Forte went down on December 17 and took ACH with it for Buildium and Rentvine customers. My take on backup rails, NACHA files, and direct bank connections." />
+<link rel="canonical" href="https://www.peterlohmann.com/blog/forte-outage-ach-payments-property-managers" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="The Forte Outage: Why Property Managers Need a Backup for ACH Payments" />
+<meta property="og:description" content="Forte went down on December 17 and took ACH with it for Buildium and Rentvine customers. My take on backup rails, NACHA files, and direct bank connections." />
+<meta property="og:url" content="https://www.peterlohmann.com/blog/forte-outage-ach-payments-property-managers" />
+<meta property="og:image" content="https://www.peterlohmann.com/images/blog/forte-outage-ach-payments-property-managers--og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="Peter Lohmann" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "The Forte Outage: Why Property Managers Need a Backup for ACH Payments", "description": "Forte went down on December 17 and took ACH with it for Buildium and Rentvine customers. My take on backup rails, NACHA files, and direct bank connections.", "image": "https://www.peterlohmann.com/images/blog/forte-outage-ach-payments-property-managers--cover.webp", "url": "https://www.peterlohmann.com/blog/forte-outage-ach-payments-property-managers", "author": {"@type": "Person", "name": "Peter Lohmann", "url": "https://www.peterlohmann.com/"}, "publisher": {"@type": "Person", "name": "Peter Lohmann"}, "mainEntityOfPage": "https://www.peterlohmann.com/blog/forte-outage-ach-payments-property-managers", "datePublished": "2026-12-22"}</script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" media="print" onload="this.media='all'" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://use.typekit.net/dik1zcl.css" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
+<link rel="stylesheet" href="../styles.css?v=32" />
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DRCVXMNK1D"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());/* Count clean URLs: a visit to /x.html or /x/index.html is recorded as /x or /x/. */(function(){try{var p=location.pathname,c=p.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(c!==p)history.replaceState(null,'',c+location.search+location.hash);}catch(e){}})();/* Live site only, so local previews and test copies stay out of the numbers. */if(/(^|\.)peterlohmann\.com$/.test(location.hostname))gtag('config','G-DRCVXMNK1D');</script>
+<!-- RB2B -->
+<script>!function(key) {
+if (window.reb2b || !/(^|\.)peterlohmann\.com$/.test(location.hostname)) return;   /* live site only */
+window.reb2b = {loaded: true};
+var s = document.createElement("script");
+s.async = true;
+s.src = "https://b2bjsstore.s3.us-west-2.amazonaws.com/b/" + key + "/" + key + ".js.gz";
+document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.getElementsByTagName("script")[0]);
+}("0NW1GH7LKEO4");</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top" aria-label="Primary">
+  <div class="bar">
+    <a class="brand" href="/">Peter <span>Lohmann</span></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="navlinks">Menu</button>
+    <div class="links" id="navlinks">
+      <a href="/newsletter">Newsletter</a>
+      <a href="/podcast">Podcast</a>
+      <a href="/largest-pm-companies">Largest PM Companies</a>
+      <a href="/api-grader/">API Grader</a>
+      <div class="nav-group">
+        <a href="/blog" class="nav-group-btn active" aria-haspopup="true" aria-expanded="false">Resources</a>
+        <div class="nav-menu" id="nav-resources">
+          <a href="/blog" class="active">Blog</a>
+          <a href="/courses/">Free Courses</a>
+          <a href="/blog/ai-property-management-timeline/">AI Timeline</a>
+          <a href="/peterbot">PeterBot</a>
+        </div>
+      </div>
+      <a href="/report/">M&amp;A Report</a>
+      <a href="/products">Products</a>
+    </div>
+    <a class="btn btn-navy btn-sm cta" href="/contact">Contact</a>
+  </div>
+</nav>
+<main id="main">
+  <article class="band">
+    <div class="wrap">
+      <div class="article">
+        <header class="article-head with-cover">
+          <div class="article-head-text">
+            <a class="article-back" href="/blog">&larr; All posts</a>
+            <div class="article-meta">Dec 22, 2026 &middot; by Peter Lohmann</div>
+            <h1>The Forte Outage: Why Property Managers Need a Backup for ACH Payments</h1>
+          </div><figure class="article-cover"><img src="../images/blog/forte-outage-ach-payments-property-managers--cover.webp" alt="Illustration of a house and a bank joined by a payment line that is broken at an orange alert in the middle, with a blue backup line running underneath marked by a check" width="1200" height="675" /></figure>
+        </header>
+        <div class="article-body">
+<p style="font-size:15px;color:var(--muted);border-left:3px solid var(--line);padding-left:14px;margin-bottom:22px;"><em>Update, Tuesday, December 22: <a href="https://status.rentvine.com/" target="_blank" rel="noopener">Rentvine</a> reports that card and ACH payments are back up as of this morning. <a href="https://status.buildium.com/" target="_blank" rel="noopener">Buildium&rsquo;s status page</a> still shows online payments down.</em></p>
+<p>My team was supposed to spend Christmas week wrapping things up and taking some much-deserved time off. We&rsquo;re a Buildium customer, so instead we&rsquo;ve been handling upset tenants, owners, and vendors.</p>
+<p>On Thursday, December 17, a payments provider called <strong>Forte</strong> (owned by CSG) went down, and ACH payments went down with it for Buildium and Rentvine customers. Rent couldn&rsquo;t come in through Forte, and money couldn&rsquo;t go out to owners or vendors. When I sat down to write about it around 9pm ET on Monday, five days in, neither platform had ACH back.</p>
+<p>The only thing that could be worse is if this had happened during rent week.</p>
+<h2>How one Forte outage stopped ACH at Buildium and Rentvine</h2>
+<p>CSG disclosed on Friday that it was the target of a cyberattack, <a href="https://status.rentvine.com/" target="_blank" rel="noopener">according to Rentvine&rsquo;s status page</a>. By Monday, <a href="https://www.csgi.com/csg-service-update" target="_blank" rel="noopener">CSG&rsquo;s own update page</a> was describing &ldquo;an important milestone in our recovery efforts,&rdquo; with services coming back online in stages since Sunday afternoon.</p>
+<p>My <a href="https://www.linkedin.com/posts/pslohmann_rentvine-and-buildium-are-still-unable-to-share-7540819947908866049-WiJI/" target="_blank" rel="noopener">LinkedIn post</a> about the outage spread quickly, and property managers started telling me how it was hitting them. One <a href="/blog/inside-crane-property-management-community">Crane member</a> wrote:</p>
+<blockquote><p>&ldquo;We&rsquo;re with Rentvine and they use Forte. Our clients are trying to pay us and the notifications are telling them about a cyber attack. Nothing like causing panic with a vendor that [is] 3 arms removed from our control.&rdquo;</p></blockquote>
+<p>Three arms is about right: the software company, its payment processor, and the processor&rsquo;s parent company. Your tenant only knows that the rent portal is warning them about a cyberattack, and you&rsquo;re the one who gets the phone call.</p>
+<p>The outage hit money in both directions because of how built-in payments work. I went into great detail on this in my <a href="/blog/ach-rules-every-property-manager-should-understand">ACH deep dive</a>, but the short version for owner disbursements goes like this. You approve the batch in your software. The processor pulls the money out of your trust account, holds it in a pooled account, and then pushes it out to each owner. With the processor offline, none of that money moves.</p>
+<h2>Where were the backup payment rails?</h2>
+<p>Leadership at both companies was quick to point the blame at their payment processor. That&rsquo;s cold comfort when you were looking forward to a slow week and a relaxing holiday! Scott Otis, founder of Zeal Property Management, commented on my LinkedIn post:</p>
+<blockquote><p>&ldquo;I hate that we&rsquo;re so reliant on these systems, and then when something goes wrong, they point the finger at their third-party systems and take no accountability.&rdquo;</p></blockquote>
+<p>Both companies had been updating their status pages since Thursday, but as of noon Monday I hadn&rsquo;t seen a public word from their leaders. Heshel Mangel wrote in the comments, &ldquo;The silence has been the more difficult part. Things break, we all get that.&rdquo; To their credit, by that night messages had gone out from Rentvine CEO Nat Kunes and Buildium GM Ben Nadol with apologies and an acknowledgement of the impact. That&rsquo;s a great start.</p>
+<p>But why weren&rsquo;t there backup payment rails in place for a situation like this? Rentvine had one for a small piece of it. By Friday, application payments were running through a backup processor, according to its status page. Resident payments and Forte payouts had to wait.</p>
+<p>Then there&rsquo;s the NACHA file. If your software can export one, you can upload it to your own bank and pay owners and vendors without touching the software&rsquo;s processor. Rentvine customers had that option for the whole outage. Buildium customers didn&rsquo;t, because Buildium has no NACHA export, and that&rsquo;s inexcusable. It&rsquo;s a feature that should have been added <em>yesterday</em> (literally).</p>
+<p>One newsletter reader who also runs Buildium thinks I&rsquo;m going easy on them:</p>
+<blockquote><p>&ldquo;Not providing a NACHA disbursement option for no other reason than greed has always been annoying, but finding out they have no backup plan for a predictable issue like this one is inexcusable. End to end PMS platforms exist specifically to be Swiss Army knives of software - we pay them gobs of money so we can outsource these kinds of things to them. Only to learn of their incompetence in a moment like this is probably the nail in the coffin for my relationship with them. So disappointing.&rdquo;</p></blockquote>
+<p>I can&rsquo;t tell you Buildium&rsquo;s reason for leaving it out. When I speculated in my ACH deep dive about why PM platforms don&rsquo;t make NACHA files easy, fee revenue was on my list. So was risk, since the file is full of owners&rsquo; bank account details. Either way, you still need to pay your owners when the processor is down.</p>
+<h2>ACH workarounds when your payment processor is down</h2>
+<p>Three things kept working while Forte was offline:</p>
+<ul>
+<li><strong>NACHA files, if your software allows them.</strong> A file sent through your own bank typically settles the next business day. The tradeoff is that the file is unencrypted and you own every error in it, so be careful about who handles it.</li>
+<li><strong>Checks and money orders.</strong> These are manual, but they don&rsquo;t depend on the processor.</li>
+<li><strong>PayNearMe.</strong> Residents could still pay in cash. Rentvine customers have to ask support to turn it on for each bank account, which is a good errand for a week when nothing is broken.</li>
+</ul>
+<p>If you don&rsquo;t know which of these your company could use tomorrow, find out before the next outage.</p>
+<p>Two good tips came out of my LinkedIn comments. Hari Sundar suggested listing the payments that can&rsquo;t wait (owner draws, payroll, urgent vendor invoices) and handling those by hand first. Moni M. warned about paying someone twice, since anything already queued could still go through when Forte comes back. Keep a list of every payment you send by hand and check it against that queue. Buildium says payments scheduled since December 17 are on hold and should start processing once service is restored.</p>
+<h2>Should payments live inside your PM software at all?</h2>
+<p>This whole mess raises questions about our reliance on all-in-one software partners, and about tying payments to our system of record. From my understanding, it&rsquo;s common practice in the multifamily world to have a payments integration that is separate from your main PM software. Maybe we should look to their example.</p>
+<p>There&rsquo;s also a more direct fix. <strong>If your PM software connected directly to your bank via API, you wouldn&rsquo;t need a third-party payment processor.</strong> That removes a failure point and an attack point (not to mention a hand from the till).</p>
+<p>The first bank and PM software combo that supports this is going to get a LOT of attention, not least from me. Worth noting: Column Bank got an &ldquo;A&rdquo; on my 2026 <a href="/api-grader/">API Report Card</a>. Tom Sklopan Jr., a director of property management, commented that Column will process all of their rent payments starting February 1st. &ldquo;Excited to not be reliant on our pms,&rdquo; Tom wrote.</p>
+<h2>The sales calls have already started</h2>
+<p>Competitors and banks noticed the opening right away. One banking executive told me, &ldquo;Lots of Rentvine and Buildium prospects are accelerating their bank migration because of it.&rdquo; Taylor Hou jumped into my LinkedIn comments offering to turn on outgoing payments within a business day through PM-in-a-box.</p>
+<p>Not every pitch landed. Another Crane member on Buildium hadn&rsquo;t even heard about the outage until AppFolio called to ask what they thought of it, &ldquo;calling me to &lsquo;gossip&rsquo; about the misfortunes of a competitor,&rdquo; as they put it. The verdict: &ldquo;I was not impressed with that tactic.&rdquo;</p>
+<p>If the outage has you shopping around, ask every vendor on your list one question: when your payment processor goes down, how do I pay my owners?</p>
+<p>What&rsquo;s been your experience, and are you making any changes as a result? <a href="/contact">Let me know</a>.</p>
+<p><em>Adapted from <a href="https://peter.beehiiv.com/p/peter-lohmann-s-newsletter-tuesday-edition-48" target="_blank" rel="noopener">Tuesday Edition #48 of my newsletter</a>. I write it twice a week for property managers, no fluff. <a href="/newsletter">Subscribe here.</a></em></p>
+        </div>
+        <div class="post-follow">
+          <span class="pf-label">Follow Peter for more:</span>
+          <span class="inline-social"><a href="https://www.youtube.com/@peterlohmann" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a><a href="https://www.linkedin.com/in/pslohmann/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2zM8 19H5v-9h3zM6.5 8.3a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5zM19 19h-3v-4.4c0-1 0-2.4-1.5-2.4S13 13.4 13 14.5V19h-3v-9h2.9v1.2h.04a3.2 3.2 0 0 1 2.9-1.6c3.1 0 3.7 2 3.7 4.7z"/></svg></a><a href="https://x.com/pslohmann" target="_blank" rel="noopener" aria-label="X (formerly Twitter)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-6.9l-5.4-7-6.2 7H1.7l8.1-9.3L.9 2h7.1l4.9 6.5zM17.7 20h1.9L7.1 4H5.1z"/></svg></a><a href="https://www.facebook.com/lohmann" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7v-3.5h3.1V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.24 2.7.24v3H15.8c-1.5 0-2 .93-2 1.9v2.2h3.4l-.54 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg></a><a href="https://www.instagram.com/peterlohmann_media/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.56.2.96.48 1.38.9.42.42.7.82.9 1.38.17.4.37 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2a3.7 3.7 0 0 1-.9 1.38 3.7 3.7 0 0 1-1.38.9c-.4.17-1 .37-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.4-.37-1-.42-2.2-.06-1.3-.07-1.7-.07-4.9s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.2-.56.48-.96.9-1.38.42-.42.82-.7 1.38-.9.4-.17 1-.37 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 3.14A6.66 6.66 0 1 0 18.66 12 6.66 6.66 0 0 0 12 5.34zm0 10.98A4.32 4.32 0 1 1 16.32 12 4.32 4.32 0 0 1 12 16.32zm6.9-11.24a1.56 1.56 0 1 1-1.56-1.56 1.56 1.56 0 0 1 1.56 1.56z"/></svg></a></span>
+        </div>
+      </div>
+    </div>
+  </article>
+  <section class="band tight wash">
+    <div class="wrap center">
+      <h2 class="h-lead">Get posts like this in your inbox.</h2>
+      <p class="sub" style="margin:8px auto 20px;">Twice a week, read by 25,000+ property management professionals.</p>
+      <div class="bh-form" style="max-width:560px;margin:0 auto;"><script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="8b278c8b-5a92-4312-8163-3a03a325ac63"></script></div>
+    </div>
+  </section>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="brand" style="font-weight:700;color:var(--navy);">Peter <span style="color:var(--primary);">Lohmann</span></div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/">About</a>
+        <a href="/newsletter">Newsletter</a>
+        <a href="/podcast">Podcast</a>
+        <a href="/largest-pm-companies">Largest PM Companies</a>
+        <a href="/api-grader/">API Grader</a>
+        <a href="/blog">Blog</a>
+        <a href="/courses/">Free Courses</a>
+        <a href="/report/">M&amp;A Report</a>
+        <a href="/products">Products</a>
+        <a href="/featured">Featured</a><a href="/sponsor/">Sponsor</a>
+        <a href="/contact">Contact</a>
+        <a href="https://www.linkedin.com/in/pslohmann/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/faq">FAQ</a>
+      </nav>
+    </div>
+    <div class="foot-social" aria-label="Peter Lohmann on social media">
+      <a href="https://www.youtube.com/@peterlohmann" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a>
+      <a href="https://www.linkedin.com/in/pslohmann/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2zM8 19H5v-9h3zM6.5 8.3a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5zM19 19h-3v-4.4c0-1 0-2.4-1.5-2.4S13 13.4 13 14.5V19h-3v-9h2.9v1.2h.04a3.2 3.2 0 0 1 2.9-1.6c3.1 0 3.7 2 3.7 4.7z"/></svg></a>
+      <a href="https://x.com/pslohmann" target="_blank" rel="noopener" aria-label="X (formerly Twitter)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-6.9l-5.4-7-6.2 7H1.7l8.1-9.3L.9 2h7.1l4.9 6.5zM17.7 20h1.9L7.1 4H5.1z"/></svg></a>
+      <a href="https://www.facebook.com/lohmann" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7v-3.5h3.1V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.24 2.7.24v3H15.8c-1.5 0-2 .93-2 1.9v2.2h3.4l-.54 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg></a>
+      <a href="https://www.instagram.com/peterlohmann_media/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.56.2.96.48 1.38.9.42.42.7.82.9 1.38.17.4.37 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2a3.7 3.7 0 0 1-.9 1.38 3.7 3.7 0 0 1-1.38.9c-.4.17-1 .37-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.4-.37-1-.42-2.2-.06-1.3-.07-1.7-.07-4.9s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.2-.56.48-.96.9-1.38.42-.42.82-.7 1.38-.9.4-.17 1-.37 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 3.14A6.66 6.66 0 1 0 18.66 12 6.66 6.66 0 0 0 12 5.34zm0 10.98A4.32 4.32 0 1 1 16.32 12 4.32 4.32 0 0 1 12 16.32zm6.9-11.24a1.56 1.56 0 1 1-1.56-1.56 1.56 1.56 0 0 1 1.56 1.56z"/></svg></a>
+      <a href="https://www.tiktok.com/@peterlohmann" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1 0-5.18c.27 0 .52.04.76.12v-3.2a5.78 5.78 0 0 0-.76-.05A5.78 5.78 0 0 0 4.08 15.4a5.78 5.78 0 0 0 5.78 5.78 5.78 5.78 0 0 0 5.78-5.78V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.34-1.48z"/></svg></a>
+    </div>
+    <p class="disc">The content of this website is for informational purposes only and does not constitute professional advice. I may have <a href="/financial-interest-disclosure">consulting agreements with, or financial interests in</a>, companies mentioned on this website. Additionally, some of the links across this site may be affiliate links, meaning I may earn a commission if you make a purchase through those links. Always perform your own due diligence before making any financial or business decisions. <a href="/privacy-policy">Privacy Policy</a> &middot; <a href="/terms">Terms and Conditions</a></p>
+  </div>
+</footer>
+<script src="../site.js?v=32"></script>
+</body>
+</html>
