@@ -75,7 +75,8 @@ CATEGORIES = [
          "Showdigs", "RentSpree", "Rent Butter", "Leasey.AI", "Nolan",
          "Findigs"]),
     ("workflow",     "Workflow &amp; CRM",
-        ["LeadSimple", "Aptly", "Process Street", "Follow Up Boss", "Monday.com", "Justa CRM"]),
+        ["LeadSimple", "Aptly", "Process Street", "Follow Up Boss", "Monday.com", "Justa CRM",
+         "Blanket"]),  # Blanket added Dec 29 (Andrew), graded under v1.2
     # Removed Dec 10 (Andrew): BrickwiseAI (a no-API row).
     ("maintenance",  "Maintenance",
         ["Property Meld", "Vendoroo", "Mason", "Latchel", "FixGrid", "Lula"]),
